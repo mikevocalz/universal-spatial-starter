@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     "./storefront/published": "./src/storefront/published.ts",
+    "./admin-theme.css": "./src/admin/admin-theme.css",
     "./config": "./src/payload.config.ts",
     "./access": "./src/access/helpers.ts",
     "./roles": "./src/access/roles.ts",

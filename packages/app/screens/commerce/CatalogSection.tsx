@@ -3,7 +3,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
-import { Button } from '@acme/ui/Button';
 import { SearchBar } from '@acme/ui/SearchBar';
 import type { ProductDetail } from '../../storefront/product-detail';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -12,7 +11,7 @@ import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
 import { CatalogFeedback } from './catalog-feedback-entry';
 
-const FilterDialog = lazy(() => import('@acme/ui/ResponsiveDialog').then(m => ({ default: m.ResponsiveDialog })));
+const FilterDialog = lazy(() => import('./CatalogFilterSheet'));
 const loadGrid = () => import('./CatalogGrid');
 const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
 
@@ -24,7 +23,7 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
 type PageState = { readonly total?: number | undefined; readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly mode?: CatalogSearchMode | undefined; readonly status: 'loading' | 'ready' | 'error' };
-type CatalogState = { spacious: boolean; filtersOpen: boolean; draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
+type CatalogState = { spacious: boolean; filtersOpen: boolean; draft: string; request: Request; page: PageState; categoriesLoading: boolean; categoryAttempt: number; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
@@ -39,13 +38,15 @@ export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'
 export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categoriesLoading: !initial?.categories.length, categoryAttempt: 0, categories: initial?.categories ?? [] }));
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
   const page = useStore(store, (s) => s.page);
   const categories = useStore(store, (s) => s.categories);
+  const categoriesLoading = useStore(store, s => s.categoriesLoading);
+  const categoryAttempt = useStore(store, s => s.categoryAttempt);
   const { filters } = request;
   const filtered = !!(filters.query || filters.categoryId);
   const shortQuery = draft.trim().length === 1;
@@ -54,13 +55,13 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     // Start the list's module with the first request instead of after it.
     void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
-    if (initial) return;
+    if (initial?.categories.length) return;
     void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories()).then(
-      (next) => { if (current) store.setState({ categories: next }); },
-      () => { /* Category availability cannot hide the catalog. */ },
+      (next) => { if (current) store.setState({ categories: next, categoriesLoading: false }); },
+      () => { if (current) store.setState({ categoriesLoading: false }); },
     );
     return () => { current = false; };
-  }, [initial, store]);
+  }, [initial, categoryAttempt, store]);
 
   useEffect(() => {
     let current = true;
@@ -187,14 +188,15 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
               options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
               onValueChange={value => { const option = sortOptions.find(item => item.id === value); if (option) apply({ order: option.id }); }} /></View>
           </View>
-          {filtersOpen ? <Suspense fallback={null}><FilterDialog open title="Filter furniture" onClose={() => store.setState({ filtersOpen: false })}>
-            <View className="gap-4">
-              {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">Loading categories…</Text> : null}
-              <FixedSemanticSelect label="Category" value={filters.categoryId} options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} onValueChange={categoryId => apply({ categoryId })} />
-              {filters.categoryId ? <Button variant="outline" title="Clear filters" onPress={clearFilters} /> : null}
-              <Button title="Show results" onPress={() => store.setState({ filtersOpen: false })} />
-            </View>
-          </FilterDialog></Suspense> : null}
+          {filtersOpen ? <Suspense fallback={null}><FilterDialog
+            selected={filters.categoryId} categories={categories} loading={categoriesLoading}
+            onRetry={() => store.setState(s => ({ categoriesLoading: true, categoryAttempt: s.categoryAttempt + 1 }))}
+            onClose={() => store.setState({ filtersOpen: false })}
+            onApply={categoryId => {
+              if (categoryId !== filters.categoryId) apply({ categoryId });
+              store.setState({ filtersOpen: false });
+            }}
+          /></Suspense> : null}
           {page.products.length > 0 ? <Suspense fallback={null}><CatalogGrid products={page.products} spacious={spacious} /></Suspense> : null}
         </>
       )}

@@ -1,0 +1,45 @@
+/* GENERATED from tokens.ts — do not edit by hand. `node build-css.mjs` */
+:root {
+  --font-display: 'Archivo Expanded', 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Archivo', system-ui, -apple-system, sans-serif;
+  --radius-control: 0.25rem;
+  --radius-media: 0.625rem;
+  --radius-surface: 0.625rem;
+  --color-bg: light-dark(#F8F7F4, #3A2114);
+  --color-surface: light-dark(#F8F7F4, #3A2114);
+  --color-surface-raised: light-dark(#FFFFFF, #4A2918);
+  --color-surface-sunken: light-dark(#E8E5DE, #2A170E);
+  --color-text: light-dark(#1A1C19, #F1EBDF);
+  --color-text-muted: light-dark(#5C6058, #CDBFA9);
+  --color-text-secondary: light-dark(#3D413A, #E4D8C5);
+  --color-text-inverse: light-dark(#F8F7F4, #2A170E);
+  --color-primary: light-dark(#1A1C19, #F1EBDF);
+  --color-primary-pressed: light-dark(#30332E, #E4D8C5);
+  --color-on-primary: light-dark(#F8F7F4, #2A170E);
+  --color-structure: light-dark(#7D796F, #A98A70);
+  --color-border: light-dark(#DCD8CF, #6E4A35);
+  --color-border-strong: light-dark(#6E6A62, #A98A70);
+  --color-cta: light-dark(#5A3D2B, #D6B892);
+  --color-cta-pressed: light-dark(#47301F, #E4CBA9);
+  --color-on-cta: light-dark(#F8F7F4, #161714);
+  --color-focus: light-dark(#567A97, #B5C4A6);
+  --color-accent: light-dark(#3F6079, #B5C4A6);
+  --color-accent-pressed: light-dark(#324D61, #C9D5BD);
+  --color-on-accent: light-dark(#F8F7F4, #2A170E);
+  --color-success: light-dark(#225E1F, #3FAE3A);
+  --color-on-success: light-dark(#FFFFFF, #00041C);
+  --color-danger: light-dark(#AE0000, #FDB3B3);
+  --color-on-danger: light-dark(#FFFFFF, #00041C);
+  --color-info: light-dark(#295D8E, #4BA8F0);
+  --color-on-info: light-dark(#FFFFFF, #00041C);
+  --color-tone-orange-text: light-dark(#884300, #FD9D40);
+  --color-tone-royal-text: light-dark(#003FB6, #80ACFC);
+  --color-tone-carolina-text: light-dark(#295D8E, #78BEF4);
+  --color-tone-leaf-text: light-dark(#225E1F, #6FC26B);
+  --color-tone-apple-text: light-dark(#AE0000, #FDB3B3);
+  --color-tone-brick-text: light-dark(#602F00, #FEBE80);
+  --color-glow: light-dark(#0058F800, #0058F800);
+  --color-glow-hot: light-dark(#FC7C0000, #FC7C0000);
+}
+[data-theme='light'] { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }

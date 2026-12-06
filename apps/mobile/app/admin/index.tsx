@@ -8,17 +8,17 @@ export default function AdminOverview() {
   if (!data) return null;
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic">
-      <View className="gap-5 p-5">
-        <H1 className="text-3xl font-semibold text-text">Operations overview</H1>
+      <View className="w-full max-w-content-wide gap-4 self-center p-5 md:p-8">
+        <H1 className="my-0 font-display text-3xl font-bold text-text md:text-4xl">Operations overview</H1>
         {data.bookedConsultations !== null ? (
-          <View className="gap-2 rounded-xl border border-border p-4">
-            <H2 className="text-lg font-semibold text-text">Booked consultations</H2>
-            <Text className="text-2xl text-text">{data.bookedConsultations}</Text>
+          <View className="gap-2 rounded-surface border border-border bg-surface-raised p-5">
+            <H2 className="my-0 font-sans text-base font-semibold text-text-muted">Booked consultations</H2>
+            <Text className="font-display text-4xl font-semibold tabular-nums text-text">{data.bookedConsultations}</Text>
           </View>
         ) : null}
-        <View className="gap-2 rounded-xl border border-border p-4">
-          <H2 className="text-lg font-semibold text-text">Failed webhook events</H2>
-          <Text className="text-2xl text-text">{data.failedWebhookEvents}</Text>
+        <View className="gap-2 rounded-surface border border-border bg-surface-raised p-5">
+          <H2 className="my-0 font-sans text-base font-semibold text-text-muted">Failed webhook events</H2>
+          <Text className="font-display text-4xl font-semibold tabular-nums text-text">{data.failedWebhookEvents}</Text>
         </View>
       </View>
     </ScrollView>
