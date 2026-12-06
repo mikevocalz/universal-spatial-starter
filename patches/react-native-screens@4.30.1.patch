@@ -214,3 +214,15 @@ index 0000000..6cb62be
 +  header "RNScreensSwiftPM.h"
 +  export *
 +}
+diff --git a/ios/utils/RNSDefines.h b/ios/utils/RNSDefines.h
+index fd8aeb1..f1f8e3b 100644
+--- a/ios/utils/RNSDefines.h
++++ b/ios/utils/RNSDefines.h
+@@ -1,4 +1,7 @@
+ #pragma once
++
++#import <Availability.h>
++#import <TargetConditionals.h>
+ 
+ #pragma mark - Compiler utility
+ 
