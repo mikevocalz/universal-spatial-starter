@@ -118,7 +118,11 @@
       "exclude": [
         "react",
         "react-dom",
-        "react-native-screens"
+        "react-native-screens",
+        "react-native-gesture-handler",
+        "react-native-keyboard-controller",
+        "react-native-svg",
+        "@sentry/react-native"
       ]
     },
     "autolinking": {

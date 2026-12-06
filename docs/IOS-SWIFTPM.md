@@ -19,10 +19,10 @@ The first full Expo prebuild ([Actions run 46654231144](https://github.com/mikev
 
 | Package | Change in this branch |
 | --- | --- |
-| Gesture Handler 3.3.0 | Backport [upstream SwiftPM support](https://github.com/software-mansion/react-native-gesture-handler/pull/4510) without changing the Expo pin. |
-| SVG 15.16.0 | Backport upstream [manifest](https://github.com/software-mansion/react-native-svg/pull/3098) and [Metal filter resources](https://github.com/software-mansion/react-native-svg/pull/3099); retain the shipped Metal filters. |
-| Keyboard Controller 1.22.7 | Backport the [Swift/ObjC target split](https://github.com/kirillzyusko/react-native-keyboard-controller/commit/3430e6049bee42c477e57e27fddb78c17f0e9c3f) and prerequisite removal of unused legacy keyboard hooks. |
-| Sentry 8.28.1 | Backport [upstream SwiftPM support](https://github.com/getsentry/sentry-react-native/pull/6784) without changing the Expo pin or the Sentry Cocoa 9.29.3 binary version/integrity. Replay trace-tagging added after 8.28.1 is not part of this backport. |
+| Gesture Handler 3.5.1 | Upstream SwiftPM manifest; retain the enum-header include guards required by the Starter. |
+| SVG 15.16.2 | Upstream SwiftPM and Metal filter resources replace the local backport. |
+| Keyboard Controller 1.25.0 | Use the upstream Swift and Objective-C target split. |
+| Sentry 8.38.0 | Use the upstream SwiftPM wrapper and its pinned native SDK. |
 | Get Random Values 1.11.0 | Package the existing iOS Objective-C module and link Security. Retain Fishjam's exact peer version. |
 | Screens 4.31.0 | Use Software Mansion’s published SwiftPM target and public headers. Expo SDK 58 still recommends 4.30.x; the registry workflow validates the exact 4.31.0 override separately. The Expo Router package keeps its direct RNScreens dependency. |
 | Fishjam WebRTC 0.31.2 and Pulsar 1.7.0 | No compatible manifest was present in the verified release graph; each also needs its transitive iOS library integrated. |
@@ -30,6 +30,13 @@ The first full Expo prebuild ([Actions run 46654231144](https://github.com/mikev
 | Stripe 0.81.0 | The mixed Swift/Objective-C wrapper still needs a target split or equivalent upstream packaging. Stripe's config flag only switches the underlying Stripe iOS SDK, not its React Native wrapper. |
 
 A manifest passing inspection is **not** a native compile. The SwiftPM build job stays strict; a successful resolution, compile, and functional smoke test are still required. Keep matched RevenueCat core/UI 11.1.0 while CocoaPods remains the supported default. RevenueCat 12.0.0 cannot replace the CocoaPods lane; switch both packages together only once the complete native app compiles via SwiftPM and its billing behavior can be verified.
+
+## Compatibility holds
+
+- Keep Reanimated 4.7.1 and Worklets 0.13.0 paired: Reanimated 4.8 requires Worklets 0.14.x, but the Starter’s pinned Kinetrell release requires Worklets below 0.14. Do not bypass the peer constraint or install two runtimes.
+- RevenueCat 12.1.0 requires Hybrid Common and Hybrid Common UI 21.3.0; neither version is available from CocoaPods trunk. Keep core and UI paired on the existing CocoaPods-compatible lane until the opt-in SwiftPM build can replace it and paywall/purchase/restore have passed an Apple sandbox test.
+- Pager View 10.0.3 ships SwiftPM but is not a Starter dependency. Do not add it solely for this migration.
+- The registry workflow checks the exact SwiftPM pins above separately because Expo SDK 58's published matrix still names older versions.
 
 ## Work remaining
 
