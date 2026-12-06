@@ -2,8 +2,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Banner } from '@acme/ui';
-import { H1, H2, P, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { H2, P, Text, View } from '@acme/ui/tw';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import type { BillingErrorCode } from '@acme/billing';
 import { useEntitlement, useEntitlementsStore, useMembership } from '@acme/entitlements/react';
 import { membershipCopy as copy } from '../../copy/membership';
@@ -81,8 +81,7 @@ export function MembershipPlansScreen() {
     ) : null;
 
   return (
-    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{PLAN.name}</H1> : null}
+    <StorefrontSectionPage title={PLAN.name} wide>
 
       {purchasePhase === 'confirmed' ? (
         <Suspense fallback={<LiveNote>{copy.purchase.confirmed.heading}</LiveNote>}>
@@ -162,6 +161,6 @@ export function MembershipPlansScreen() {
       )}
 
       <PlanComparison />
-    </StorefrontPage>
+    </StorefrontSectionPage>
   );
 }

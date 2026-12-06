@@ -1,11 +1,16 @@
 'use client';
 import type { ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { heroImage } from '@acme/assets/images';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
+import { StorefrontPage } from '../StorefrontPage';
+import { useBusinessModule } from '../../business/modules-context';
 import { Link } from 'solito/link';
 import { useSensitiveScreen } from '@acme/analytics/client';
 import { Button, KeyboardAwareScroll } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
 
 /**
  * The form frame shared by account subpages and sign-in screens. Native shows the title
@@ -16,16 +21,12 @@ import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   // Replay never records a sign-in, sign-up or password screen, whatever route hosts it.
   useSensitiveScreen(true);
+  const showroom = useBusinessModule('showroom');
   return (
-    <KeyboardAwareScroll
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName="w-full max-w-content-measure gap-8 self-center px-4 pb-24 pt-8 md:px-10"
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
+    <StorefrontSectionPage title={title} pageComponent={Platform.OS === 'web' ? StorefrontPage : KeyboardAwareScroll}
+      cover={showroom ? <StorefrontSectionPhoto image={heroImage('showroom-hero')} /> : undefined}>
       {children}
-    </KeyboardAwareScroll>
+    </StorefrontSectionPage>
   );
 }
 

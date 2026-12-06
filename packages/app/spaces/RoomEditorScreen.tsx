@@ -1,4 +1,5 @@
 'use client';
+import { StorefrontPage } from '../screens/StorefrontPage';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { Platform } from 'react-native';
@@ -6,7 +7,7 @@ import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { Banner, Button, Select, Switch, TextField, Textarea, useInstanceStore, useStore } from '@acme/ui';
-import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { auth, entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import { spacesCopy } from '../copy/spaces';
@@ -113,11 +114,11 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
   } else body = <RoomEditor store={load.store} />;
 
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {/* Every state but the open editor (which titles itself with the room's name) carries the Spaces h1 on web, so the page always has one. */}
       {Platform.OS === 'web' && !(load.state === 'ready' && signedIn && !session.isPending) ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.webTitle}</H1> : null}
       {body}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
 

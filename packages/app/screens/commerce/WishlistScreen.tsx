@@ -1,6 +1,10 @@
 'use client';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { productImage } from '@acme/assets/images';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
+import { useBusinessModule } from '../../business/modules-context';
 import { commerceConfig } from '../../storefront/commerce-env';
 import { imageRef } from '../../content/model';
 import { contentOrigin } from '../../content/origin';
@@ -80,18 +84,20 @@ export function WishlistScreen() {
     };
   }, [status, key, attempt, store]);
 
+  const showroom = useBusinessModule('showroom');
   const title = Platform.OS === 'web' ? wishlistCopy.webTitle : wishlistCopy.title;
   if (session.isPending) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
   if (!signedIn || status === 'signed-out') {
     return (
-      <CommercePage title={title}>
+      <StorefrontSectionPage title={title}
+        cover={showroom ? <StorefrontSectionPhoto image={productImage('form-lounge-chair', 'lifestyle')} /> : undefined}>
         <EmptyState
           titleLevel={2}
           title={wishlistCopy.signedOutHeading}
           description={wishlistCopy.signedOutBody}
           action={<LinkButton href={entryPath('sign-in')} title={wishlistCopy.signIn} />}
         />
-      </CommercePage>
+      </StorefrontSectionPage>
     );
   }
   if ((status === 'error' || failed) && !products) {

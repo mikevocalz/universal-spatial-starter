@@ -23,7 +23,7 @@ export function VerifyEmailScreen() {
 
   return (
     <AuthPage title={verifyEmailCopy.title}>
-      <AuthSection id="verify-email" heading={verifyEmailCopy.heading} body={email === '' ? verifyEmailCopy.bodyNoEmail : verifyEmailCopy.body(email)}>
+      <AuthSection lead id="verify-email" heading={verifyEmailCopy.heading} body={email === '' ? verifyEmailCopy.bodyNoEmail : verifyEmailCopy.body(email)}>
         <LiveStatus>{state === 'sent' ? <Banner tone="success" title={verifyEmailCopy.resent} /> : null}</LiveStatus>
         <ErrorMessage message={typeof state === 'object' ? authErrorMessage(state) : undefined} />
         <View className="gap-3">

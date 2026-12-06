@@ -36,18 +36,18 @@ function Directory() {
     })().catch(() => { if (!abort.signal.aborted) store.setState({ notice: 'Could not load the product catalog.' }); });
     return () => { abort.abort(); store.setState({ selected: null, products: [], notice: '' }); };
   }, [page, retry, store]));
-  return <ScrollView contentInsetAdjustmentBehavior="automatic"><View className="gap-4 p-5">
-    <H1 className="text-3xl font-semibold text-text">Products</H1>
+  return <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic"><View className="w-full max-w-content-wide gap-4 self-center px-4 py-6 md:px-10 md:py-8">
+    <H1 className="my-0 font-display text-3xl font-bold text-text md:text-4xl">Products</H1>
     {selected ? <>
       <Button title="Back to products" onPress={() => store.setState({ selected: null })} />
-      <H2>{selected.title}</H2>
-      {selected.spatialModel?.bunnyUrl ? <ModelPreview url={selected.spatialModel.bunnyUrl} label={selected.title} /> : <Text>No model attached.</Text>}
+      <H2 className="my-0 font-display text-2xl font-semibold text-text">{selected.title}</H2>
+      {selected.spatialModel?.bunnyUrl ? <ModelPreview url={selected.spatialModel.bunnyUrl} label={selected.title} /> : <Text className="font-sans text-text-muted">No model attached.</Text>}
     </> : <>
-      {notice && <Text>{notice}</Text>}
+      {notice && <Text accessibilityLiveRegion="polite" className="font-sans text-text-muted">{notice}</Text>}
       {notice.startsWith('Could not') && <Button title="Retry" onPress={() => store.setState({ retry: retry + 1 })} />}
-      {products.map(product => <Button key={product.id} title={product.title} onPress={() => store.setState({ selected: product })} />)}
-      {page > 1 && <Button title="Previous page" onPress={() => store.setState({ page: page - 1 })} />}
-      {page < pages && <Button title="Next page" onPress={() => store.setState({ page: page + 1 })} />}
+      {products.map(product => <Button variant="outline" key={product.id} title={product.title} onPress={() => store.setState({ selected: product })} />)}
+      {page > 1 && <Button variant="outline" title="Previous page" onPress={() => store.setState({ page: page - 1 })} />}
+      {page < pages && <Button variant="outline" title="Next page" onPress={() => store.setState({ page: page + 1 })} />}
     </>}
   </View></ScrollView>;
 }

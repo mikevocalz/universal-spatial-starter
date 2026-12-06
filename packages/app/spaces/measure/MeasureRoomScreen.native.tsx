@@ -2,11 +2,11 @@
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
 import { useStore as useZustand } from 'zustand';
-import { useInstanceStore, useStore } from '@acme/ui';
-import { Pressable, Text, TextInput, View } from '@acme/ui/tw';
+import { Button, TextField, useInstanceStore, useStore } from '@acme/ui';
+import { Text, View } from '@acme/ui/tw';
 import { ARStage, MeasureRoomScene, createMeasureStore, floorDistance, type MeasureStore } from '@acme/spatial/ar';
 import { arCopy } from '../../copy/ar';
-import { ARGate, TrackingHint, primaryAction, secondaryAction, useARPhase } from '../../ar/gate.native';
+import { ARGate, TrackingHint, useARPhase } from '../../ar/gate.native';
 import { measuredRoomHref, parseHeightMm } from './measured-room';
 
 function Readout({ store }: { store: MeasureStore }) {
@@ -47,39 +47,20 @@ function Controls({ store }: { store: MeasureStore }) {
   return (
     <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-4">
       <TrackingHint text={hint} />
-      <View className="gap-4 bg-surface-raised p-4">
+      <View className="gap-4 rounded-media border border-border bg-surface-raised p-4">
         <Readout store={store} />
         {done ? (
-          <View className="gap-1">
-            <Text className="font-sans text-sm font-semibold text-text">{arCopy.heightLabel}</Text>
-            <TextInput
-              aria-label={arCopy.heightLabel}
-              keyboardType="number-pad"
-              value={heightText}
-              onChangeText={(text) => height.setState({ text })}
-              className="min-h-12 border border-border-strong bg-bg px-3 font-sans text-lg text-text"
-            />
-            {heightMm === null ? <Text className="font-sans text-sm text-danger">{arCopy.heightProblem}</Text> : null}
-          </View>
+          <TextField label={arCopy.heightLabel} keyboardType="number-pad" value={heightText}
+            onChangeText={(text) => height.setState({ text })} error={heightMm === null ? arCopy.heightProblem : undefined} />
         ) : null}
         <View className="flex-row flex-wrap gap-3">
           {done ? (
-            <Pressable
-              role="button"
-              disabled={heightMm === null}
-              onPress={() => heightMm !== null && router.replace(measuredRoomHref(widthM, depthM, heightMm))}
-              className={`${primaryAction} ${heightMm === null ? 'opacity-50' : ''}`}
-            >
-              <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.useMeasurements}</Text>
-            </Pressable>
+            <Button size="lg" title={arCopy.useMeasurements} disabled={heightMm === null}
+              onPress={() => { if (heightMm !== null) router.replace(measuredRoomHref(widthM, depthM, heightMm)); }} />
           ) : (
-            <Pressable role="button" disabled={!canMark} onPress={() => store.getState().mark()} className={`${primaryAction} ${canMark ? '' : 'opacity-50'}`}>
-              <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.markPoint}</Text>
-            </Pressable>
+            <Button size="lg" title={arCopy.markPoint} disabled={!canMark} onPress={() => store.getState().mark()} />
           )}
-          <Pressable role="button" disabled={!start && widthM === null} onPress={() => store.getState().undo()} className={`${secondaryAction} ${!start && widthM === null ? 'opacity-50' : ''}`}>
-            <Text className="font-sans text-base font-semibold text-text">{arCopy.undo}</Text>
-          </Pressable>
+          <Button size="lg" variant="outline" title={arCopy.undo} disabled={!start && widthM === null} onPress={() => store.getState().undo()} />
         </View>
       </View>
     </View>

@@ -1,10 +1,9 @@
 'use client';
 import { Suspense, lazy } from 'react';
-import { Platform } from 'react-native';
 import { useAnalyticsConsent, useAnalyticsStatus, useSensitiveScreen } from '@acme/analytics/client';
 import { REPLAY_BLOCK } from '@acme/analytics';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { privacyCopy } from '../../copy/privacy';
 
 const ConsentSwitch = lazy(() => import('./ConsentSwitch'));
@@ -48,12 +47,7 @@ export function PrivacyScreen() {
   const on = consent === 'granted';
   const unavailable = status === 'unconfigured' || status === 'error';
   return (
-    <StorefrontPage
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="w-full max-w-content-measure gap-8 self-center px-4 pb-24 pt-8 md:px-10"
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{privacyCopy.title}</H1> : null}
+    <StorefrontSectionPage title={privacyCopy.title}>
       <P className="my-0 font-sans text-lg text-text-muted">{privacyCopy.intro}</P>
       <View {...REPLAY_BLOCK} className="gap-3 rounded-media border border-border bg-surface-raised p-4">
         {/* Holds the switch's height while it loads, so nothing shifts. */}
@@ -72,6 +66,6 @@ export function PrivacyScreen() {
         </H2>
         <P className="my-0 font-sans text-base text-text">{privacyCopy.replayBody}</P>
       </Section>
-    </StorefrontPage>
+    </StorefrontSectionPage>
   );
 }

@@ -61,7 +61,7 @@ export function SignInScreen() {
 
   return (
     <AuthPage title={signInCopy.title}>
-      <AuthSection id="sign-in" heading={signInCopy.heading}>
+      <AuthSection lead id="sign-in" heading={signInCopy.heading}>
         <View className="gap-5">
           <TextField
             ref={emailRef}

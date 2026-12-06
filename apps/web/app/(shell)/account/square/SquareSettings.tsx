@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { StorefrontSectionPage } from '@acme/app/screens/StorefrontSectionPage';
 import { Badge, Banner, Button, Card, Checkbox, ErrorMessage, Heading, KeyValueList, LinkButton, LoadingSkeleton, Timestamp } from '@acme/ui';
 import type { ConfirmDestructive as ConfirmDestructiveType } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
@@ -98,11 +99,8 @@ export function SquareSettings() {
   }
 
   return (
-    <View className="mx-auto w-full max-w-3xl gap-5 p-4 md:p-8">
-      <View className="gap-1">
-        <Heading>Square</Heading>
+    <StorefrontSectionPage title="Square" wide={!!org}>
         <Text className="text-text-muted">Connect the Square account for the business you manage and select the permissions it needs.</Text>
-      </View>
       <LinkButton title="Back to account" href="/account" />
       {outcome === 'connected' ? <Banner tone="success" title="Square authorization returned" description="Check the connection below." /> : null}
       {outcome === 'denied' || outcome === 'failed' ? <Banner tone="danger" title="Authorization was not completed" description="Nothing changed. You can try again." /> : null}
@@ -206,6 +204,6 @@ export function SquareSettings() {
             confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={closeDisconnect} onConfirm={() => actions.disconnect()} />
         ) : null}
       </> : null}
-    </View>
+    </StorefrontSectionPage>
   );
 }

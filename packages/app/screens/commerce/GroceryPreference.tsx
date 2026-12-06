@@ -114,7 +114,7 @@ function PreferencePanel(props: Props) {
   }
 
   return (
-    <View role="group" aria-label={`Substitution options for ${title}`} className="gap-2 rounded-xl border border-border p-3">
+    <View role="group" aria-label={`Substitution options for ${title}`} className="gap-2 rounded-media border border-border p-3">
       {loaded === null ? <Text accessibilityLiveRegion="polite" className="text-sm text-text-muted">Loading substitution preference…</Text> : null}
       {loaded === 'error' ? <><ErrorMessage message="Couldn’t load the preference." /><ChangeLink label="Retry" onPress={reload} /></> : null}
       {data ? <>

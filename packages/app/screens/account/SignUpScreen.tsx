@@ -56,7 +56,7 @@ export function SignUpScreen() {
 
   return (
     <AuthPage title={signUpCopy.title}>
-      <AuthSection id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
+      <AuthSection lead id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
         <View className="gap-5">
           <TextField
             ref={nameRef}

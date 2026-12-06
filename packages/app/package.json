@@ -16,6 +16,7 @@
     "./navigation/nav-symbols": "./navigation/nav-symbols.ts",
     "./screens/commerce/WebsiteSearch": "./screens/commerce/WebsiteSearch.tsx",
     "./screens/commerce/CatalogSection": "./screens/commerce/CatalogSection.tsx",
+    "./screens/StorefrontSectionPage": "./screens/StorefrontSectionPage.tsx",
     "./screens/ShowcaseScreen": "./screens/ShowcaseScreen.tsx",
     "./screens/showcase-demos": "./screens/showcase-demos.ts",
     "./screens/NativeScreen": "./screens/NativeScreen.tsx",
