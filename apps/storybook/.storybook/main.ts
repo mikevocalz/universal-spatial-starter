@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
+import { mergeConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 
@@ -202,7 +203,15 @@ const config: StorybookConfig = {
         },
       },
     };
-    return viteConfig;
+    // The component stories share these icons. Emit them together so each preview
+    // can reuse one cached file when navigating between controls.
+    return mergeConfig(viteConfig, {
+      build: {
+        rolldownOptions: {
+          output: { codeSplitting: { groups: [{ name: 'preview-icons', test: /\/lucide-react\// }] } },
+        },
+      },
+    });
   },
 };
 
