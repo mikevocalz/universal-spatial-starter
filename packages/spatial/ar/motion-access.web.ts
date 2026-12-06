@@ -1,6 +1,6 @@
 type Sensor = { requestPermission?: () => Promise<string> };
 let motionGrant: Promise<boolean> | undefined;
-let entryTime = -Infinity;
+let entry: { at: number; permission: Promise<boolean> } | undefined;
 
 export function ensureMotionAccess() {
   if (motionGrant) return motionGrant;
@@ -17,10 +17,9 @@ export function ensureMotionAccess() {
 }
 
 export function enterFromXrLink() {
-  entryTime = performance.now();
-  void ensureMotionAccess();
+  entry = { at: performance.now(), permission: ensureMotionAccess() };
 }
 
-export function enteredFromXrLink() {
-  return performance.now() - entryTime < 30_000;
+export function recentEntryPermission() {
+  return entry && performance.now() - entry.at < 30_000 ? entry.permission : undefined;
 }

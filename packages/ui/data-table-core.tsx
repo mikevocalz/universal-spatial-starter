@@ -415,7 +415,7 @@ export function DataTableCore<T extends RowData>({
     const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none';
     return (
       <TableHeaderCell key={header.id} aria-sort={sortable ? ariaSort : undefined} className={`${classFor('headCell', s.headCell())} ${divided ? classFor('divider', s.divider()) : ''}`}>
-        {sortable && header.column.getCanSort() ? (
+        {!recordsLayout && sortable && header.column.getCanSort() ? (
           <Pressable
             onPress={() => onHeaderPress(header.column.id, true, () => header.column.toggleSorting())}
             aria-label={`Sort by ${header.column.id}`}

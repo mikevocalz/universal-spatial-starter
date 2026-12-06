@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useId } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
@@ -39,6 +39,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
   const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categoriesLoading: !initial?.categories.length, categoryAttempt: 0, categories: initial?.categories ?? [] }));
+  const filterTriggerId = useId();
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
@@ -132,6 +133,10 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     }}
     onSubmit={search}
   />;
+  function closeFilters() {
+    store.setState({ filtersOpen: false });
+    if (Platform.OS === 'web') requestAnimationFrame(() => document.getElementById(filterTriggerId)?.focus({ preventScroll: true }));
+  }
   const clearFilters = () => apply({ categoryId: '' });
   const clearSearchAndFilters = () => {
     onResultsQueryChange?.('');
@@ -166,7 +171,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
         <>
           <View role="group" aria-label="Catalog tools" className="atelier-catalog-tools w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
             <View className={`atelier-catalog-field min-w-0 flex-1 md:max-w-sm ${draft ? 'has-query' : ''}`}>{field}</View>
-            <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
+            <Pressable id={filterTriggerId} role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
               <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
             </Pressable>
             <Pressable role="button" aria-label="Clear filters" disabled={!filters.categoryId} onPress={clearFilters} className={`atelier-catalog-reset ${filters.categoryId ? 'is-active' : ''} h-11 items-center justify-center`}>
@@ -191,10 +196,10 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
           {filtersOpen ? <Suspense fallback={null}><FilterDialog
             selected={filters.categoryId} categories={categories} loading={categoriesLoading}
             onRetry={() => store.setState(s => ({ categoriesLoading: true, categoryAttempt: s.categoryAttempt + 1 }))}
-            onClose={() => store.setState({ filtersOpen: false })}
+            onClose={closeFilters}
             onApply={categoryId => {
               if (categoryId !== filters.categoryId) apply({ categoryId });
-              store.setState({ filtersOpen: false });
+              closeFilters();
             }}
           /></Suspense> : null}
           {page.products.length > 0 ? <Suspense fallback={null}><CatalogGrid products={page.products} spacious={spacious} /></Suspense> : null}

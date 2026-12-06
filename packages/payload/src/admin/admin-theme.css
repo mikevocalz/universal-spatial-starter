@@ -17,16 +17,23 @@
    roles that the Atelier components inside it read. */
 html[data-theme] {
   --font-body: var(--font-sans);
-  --theme-bg: var(--color-bg);
-  --theme-text: var(--color-text);
-  --theme-elevation-0: var(--color-surface);
-  --theme-elevation-50: var(--color-surface-raised);
-  --theme-elevation-100: var(--color-surface-sunken);
-  --theme-elevation-150: var(--color-border);
-  --theme-elevation-200: var(--color-border);
-  --theme-elevation-800: var(--color-text-secondary);
-  --theme-elevation-1000: var(--color-text);
-  --theme-border-color: var(--color-border);
+  --text-body-family: var(--font-sans);
+  --text-heading-family: var(--font-display);
+  --color-bg-elevated: var(--color-surface-raised);
+  --color-bg-menu: var(--color-surface-raised);
+  --color-bg-secondary: var(--color-surface-sunken);
+  --color-bg-hover: var(--color-surface-sunken);
+  --color-bg-brand: var(--color-cta);
+  --color-bg-brand-hover: var(--color-cta-pressed);
+  --color-bg-brand-pressed: var(--color-cta-pressed);
+  --color-text-onbrand: var(--color-on-cta);
+  --color-icon-onbrand: var(--color-on-cta);
+  --color-text-brand: var(--color-accent);
+  --color-border-control: var(--color-border-strong);
+  --accessibility-focus-color: var(--color-focus);
+  --field-border-radius: var(--radius-control);
+  --button-radius: var(--radius-control);
+  --popup-radius: var(--radius-surface);
 }
 .atelier-dashboard {
   gap: .75rem;
@@ -65,3 +72,13 @@ html[data-theme] {
   font: 650 1.125rem/1.3 var(--font-display);
 }
 .atelier-dashboard a { color: var(--color-accent); text-underline-offset: .2em; }
+
+@media (max-width: 38rem) {
+  .atelier-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .atelier-dashboard-metric:first-child { grid-column: 1 / -1; }
+  .atelier-dashboard .acme-dt-record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem 1rem;
+  }
+  .atelier-dashboard .acme-dt-recordField:first-child { grid-column: 1 / -1; }
+}

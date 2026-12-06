@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { ensureMotionAccess, enteredFromXrLink } from './motion-access.web';
+import { ensureMotionAccess, recentEntryPermission } from './motion-access.web';
 import { acquireViroWebRenderer, releaseViroWebRenderer } from '@reactvision/react-viro/dist/components/Web/viroRendererHost';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { Canvas } from '@acme/ui/html/elements';
@@ -14,7 +14,8 @@ const rendererOptions = { assetBaseUrl: '/viro/orbit-1.4.0/wasm/' };
 const approvedKey = 'atelier.xr.started';
 
 async function mayResume() {
-  if (enteredFromXrLink()) return true;
+  const entryPermission = recentEntryPermission();
+  if (entryPermission) return entryPermission;
   let remembered = false;
   try { remembered = localStorage.getItem(approvedKey) === '1'; } catch { /* Private browsing. */ }
   try {
