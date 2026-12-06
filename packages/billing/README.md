@@ -25,9 +25,9 @@ No new variables. The adapter reads the names fixed by the shared brief:
 
 - `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`: `appl_…`, or `test_…` (Test Store) in development builds only.
 - `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`: `goog_…`, or `test_…` in development builds only.
-- `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY`: `rcb_sb_…` (Web Billing sandbox), or a live `rcb_…` key on the production storefront.
+- `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY`: `rcb_sb_…` (Web Billing sandbox).
 
-`REVENUECAT_SECRET_API_KEY` and `REVENUECAT_WEBHOOK_AUTH_HEADER` are server-only and unused here. The key policy refuses `sk_`/`atk_` keys, live `rcb_` web keys outside production, Test Store keys outside development and a key for the wrong platform; a refused key gives status `error` and one development warning that names the variable, never its value. A missing key gives `unconfigured`, and the app runs normally.
+`REVENUECAT_SECRET_API_KEY` and `REVENUECAT_WEBHOOK_AUTH_HEADER` are server-only and unused here. The key policy refuses `sk_`/`atk_` keys, live `rcb_` web keys, Test Store keys outside development and a key for the wrong platform; a refused key gives status `error` and one development warning that names the variable, never its value. A missing key gives `unconfigured`, and the app runs normally.
 
 The web adapter also refuses to run if RevenueCat reports a production key (`isSandbox()`). Going live means changing `key-policy.ts` and that check in one reviewed change (`docs/billing/revenuecat.md` §7).
 

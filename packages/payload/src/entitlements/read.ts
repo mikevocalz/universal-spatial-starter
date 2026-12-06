@@ -8,6 +8,7 @@ import { ACTIVE_STATES, effective, type EntitlementState, type Projection, type 
 
 /** Whether sandbox projections count here (REVENUECAT_ALLOW_SANDBOX, else NODE_ENV). */
 export function sandboxAllowed(): boolean {
+  if (process.env.ATELIER_DEMO_STORE === 'true') return true;
   const env = readRevenueCatEnv(process.env);
   return env.status === 'configured' ? env.allowSandbox : allowSandboxFrom(process.env);
 }
@@ -105,7 +106,8 @@ export async function effectiveOf(req: PayloadRequest, userId: number | string, 
   const allowSandbox = sandboxAllowed();
   const out = {} as Record<EntitlementId, Projection>;
   for (const id of ENTITLEMENT_IDS) {
-    const best = effective(projections, id, allowSandbox, now);
+    const eligible = projections.filter((row) => row.productId !== 'atelier_demo_year' || process.env.ATELIER_DEMO_STORE === 'true');
+    const best = effective(eligible, id, allowSandbox, now);
     const grant = grants.get(id);
     out[id] =
       !ACTIVE_STATES.has(best.state) && grant !== undefined

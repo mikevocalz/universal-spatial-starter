@@ -8,14 +8,12 @@ import { createUnavailableAdapter } from './unavailable-adapter.ts';
 
 /**
  * Browsers, including a headset's browser: RevenueCat Web Billing. The SDK
- * module loads only when a key matches the deployment.
+ * module loads only when a key passes the sandbox policy.
  */
 export async function createBillingAdapter({ plan = STUDIO_PLUS }: { plan?: PlanConfig } = {}): Promise<BillingAdapter> {
+  if (process.env.NEXT_PUBLIC_ATELIER_DEMO === 'true') return createUnavailableAdapter({ surface: 'none', status: 'unconfigured', reason: 'Demo checkout uses a simulated card.' });
   const { key, envVar } = revenueCatKey();
-  // Preview builds also use NODE_ENV=production. Only a production deployment may charge.
-  const liveHost = process.env.NEXT_PUBLIC_REVENUECAT_LIVE_HOST === 'true';
-  const appEnv = getAppEnv();
-  const decided = planAdapter({ surface: 'web_billing', key, envVar, appEnv: !liveHost && appEnv === 'production' ? 'staging' : appEnv });
+  const decided = planAdapter({ surface: 'web_billing', key, envVar, appEnv: getAppEnv() });
   if (decided.kind === 'unavailable') {
     if (decided.warn) warnOnce(decided.reason, process.env.NODE_ENV !== 'production');
     return createUnavailableAdapter({ surface: decided.surface, status: decided.status, reason: decided.reason });

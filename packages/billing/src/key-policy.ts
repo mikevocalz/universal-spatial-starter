@@ -10,7 +10,7 @@ const PLATFORM_PREFIX: Partial<Record<BillingSurface, string>> = {
   app_store: 'appl_',
   play_store: 'goog_',
   // RevenueCat Billing sandbox keys. A plain `rcb_` key charges real cards.
-  web_billing: 'rcb_',
+  web_billing: 'rcb_sb_',
 };
 
 /**
@@ -18,7 +18,9 @@ const PLATFORM_PREFIX: Partial<Record<BillingSurface, string>> = {
  *
  * - Secret keys (`sk_`, `atk_`) never belong in a client bundle; refusing them
  *   here stops a pasted secret from shipping.
- * - Live Web Billing keys are accepted only in an explicitly production environment.
+ * - Web takes sandbox keys only (`rcb_sb_`). The starter never takes real
+ *   payments on the web; going live is a reviewed code change
+ *   (docs/billing/revenuecat.md, "Going live").
  * - Native `appl_` / `goog_` keys are the same for sandbox and production; the
  *   store decides (TestFlight and development builds use sandbox accounts).
  * - Test Store keys (`test_`) work in development builds only. RevenueCat
@@ -31,7 +33,7 @@ export function checkRevenueCatKey(surface: BillingSurface, raw: string | undefi
   if (key.startsWith('test_')) {
     return appEnv === 'development' ? { ok: true, key, testStore: true } : { ok: false, reason: 'test_store_outside_dev' };
   }
-  if (surface === 'web_billing' && appEnv !== 'production' && key.startsWith('rcb_') && !key.startsWith('rcb_sb_')) return { ok: false, reason: 'production_web_key' };
+  if (surface === 'web_billing' && key.startsWith('rcb_') && !key.startsWith('rcb_sb_')) return { ok: false, reason: 'production_web_key' };
   const prefix = PLATFORM_PREFIX[surface];
   if (!prefix || !key.startsWith(prefix)) return { ok: false, reason: 'wrong_platform' };
   return { ok: true, key, testStore: false };
@@ -47,7 +49,7 @@ export function describeKeyProblem(reason: Exclude<KeyCheck, { ok: true }>['reas
     case 'wrong_platform':
       return `${envVar} is not a RevenueCat public key for this platform.`;
     case 'production_web_key':
-      return `${envVar} is a production RevenueCat Billing key. Use a sandbox key outside production.`;
+      return `${envVar} is a production RevenueCat Billing key. This starter accepts sandbox keys (rcb_sb_) only.`;
     case 'test_store_outside_dev':
       return `${envVar} is a Test Store key. Test Store keys work in development builds only.`;
   }

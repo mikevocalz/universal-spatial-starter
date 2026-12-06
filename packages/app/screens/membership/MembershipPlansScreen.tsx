@@ -1,6 +1,7 @@
 'use client';
 'use no memo';
 import { lazy, Suspense, useEffect } from 'react';
+import { atelierDemo } from '../../storefront/demo-mode';
 import { Banner } from '@acme/ui';
 import { H2, P, Text, View } from '@acme/ui/tw';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
@@ -27,6 +28,7 @@ function failureCopy(code: BillingErrorCode | null): string {
 }
 
 // The confirmation motion (Kinetrell, GSAP on the web) loads only when a purchase is confirmed.
+const DemoEnrollment = lazy(() => import('./DemoEnrollment').then((m) => ({ default: m.DemoEnrollment })));
 const Confirmed = lazy(() => import('./MembershipConfirmed').then((m) => ({ default: m.MembershipConfirmed })));
 
 /**
@@ -98,6 +100,8 @@ export function MembershipPlansScreen() {
               {view.active ? <ActionLink href={entryPath('spaces')} label={copy.actions.openStudio} /> : null}
               <ActionLink href={entryPath('account-membership')} label={copy.actions.backToMembership} variant="secondary" />
             </>
+          ) : atelierDemo ? (
+            <Suspense fallback={<LiveNote>Opening demo checkout…</LiveNote>}><DemoEnrollment signedIn={signedIn} /></Suspense>
           ) : unconfigured ? (
             <Banner tone="neutral" title={copy.unconfigured.heading} description={signedIn ? copy.unconfigured.memberBody : copy.unconfigured.body}
               action={signedIn

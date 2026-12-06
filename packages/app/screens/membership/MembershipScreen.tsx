@@ -3,6 +3,7 @@
 // Out of the React Compiler: this renders a few times per visit, and its memo
 // caches added about a quarter to this file in the iOS bundle, which is at its
 // budget (docs/perf/budgets.json, ADR 0014).
+import { atelierDemo } from '../../storefront/demo-mode';
 import { Banner, useInstanceStore, useStore } from '@acme/ui';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
@@ -19,6 +20,7 @@ function statusText(view: EntitlementView): { heading: string; body: string | nu
   const until = date(view.expiresAt) ?? '';
   switch (view.state) {
     case 'active':
+      if (atelierDemo && view.isSandbox && !view.store) return { heading: 'Your demo Studio+ membership is active', body: view.expiresAt ? 'Access ends on ' + until + '. No renewal or charge.' : null };
       if (view.store === 'promotional') return { heading: copy.gift.heading, body: copy.gift.body };
       return { heading: copy.status.active.heading, body: view.expiresAt ? copy.status.active.renews(until) : null };
     case 'grace_period':
@@ -69,7 +71,7 @@ export function MembershipScreen() {
   const surface = capabilities?.surface;
   const headset = surface === 'xr_account_only';
   const billingUnavailable = billingStatus === 'unconfigured' || billingStatus === 'error' || surface === 'none';
-  const unconfigured = billingUnavailable && view.state === 'none';
+  const unconfigured = !atelierDemo && billingUnavailable && view.state === 'none';
   const checking = view.source === 'none' && (billingStatus === 'configuring' || serverPhase === 'loading');
   const member = view.state !== 'none' && view.state !== 'expired';
   const canManage = view.store !== 'promotional' && !headset && !billingUnavailable && (capabilities?.customerCenter || capabilities?.customerInfo);
@@ -127,7 +129,7 @@ export function MembershipScreen() {
         {!unconfigured && !checking ? (
           <View className="flex-row flex-wrap items-center gap-4 pt-2">
             {view.active ? <ActionLink href={entryPath('spaces')} label={copy.actions.openStudio} /> : null}
-            {!member && !headset && capabilities?.purchase ? (
+            {!member && !headset && (atelierDemo || capabilities?.purchase) ? (
               <ActionLink href={plansHref} label={view.state === 'expired' ? copy.status.expired.action : copy.actions.seePlans} />
             ) : null}
             {view.state === 'cancelled_active_until' && canManage ? (

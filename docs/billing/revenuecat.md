@@ -41,11 +41,11 @@ Price: $79.99 a year in each store (owner decision 8, revised 2026-11-29). Set i
 5. Paywall: design one for the `studio_plus_default` offering in Paywalls. iOS and Android present it from PremiumGate with `presentPaywallIfNeeded` for `studio_plus`; without one (or on the web and headsets) the app opens its own plans screen.
 6. Customer Center: configure it (Tools → Customer Center) for manage, cancel and refund-request flows on iOS and Android. If it cannot open, Manage subscription falls back to `managementURL`, then the store's subscription page.
 7. Project settings → Restore behavior: **Transfer if there are no active subscriptions**. A restore on a second account then moves a lapsed purchase but never takes an active one away from the account that has it.
-8. API keys: copy the public app-specific keys (`appl_…`, `goog_…`) and the Web Billing keys for sandbox and production. Keep live keys on the production host.
+8. API keys: copy the public app-specific keys (`appl_…`, `goog_…`) and the Web Billing **sandbox** key (`rcb_sb_…`).
 
-## 4. Web Billing with Stripe
+## 4. Web Billing with Stripe (test mode)
 
-1. In RevenueCat, Web Billing → connect a Stripe account. Set up sandbox purchases first, then connect live processing for production; RevenueCat Billing runs its own checkout with Stripe as the gateway.
+1. In RevenueCat, Web Billing → connect a Stripe account. Use a Stripe account in **test mode**; RevenueCat Billing runs its own checkout with Stripe as the gateway.
 2. Create the web product `atelier_studio_plus_annual` at $79.99 a year and attach it to the entitlement and the offering.
 3. Customer portal: RevenueCat Billing hosts it and puts its link in `managementURL`; the web Membership screen opens it from "Manage billing".
 4. The Better Auth Stripe plugin (a later PR) uses Stripe for physical orders only. It does not create Studio+ prices or products.
@@ -58,23 +58,19 @@ The names are fixed by the shared brief; values go in each host's settings, neve
 | --- | --- | --- |
 | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` | EAS / local `.env` | `appl_…` public key (or `test_…` Test Store key, development builds only) |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | EAS / local `.env` | `goog_…` public key (or `test_…`, development only) |
-| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Vercel / local `.env` | `rcb_sb_…` in test deployments, `rcb_…` in production |
-| `REVENUECAT_SECRET_API_KEY` | server only | `sk_…`; the client refuses it if it ever reaches a public variable |
-| `REVENUECAT_WEBHOOK_AUTH_HEADER` | server only | the Authorization value set on the RevenueCat webhook |
+| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Vercel / local `.env` | `rcb_sb_…` sandbox key |
+| `REVENUECAT_SECRET_API_KEY` | server only, later PR | `sk_…`; the client refuses it if it ever reaches a public variable |
+| `REVENUECAT_WEBHOOK_AUTH_HEADER` | server only, later PR | the Authorization value set on the RevenueCat webhook |
 
 No key set: the app builds and runs, billing reports `unconfigured`, development builds warn once, and the Membership screen says membership is not set up in this build.
 
-## 6. Webhook and server check
+## 6. Webhook and server check (later PR)
 
-RevenueCat → Integrations → Webhooks, pointing at `/payload-api/webhooks/revenuecat` on the storefront with `REVENUECAT_WEBHOOK_AUTH_HEADER`. The handler dedupes on event `id`, then reads the customer (`GET /v1/subscribers/{app_user_id}` or API v2) instead of trusting the event body, and serves `GET /payload-api/entitlements/me` (contract in `packages/entitlements/src/contract.ts`). There is no REFUND event: a refund is `CANCELLATION` with `cancel_reason: CUSTOMER_SUPPORT`, after which the entitlement is inactive. Look customers up by `original_app_user_id` and `aliases` (anonymous ids alias to the account after sign-in).
+RevenueCat → Integrations → Webhooks, pointing at the backend with `REVENUECAT_WEBHOOK_AUTH_HEADER`. The handler dedupes on event `id`, then reads the customer (`GET /v1/subscribers/{app_user_id}` or API v2) instead of trusting the event body, and serves `GET /payload-api/entitlements/me` (contract in `packages/entitlements/src/contract.ts`). There is no REFUND event: a refund is `CANCELLATION` with `cancel_reason: CUSTOMER_SUPPORT`, after which the entitlement is inactive. Look customers up by `original_app_user_id` and `aliases` (anonymous ids alias to the account after sign-in).
 
 ## 7. Going live
 
-1. On the production deployment, set the production web public key. Preview deployments accept sandbox keys. The build also requires the server refetch secret and webhook authorization header before accepting a live key. A self-hosted production build must explicitly set APP_ENV=production. Rebuild after changing the public key.
-2. Verify /legal/terms and /legal/privacy on the storefront. Native links use EXPO_PUBLIC_APP_URL. Set ATELIER_POLICY_CONTACT_EMAIL to the monitored policy inbox when provisioned.
+1. Replace `rcb_sb_…` with the live `rcb_…` key and lift the sandbox guard in `packages/billing/src/key-policy.ts` and `revenuecat-web.ts` in the same reviewed change.
+2. Replace the placeholder terms and privacy links (`MEMBERSHIP_LEGAL` in `packages/app/screens/membership/parts.tsx`); App Review requires both on the purchase screen.
 3. Switch Stripe to live mode in RevenueCat Web Billing.
 4. Confirm the webhook and server check are deployed, so the server answer replaces the SDK hint.
-
-## Complimentary annual access
-
-In the staff admin’s Entitlements collection, select the verified customer, choose `studio_plus`, set source to `admin`, enable active and enter the end date. This grants access without creating a payment or renewal. Check existing paid access and grants first. The Membership screen displays the end date for the gift.

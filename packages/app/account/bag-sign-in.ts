@@ -1,4 +1,5 @@
 'use client';
+import { atelierDemo } from '../storefront/demo-mode';
 import { useEffect } from 'react';
 import { bagStore, hydrateBag, setCommerceSignedIn } from '../storefront/bag';
 import { checkoutStore } from '../storefront/checkout';
@@ -29,6 +30,10 @@ export function useBagSignIn(): void {
     if (previous !== undefined && previous !== userId) {
       checkoutStore.getState().reset();
       resetWishlist();
+    }
+    if (atelierDemo) {
+      if (previous != null && previous !== userId) bagStore.getState().forget();
+      return;
     }
     void hydrateBag().then(async () => {
       if (current !== userId) return;

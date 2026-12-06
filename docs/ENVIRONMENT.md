@@ -141,13 +141,13 @@ adapters: confirm the region returned by Medusa during test checkout.
 
 ## Subscriptions (`packages/billing`, `packages/entitlements`)
 
-Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs/billing/revenuecat.md](billing/revenuecat.md)); Stripe stays for physical goods only, and the two never share a checkout. The public SDK keys ship in the client. Without a public store key, new purchases are unavailable. An existing member can still view server-confirmed access, including a complimentary grant. Whether a user holds Studio+ is the server's answer (`GET /payload-api/entitlements/me`), from the RevenueCat variables in the Payload table above.
+Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs/billing/revenuecat.md](billing/revenuecat.md)); Stripe stays for physical goods only, and the two never share a checkout. The public SDK keys ship in the client. With no key, billing is unconfigured and every membership screen says so. Whether a user holds Studio+ is the server's answer (`GET /payload-api/entitlements/me`), from the RevenueCat variables in the Payload table above.
 
 | Variable | Read by | Notes |
 | --- | --- | --- |
 | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` | iOS and iPadOS | App Store key, starts `appl_` |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | Android phones and tablets | Google Play key, starts `goog_`. Quest and PICO show membership status only and read no key |
-| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Web (Web Billing) | Use the sandbox key `rcb_sb_` in development and preview. A live `rcb_` key requires an explicitly production deployment and both server reconciliation credentials at build time. Test Store keys (`test_`) work in development only. Going live is section 7 of [docs/billing/revenuecat.md](billing/revenuecat.md). [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk) |
+| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Web (Web Billing) | Sandbox key `rcb_sb_` only, in every environment; a production `rcb_` key is refused (`packages/billing/src/key-policy.ts`). Test Store keys (`test_`) work in development only. Going live is section 7 of [docs/billing/revenuecat.md](billing/revenuecat.md). [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk) |
 
 ## Medusa (`apps/medusa/.env`)
 
@@ -194,3 +194,11 @@ Per-environment values for each provider, and the provider steps of a release, a
 ## ATELIER catalog publication environment
 
 The [seed/catalog guide](SEED-CATALOG.md#8-media-and-publication-requirements) lists every media importer variable, its owner and target. Configure server-side secrets only in the protected environment. `BUSINESS_SLUG=atelier` is mandatory for the ATELIER-only importers even when the storefront's default business is ATELIER. Do not use public publishable keys for admin media upload or reuse one business's credentials for another.
+
+### Atelier showroom demo
+
+The Atelier Vercel project sets `ATELIER_DEMO_STORE=true`. Next exposes the public mode flag at build time. The Atelier native build profiles use `EXPO_PUBLIC_ATELIER_DEMO=true` and must point `EXPO_PUBLIC_APP_URL` at the same demo API. Apply `packages/payload/src/demo/schema.sql` to the demo database before deploying.
+
+Demo furniture checkout uses the catalogue price, a sample address and a choice of approved or declined test cards. A receipt shows the simulated processing, transit and delivery stages at zero, five and ten minutes. The annual Studio+ demo uses the same card choices. It records an expiring sandbox entitlement for the signed-in account. Neither flow needs payment credentials.
+
+For real transactional texts on simulated orders, the web server uses the existing Atelier Twilio account settings `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and either `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_FROM_NUMBER`. Share only the Atelier sender with this deployment. With those settings available, the shopper can opt in and verify a US mobile number before placing the order. The server sends the processing text after checkout and a five-minute scheduled job dispatches the remaining events. Configure `CRON_SECRET` on the production project. The shopper can track an order on its receipt with SMS off. Accepted provider message IDs are recorded for reconciliation. An ambiguous send is held for review to avoid duplicate messages.
