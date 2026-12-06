@@ -98,11 +98,10 @@ export function createRevenueCatWebAdapter({ apiKey, plan }: { apiKey: string; p
           if (!appUserId) writeAnonymousId(id);
           sdk.Purchases.setLogLevel(sdk.LogLevel.Warn);
           instance = sdk.Purchases.configure({ apiKey, appUserId: id });
-          if (!instance.isSandbox()) {
-            // The key policy already refuses production keys; this guards a key that slips through.
+          if (!instance.isSandbox() && !(apiKey.startsWith('rcb_') && !apiKey.startsWith('rcb_sb_'))) {
             instance.close();
             instance = null;
-            throw new BillingError('invalid_key', 'RevenueCat reports a production Web Billing key; this starter runs in sandbox only');
+            throw new BillingError('invalid_key', 'RevenueCat reported live billing for a test credential');
           }
           status = 'ready';
         } catch (error) {

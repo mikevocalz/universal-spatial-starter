@@ -8,25 +8,17 @@
 // so the kit's weight stays out of the first-load budget.
 import type { ReactNode } from 'react';
 import { Linking } from 'react-native';
-import { motifImage } from '@acme/assets/motif';
-import { Button, Card, Image, type ImageProps } from '@acme/ui';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { contentOrigin } from '../../content/origin';
+import { useBusinessModule } from '../../business/modules-context';
+import { Button, Card, Collapsible, useInstanceStore, useStore } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
-import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@acme/ui/html';
-import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { DescriptionDetails, DescriptionList, DescriptionTerm, Link } from '@acme/ui/html';
+import { H2, H3, P, Section, Text, View } from '@acme/ui/tw';
 import { STUDIO_PLUS, type BillingSurface, type PlanConfig } from '@acme/billing';
 import type { EntitlementView, RestorePhase } from '@acme/entitlements';
 import { membershipCopy as copy, type MembershipStoreKind } from '../../copy/membership';
 import { RouteButton } from '../account/route-button';
-
-/**
- * Terms of use and privacy policy for the Studio+ purchase screens. Null until
- * legal publishes them; web enrollment stays unavailable until both are real. The App
- * Store requires both to work before submission (docs/billing/revenuecat.md).
- */
-export const MEMBERSHIP_LEGAL: { readonly termsUrl: string | null; readonly privacyUrl: string | null } = {
-  termsUrl: null,
-  privacyUrl: null,
-};
 
 export const PLAN: PlanConfig = STUDIO_PLUS;
 
@@ -123,83 +115,59 @@ export function RestoreNote({ phase }: { phase: RestorePhase }) {
   return null;
 }
 
-function FeatureList({ title, items, marker }: { title: string; items: readonly { id: string; label: string }[]; marker: string }) {
+function FeatureList({ title, items, roomLimit }: { title: string; items: readonly { id: string; label: string }[]; roomLimit?: string }) {
+  const state = useInstanceStore(() => ({ open: false }));
+  const open = useStore(state, (value) => value.open);
   return (
-    <View className="min-w-0 flex-1 gap-3">
-      <Text role="heading" aria-level={3} className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">
-        {title}
-      </Text>
-      <View role="list" className="gap-2">
-        {items.map((item) => (
-          <View key={item.id} role="listitem" className="flex-row gap-3">
-            <Text aria-hidden className="font-sans text-base text-text-muted">{marker}</Text>
-            <Text className="min-w-0 flex-1 font-sans text-base text-text">{item.label}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
+    <Section aria-label={title} className="min-w-0 flex-1 gap-4 border-t border-border pt-4">
+      <H3 className="my-0 font-display text-xl font-semibold text-text">{title}</H3>
+      {roomLimit ? <P className="my-0 font-sans text-base text-text-secondary">{roomLimit}</P> : null}
+      <Collapsible label={`${title} features`} isOpen={open} onOpenChange={(value) => state.setState({ open: value })}>
+        <View role="list" className="gap-3 py-2">
+          {items.map((item) => <Text key={item.id} role="listitem" className="font-sans text-base text-text">{item.label}</Text>)}
+        </View>
+      </Collapsible>
+    </Section>
   );
 }
 
-/**
- * Free and Studio+ side by side from the md breakpoint, stacked below it
- * (critique #2): a two-column table is too narrow on a phone.
- */
 export function PlanComparison({ plan = PLAN, lead }: { plan?: PlanConfig; lead?: string | null }) {
+  const paidRooms = plan.features.find((item) => item.id === 'unlimited-rooms');
+  const freeRooms = plan.freeFeatures.find((item) => item.id === 'one-room');
   return (
     <Section aria-labelledby="membership-compare" className="gap-6 border-t border-border pt-8">
       <H2 id="membership-compare" className="my-0 font-display text-2xl font-semibold text-text">{copy.compare.heading}</H2>
       {lead ? <P className="my-0 font-sans text-lg text-text">{lead}</P> : null}
-      <View className="gap-8 md:flex-row md:gap-12">
-        <FeatureList title={copy.compare.plusIntro} items={plan.features} marker="+" />
-        <FeatureList title={copy.compare.freeIntro} items={plan.freeFeatures} marker="·" />
+      <View className="gap-6 md:flex-row md:gap-12">
+        <FeatureList title={plan.name} roomLimit={paidRooms?.label} items={plan.features.filter((item) => item !== paidRooms)} />
+        <FeatureList title={copy.compare.freeIntro} roomLimit={freeRooms?.label} items={plan.freeFeatures.filter((item) => item !== freeRooms)} />
       </View>
       <P className="my-0 font-sans text-base text-text-secondary">{copy.compare.commerceNote}</P>
     </Section>
   );
 }
 
-export const membershipLegalReady = Boolean(MEMBERSHIP_LEGAL.termsUrl && MEMBERSHIP_LEGAL.privacyUrl);
-
 export function LegalLinks() {
-  const items = [
-    { key: 'terms', label: copy.legal.terms, url: MEMBERSHIP_LEGAL.termsUrl },
-    { key: 'privacy', label: copy.legal.privacy, url: MEMBERSHIP_LEGAL.privacyUrl },
-  ];
+  const origin = contentOrigin().replace(/\/$/, '');
   return (
-    <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
-      {items.map(({ key, label, url }) => url ? (
-        <Pressable key={key} role="link" onPress={() => void openExternal(url)} className="min-h-11 justify-center self-start rounded-xs px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-          <Text className={`font-sans text-sm ${LINK_TEXT}`}>{label}</Text>
-        </Pressable>
-      ) : null)}
+    <View className="flex-row flex-wrap gap-x-6 gap-y-2">
+      <Link href={origin + '/legal/terms'} className={`py-3 font-sans text-sm ${LINK_TEXT}`}>{copy.legal.terms}</Link>
+      <Link href={origin + '/legal/privacy'} className={`py-3 font-sans text-sm ${LINK_TEXT}`}>{copy.legal.privacy}</Link>
     </View>
   );
 }
 
-const PLAN_ART = motifImage('studio-plus');
-
-/**
- * The Studio+ plan card: a kit Card on the page surface, opening on the
- * Plainsawn `studio-plus` grain (decorative, one source per scheme), then the
- * plan's own content (name, price, the one action).
- */
 export function PlanCard({ labelledBy, busy, children }: { labelledBy: string; busy?: boolean; children: ReactNode }) {
+  const showroom = useBusinessModule('showroom');
   return (
-    <Card aria-labelledby={labelledBy} aria-busy={busy} padded={false} className="w-full max-w-content-measure overflow-hidden">
-      {/* Computed geometry: the box keeps the art's own proportions. */}
-      <View aria-hidden className="w-full border-b border-border" style={{ aspectRatio: PLAN_ART.width / PLAN_ART.height }}>
-        <Image
-          src={PLAN_ART.light as ImageProps['src']}
-          darkSrc={PLAN_ART.dark as ImageProps['src']}
-          alt=""
-          unoptimized
-          rounded={false}
-          className="h-full w-full"
-          sizes="(min-width: 48rem) 40rem, 100vw"
-        />
+    <Card aria-labelledby={labelledBy} aria-busy={busy} padded={false} className="w-full overflow-hidden">
+      <View className="lg:flex-row">
+        {showroom ? <View className="lg:w-1/2">
+          <StorefrontSectionPhoto asset="products/arc-sofa-lifestyle" priority sizes="(min-width: 64rem) 48vw, 100vw"
+            className="aspect-[2/1] w-full bg-surface-sunken lg:aspect-auto lg:min-h-80 lg:flex-1" />
+        </View> : null}
+        <View className="min-w-0 gap-5 p-5 md:p-8 lg:flex-1">{children}</View>
       </View>
-      <View className="gap-5 p-5 md:p-8">{children}</View>
     </Card>
   );
 }

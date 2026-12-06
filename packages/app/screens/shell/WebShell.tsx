@@ -84,6 +84,10 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
         </View>
         <View className="flex-row flex-wrap justify-between gap-3 border-t border-border pt-5">
           <Text className="font-sans text-xs text-text-muted">{navigationCopy.footerMark}</Text>
+          <View className="flex-row flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/legal/terms" className={`py-2 font-sans text-sm ${LINK_TEXT} ${focus}`}>Terms of use</Link>
+            <Link href="/legal/privacy" className={`py-2 font-sans text-sm ${LINK_TEXT} ${focus}`}>Privacy policy</Link>
+          </View>
           <Link href="#atelier-top" className={`rounded-xs font-sans text-sm ${LINK_TEXT} ${focus}`}>{navigationCopy.backToTop}</Link>
         </View>
       </View>

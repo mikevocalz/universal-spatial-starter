@@ -37,7 +37,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]', '/customers/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans', '/account/square',
-    '/account/privacy',
+    '/legal/terms', '/legal/privacy', '/account/privacy',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call', '/pos',
   ]);
@@ -53,7 +53,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   }
   for (const entry of live.filter((e) => !e.flag)) {
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'pos';
-    const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
+    const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author', 'terms-of-use', 'privacy-policy'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
 });

@@ -1,7 +1,7 @@
 'use client';
+'use no memo';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { productImage } from '@acme/assets/images';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { useBusinessModule } from '../../business/modules-context';
@@ -90,7 +90,7 @@ export function WishlistScreen() {
   if (!signedIn || status === 'signed-out') {
     return (
       <StorefrontSectionPage title={title}
-        cover={showroom ? <StorefrontSectionPhoto image={productImage('form-lounge-chair', 'lifestyle')} /> : undefined}>
+        cover={showroom ? <StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" /> : undefined}>
         <EmptyState
           titleLevel={2}
           title={wishlistCopy.signedOutHeading}

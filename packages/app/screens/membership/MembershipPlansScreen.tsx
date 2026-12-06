@@ -1,6 +1,6 @@
 'use client';
+'use no memo';
 import { lazy, Suspense, useEffect } from 'react';
-import { Platform } from 'react-native';
 import { Banner } from '@acme/ui';
 import { H2, P, Text, View } from '@acme/ui/tw';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
@@ -9,7 +9,7 @@ import { useEntitlement, useEntitlementsStore, useMembership } from '@acme/entit
 import { membershipCopy as copy } from '../../copy/membership';
 import { entryPath } from '../../navigation/registry';
 import { useMembershipSignIn } from '../../providers/membership';
-import { ActionButton, ActionLink, LegalLinks, LiveNote, membershipLegalReady, PLAN, PlanCard, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
+import { ActionButton, ActionLink, LegalLinks, LiveNote, PLAN, PlanCard, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
 
 function failureCopy(code: BillingErrorCode | null): string {
   const f = copy.purchase.failed;
@@ -65,8 +65,7 @@ export function MembershipPlansScreen() {
   const price = pkg?.priceString ?? null;
   const feature = PLAN.features.find((f) => f.id === paywallContext?.featureId);
   const busy = purchasePhase === 'purchasing' || purchasePhase === 'confirming';
-  const enrollmentAvailable = Platform.OS !== 'web' || membershipLegalReady;
-  const canBuy = enrollmentAvailable && !!capabilities?.purchase && offeringPhase === 'ready' && !!pkg && !view.active;
+  const canBuy = !!capabilities?.purchase && offeringPhase === 'ready' && !!pkg && !view.active;
   // Paid but not yet confirmed by the server. Shown whatever the SDK's hint says,
   // so an active-looking CustomerInfo never hides the wait or its retry.
   const verifyingNotice =
@@ -94,11 +93,17 @@ export function MembershipPlansScreen() {
 
           {view.active || view.state === 'billing_issue' ? (
             <>
-              {verifyingNotice ?? <P className="my-0 font-sans text-lg text-text-secondary">{view.active ? copy.status.active.heading : copy.status.billing_issue.heading}</P>}
+              {view.active && view.store === 'promotional' ? <P className="my-0 font-sans text-lg text-text">{copy.gift.heading}</P> : null}
+              {verifyingNotice ?? <P className="my-0 font-sans text-lg text-text-secondary">{view.store === 'promotional' ? copy.gift.body : view.active ? copy.status.active.heading : copy.status.billing_issue.heading}</P>}
+              {view.active ? <ActionLink href={entryPath('spaces')} label={copy.actions.openStudio} /> : null}
               <ActionLink href={entryPath('account-membership')} label={copy.actions.backToMembership} variant="secondary" />
             </>
           ) : unconfigured ? (
-            <Banner tone="neutral" title={copy.unconfigured.heading} description={copy.unconfigured.body} />
+            <Banner tone="neutral" title={copy.unconfigured.heading} description={signedIn ? copy.unconfigured.memberBody : copy.unconfigured.body}
+              action={signedIn
+                ? <ActionLink href={entryPath('spaces')} label={copy.actions.openStudio} variant="secondary" />
+                : signIn ? <ActionButton label={copy.signedOut.action} onPress={signIn} />
+                  : <ActionLink href={entryPath('sign-in') + '?from=studio-plans'} label={copy.signedOut.action} />} />
           ) : headset ? (
             <Banner tone="neutral" title={copy.headset.heading} description={copy.headset.body} />
           ) : (
@@ -111,9 +116,7 @@ export function MembershipPlansScreen() {
                 <Text className="font-sans text-base text-text-secondary">{price ? copy.annualOnly : offeringPhase === 'loading' || offeringPhase === 'idle' ? '' : copy.priceUnavailable}</Text>
               </View>
 
-              {!enrollmentAvailable ? (
-                <P className="my-0 font-sans text-base text-text-secondary">{copy.legal.enrollmentUnavailable}</P>
-              ) : signedIn ? (
+              {signedIn ? (
                 <>
                   <ActionButton
                     label={price ? copy.actions.join(price) : copy.actions.joinNoPrice}
@@ -132,7 +135,7 @@ export function MembershipPlansScreen() {
                   {signIn ? (
                     <ActionButton label={copy.signedOut.action} onPress={signIn} />
                   ) : (
-                    <ActionLink href={entryPath('sign-in')} label={copy.signedOut.action} />
+                    <ActionLink href={entryPath('sign-in') + '?from=studio-plans'} label={copy.signedOut.action} />
                   )}
                 </View>
               )}
@@ -151,7 +154,7 @@ export function MembershipPlansScreen() {
             {capabilities?.restore && signedIn ? (
               <ActionButton variant="quiet" label={copy.actions.restore} busy={restorePhase === 'restoring'} busyLabel={copy.restore.restoring} onPress={() => void restore()} />
             ) : null}
-            {surface === 'web_billing' && !signedIn ? <Text className="font-sans text-sm text-text-secondary">{copy.restore.webNote}</Text> : null}
+            {surface === 'web_billing' && !unconfigured && !signedIn ? <Text className="font-sans text-sm text-text-secondary">{copy.restore.webNote}</Text> : null}
             {capabilities?.restore && !signedIn ? <Text className="font-sans text-sm text-text-secondary">{copy.restore.signedOutNote}</Text> : null}
           </View>
           <RestoreNote phase={restorePhase} />

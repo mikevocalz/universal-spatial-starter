@@ -6,7 +6,6 @@ import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { Badge, useInstanceStore, useStore } from '@acme/ui';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
-import { productImage } from '@acme/assets/images';
 import { useBusinessModule } from '../../business/modules-context';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
@@ -36,7 +35,7 @@ export function SpacesScreen() {
   const showroom = useBusinessModule('showroom');
   return (
     <StorefrontSectionPage title={spacesCopy.webTitle} wide={!!session.user}
-      cover={!session.user && showroom ? <StorefrontSectionPhoto image={productImage('arc-sofa', 'lifestyle')} /> : undefined}>
+      cover={!session.user && showroom ? <StorefrontSectionPhoto asset="products/arc-sofa-lifestyle" /> : undefined}>
       {session.isPending ? <SessionSkeleton label={spacesCopy.loading} /> : session.user ? <RoomList /> : <SignedOut />}
     </StorefrontSectionPage>
   );

@@ -21,9 +21,10 @@ test('refuses secret keys in a client build', () => {
   assert.deepEqual(checkRevenueCatKey('play_store', 'atk_token', 'development'), { ok: false, reason: 'secret_key' });
 });
 
-test('web takes sandbox Web Billing keys and refuses production ones', () => {
+test('web accepts live billing keys only on production deployments', () => {
   assert.deepEqual(checkRevenueCatKey('web_billing', 'rcb_sb_abc', 'production'), { ok: true, key: 'rcb_sb_abc', testStore: false });
-  assert.deepEqual(checkRevenueCatKey('web_billing', 'rcb_abc', 'production'), { ok: false, reason: 'production_web_key' });
+  assert.deepEqual(checkRevenueCatKey('web_billing', 'rcb_abc', 'production'), { ok: true, key: 'rcb_abc', testStore: false });
+  assert.deepEqual(checkRevenueCatKey('web_billing', 'rcb_abc', 'staging'), { ok: false, reason: 'production_web_key' });
   assert.deepEqual(checkRevenueCatKey('web_billing', 'rcb_abc', 'development'), { ok: false, reason: 'production_web_key' });
 });
 

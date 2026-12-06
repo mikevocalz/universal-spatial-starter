@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   // the deploy's commit on Vercel and empty locally.
   env: {
     NEXT_PUBLIC_APP_ENV: process.env.APP_ENV ?? (process.env.VERCEL_ENV === 'production' ? 'production' : process.env.VERCEL_ENV === 'preview' ? 'staging' : ''),
+    NEXT_PUBLIC_REVENUECAT_LIVE_HOST: String((process.env.VERCEL_ENV ?? process.env.APP_ENV) === 'production'
+      && Boolean(process.env.REVENUECAT_SECRET_API_KEY?.trim() && process.env.REVENUECAT_WEBHOOK_AUTH_HEADER?.trim())),
     NEXT_PUBLIC_APP_VERSION: appVersion,
     NEXT_PUBLIC_AUTH_GOOGLE_ENABLED: String(Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim())),
     NEXT_PUBLIC_AUTH_APPLE_ENABLED: String(Boolean(process.env.APPLE_CLIENT_ID?.trim() && process.env.APPLE_CLIENT_SECRET?.trim())),

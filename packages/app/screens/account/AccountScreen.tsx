@@ -1,9 +1,9 @@
 'use client';
+'use no memo';
 import { Suspense, lazy, useCallback, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useSensitiveScreen } from '@acme/analytics/client';
-import { heroImage } from '@acme/assets/images';
-import { Photo } from '@acme/ui/Photo';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { semantic } from '@acme/theme';
 import { ChevronRight, KeyRound, Mail } from '@acme/ui/icons';
 import { Link } from 'solito/link';
@@ -51,7 +51,7 @@ export function AccountScreen() {
       contentContainerClassName="w-full max-w-content-wide gap-8 self-center px-4 pb-24 pt-4 md:gap-12 md:px-10 md:pt-8">
       <View className="overflow-hidden rounded-media border border-border bg-surface-raised md:flex-row">
         <View className="relative h-36 overflow-hidden bg-surface-sunken md:h-auto md:min-h-80 md:w-1/2">
-          <Photo image={heroImage('showroom-hero')} alt="" priority rounded={false}
+          <StorefrontSectionPhoto asset="heroes/showroom-hero" priority rounded={false}
             sizes="(min-width: 48rem) 50vw, 100vw" className="absolute inset-0" />
           {Platform.OS === 'web' ? (
             <View className="absolute bottom-0 left-0 rounded-tr-control bg-atelier-walnut px-5 py-2 md:px-8 md:py-4">

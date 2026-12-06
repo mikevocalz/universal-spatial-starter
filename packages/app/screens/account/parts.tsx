@@ -1,7 +1,7 @@
 'use client';
+'use no memo';
 import type { ReactNode } from 'react';
 import { Platform } from 'react-native';
-import { heroImage } from '@acme/assets/images';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { StorefrontPage } from '../StorefrontPage';
@@ -24,7 +24,7 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
   const showroom = useBusinessModule('showroom');
   return (
     <StorefrontSectionPage title={title} pageComponent={Platform.OS === 'web' ? StorefrontPage : KeyboardAwareScroll}
-      cover={showroom ? <StorefrontSectionPhoto image={heroImage('showroom-hero')} /> : undefined}>
+      cover={showroom ? <StorefrontSectionPhoto asset="heroes/showroom-hero" /> : undefined}>
       {children}
     </StorefrontSectionPage>
   );
