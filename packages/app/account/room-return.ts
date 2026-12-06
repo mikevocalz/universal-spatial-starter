@@ -20,6 +20,7 @@ export function parseRoomReturn(from: string | undefined | null) {
 
 /** Carry only an existing internal destination through sign-up and verification. */
 export function authContinuation(value: string | null | undefined) {
+  if (/^call-[0-9]{1,15}$/.test(value ?? '')) return value!;
   if (value === 'consultations' || value === 'studio-plans' || value === 'membership' || parseRoomReturn(value)) return value!;
   return undefined;
 }
@@ -34,6 +35,7 @@ export function webReturnPath(from: string | null | undefined) {
     const query = new URLSearchParams(room.query).toString();
     return '/spaces/' + room.id + (query ? '?' + query : '');
   }
+  if (from && /^call-[0-9]{1,15}$/.test(from)) return '/consultations/' + from.slice(5) + '/call';
   if (from === 'consultations') return '/consultations';
   if (from === 'studio-plans') return '/account/membership/plans';
   if (from === 'membership') return '/account/membership';

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Furniture, materials and rooms from ATELIER Studio.',
 };
 
-const context = { app: 'web' as const, flags: { labs: labsEnabled }, modules: webBusiness.modules };
+const context = { journal: process.env.ATELIER_JOURNAL_READ === '1', app: 'web' as const, flags: { labs: labsEnabled }, modules: webBusiness.modules };
 const model = webSiteModel({ ...context, session: null });
 const signedInModel = webSiteModel({ ...context, session: { roles: [] } });
 

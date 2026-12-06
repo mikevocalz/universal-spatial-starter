@@ -122,7 +122,7 @@ test('the spec destinations are listed on the right surfaces, in order', () => {
   assert.deepEqual(on('action'), ['Search']);
   const group = (id: string) => NAV_REGISTRY.filter((entry) => 'group' in entry && entry.group === id).map((entry) => entry.label);
   assert.deepEqual(group('shopping'), ['My orders', 'Track delivery', 'Returns and exchanges', 'Material samples', 'Recently viewed']);
-  assert.deepEqual(group('design'), ['Consultations', 'My quotes', 'Store locator', 'Studio+']);
+  assert.deepEqual(group('design'), ['Video consultations', 'My quotes', 'Store locator', 'Studio+']);
   assert.deepEqual(group('customer'), ['Account', 'Inbox', 'Gift cards', 'Customer care', 'Settings']);
   assert.deepEqual(DRAWER_GROUPS.map((g) => g.id), ['shopping', 'design', 'customer', 'labs']);
 });
@@ -262,7 +262,7 @@ test('admin route is a signed-in administrator-only native workspace outside the
   }
 });
 
-test('Journal reading routes stay web-only and do not expose navigation before launch', () => {
+test('Journal articles and author pages use the web reading routes', () => {
   const journal = NAV_REGISTRY.filter(entry => entry.path === '/blog' || entry.path.startsWith('/blog/'));
   assert.equal(journal.length, 3);
   for (const entry of journal) {

@@ -29,6 +29,7 @@ export const JournalPosts: CollectionConfig = {
       admin:{ components:{ Field:'./admin/SemanticTextField.tsx#SemanticTextField' } } },
     { name:'excerpt', type:'textarea', maxLength:400,
       admin:{ components:{ Field:'./admin/SemanticTextareaField.tsx#SemanticTextareaField' } } },
+    { name:'cover', label:'Cover photograph', type:'upload', relationTo:'media', filterOptions:{ mimeType:{ contains:'image/' } } },
     { name:'language', type:'text', maxLength:40, defaultValue:'en', required:true,
       validate:(value:unknown) => typeof value === 'string' && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(value)
         ? true : 'Use a language code such as en or es.' },

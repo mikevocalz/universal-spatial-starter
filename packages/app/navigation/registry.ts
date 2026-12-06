@@ -93,7 +93,7 @@ export const NAV_REGISTRY = [
   { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH, module: 'wishlist' },
   { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
-  // Journal is direct-url only while its publishing workflow is being verified.
+  // The web shell lists the Journal when the deployment enables editorial publishing.
   { id:'journal', contentGlobal:'journal', path:'/blog', status:'live', surfaces:['stack'], label:'Journal', apps:['web'] },
   { id:'journal-article', contentGlobal:'journal-article', path:'/blog/[slug]', status:'live', surfaces:['stack'], label:'Journal article', apps:['web'] },
   { id:'journal-author', contentGlobal:'journal-author', path:'/blog/author/[slug]', status:'live', surfaces:['stack'], label:'Journal author', apps:['web'] },
@@ -119,7 +119,7 @@ export const NAV_REGISTRY = [
   { id: 'recently-viewed', contentGlobal: 'recently-viewed', path: '/recently-viewed', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Recently viewed', icon: 'Eye', apps: BOTH },
 
   // Drawer: design services.
-  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Consultations', icon: 'Video', apps: BOTH, auth: 'signed-in', module: 'consultations' },
+  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Video consultations', icon: 'Video', apps: BOTH, auth: 'signed-in', module: 'consultations' },
   { id: 'quotes', contentGlobal: 'quotes', path: '/quotes', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'My quotes', shortLabel: 'Quotes', icon: 'FileText', apps: BOTH, roles: ['customer', 'designer', 'sales-rep'], module: 'inbox' },
   { id: 'stores', contentGlobal: 'store-locator', path: '/stores', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Store locator', shortLabel: 'Stores', icon: 'MapPin', apps: BOTH },
   { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH, module: 'membership' },

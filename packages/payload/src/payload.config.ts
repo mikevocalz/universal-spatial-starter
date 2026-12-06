@@ -79,6 +79,7 @@ const stripeEnv = readStripeEnv(process.env);
 const squareHost = getSquareHost();
 
 export default buildConfig({
+  ...(process.env.PAYLOAD_TELEMETRY_DISABLED === 'true' ? { telemetry: false } : {}),
   email: createPayloadEmailAdapter(authEmailFrom, sendMail),
   admin: {
     user: Users.slug,

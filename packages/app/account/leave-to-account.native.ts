@@ -13,6 +13,7 @@ export function useLeaveToAccount(): () => void {
   return useCallback(() => {
     const room = parseRoomReturn(from);
     if (room) router.replace({ pathname: '/spaces/[id]', params: { id: room.id, ...room.query } });
+    else if (from && /^call-[0-9]{1,15}$/.test(from)) router.replace({ pathname: '/consultations/[id]/call', params: { id: from.slice(5) } });
     else if (from === 'consultations') router.replace('/consultations');
     else if (from === 'studio-plans') router.replace('/account/membership/plans');
     else if (from === 'membership') router.replace('/account/membership');

@@ -10,7 +10,7 @@ test('approval fingerprint follows reader-visible content only', () => {
   const base = journalFingerprint(story);
   assert.equal(journalFingerprint({ ...story, updatedAt: '2026-12-04', authors: [1] }), base);
   assert.equal(journalFingerprint({ ...story, sections: [{ heading: 'Morning', paragraph: 'Light.' }] }), base);
-  for (const change of [{ title: 'Oak!' }, { slug: 'oak-2' }, { language: 'es' }, { authors: [2] },
+  for (const change of [{ title: 'Oak!' }, { cover: 3 }, { slug: 'oak-2' }, { language: 'es' }, { authors: [2] },
     { sections: [{ heading: 'Morning', paragraph: 'Shade.' }] }, { excerpt: 'New' }]) {
     assert.notEqual(journalFingerprint({ ...story, ...change }), base);
   }

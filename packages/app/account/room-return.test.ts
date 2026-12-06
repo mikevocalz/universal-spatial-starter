@@ -5,6 +5,8 @@ import { authContinuation, roomReturnToken, webReturnPath, withContinuation } fr
 test('restores consultations after email sign-in or verification', () => {
   assert.equal(withContinuation('/account/verify-email?email=a', 'consultations'), '/account/verify-email?email=a&from=consultations');
   assert.equal(webReturnPath('consultations'), '/consultations');
+  assert.equal(webReturnPath(authContinuation('call-42')), '/consultations/42/call');
+  assert.equal(authContinuation('call-42/other'), undefined);
   assert.equal(authContinuation('//elsewhere.example'), undefined);
 });
 

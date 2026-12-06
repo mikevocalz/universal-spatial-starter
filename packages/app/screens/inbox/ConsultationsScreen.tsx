@@ -53,7 +53,10 @@ function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) 
         {slot.status === 'booked' && slot.canJoin ? (
           <RouteButton href={`/consultations/${slot.id}/call`} title={copy.join} />
         ) : null}
-        {slot.status === 'booked' && !slot.canJoin ? <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(opensAt))}</Text> : null}
+        {slot.status === 'booked' && !slot.canJoin && Date.parse(slot.endsAt) > Date.now() ? <View className="items-start gap-1">
+          <Button title={copy.join} variant="outline" size="lg" disabled />
+          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(opensAt))}</Text>
+        </View> : null}
         {confirming ? (
           <>
             <ActionButton title={busy ? copy.cancelling : copy.cancel} look="secondary" loading={busy} onPress={() => void cancel()} />
@@ -293,7 +296,7 @@ export function ConsultationsScreen() {
   return (
     <InboxPage title={copy.title}>
       <P className="my-0 font-sans text-lg text-text-muted">{copy.intro}</P>
-      {role === 'customer' ? <BookPanel onBooked={() => void load()} /> : null}
+      {role === 'customer' && !mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
       <Section aria-labelledby="consult-mine-heading" className="gap-2 border-t border-border pt-8">
         <H2 id="consult-mine-heading" className="my-0 font-display text-2xl font-semibold text-text">
           {copy.mineHeading}
@@ -317,6 +320,7 @@ export function ConsultationsScreen() {
         </View>
       </Section>
 
+      {role === 'customer' && mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
       {/* One solid action per view: a call that can be joined now outranks offering a new time. */}
       {isAdvisor(role) ? <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} /> : null}
     </InboxPage>

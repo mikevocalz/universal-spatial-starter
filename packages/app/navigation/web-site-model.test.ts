@@ -4,8 +4,8 @@ import { BUSINESS_MODULES, resolveBusinessProfile } from '../business/capabiliti
 import { webSiteModel } from './web-site-model.ts';
 
 test('the public ATELIER website has editorial categories, brand utilities and real footer destinations', () => {
-  const anonymous = webSiteModel({ app: 'web', flags: { labs: false }, session: null, modules: BUSINESS_MODULES });
-  assert.deepEqual(anonymous.primary.map(({ path }) => path), ['/shop', '/showroom', '/spaces']);
+  const anonymous = webSiteModel({ app: 'web', flags: { labs: false }, session: null, journal: true, modules: BUSINESS_MODULES });
+  assert.deepEqual(anonymous.primary.map(({ path }) => path), ['/shop', '/showroom', '/spaces', '/blog', '/consultations']);
   assert.deepEqual(anonymous.utilities.map(({ path }) => path), ['/search', '/wishlist', '/account', '/bag']);
   assert.ok(Object.values(anonymous).flat().every((entry) => !('path' in entry) || !entry.path.startsWith('/labs')));
   assert.ok(anonymous.footer.some(({ entries }) => entries.some(({ path }) => path === '/account/privacy')));

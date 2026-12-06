@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
-import { Button, useInstanceStore, useStore } from '@acme/ui';
+import { Button } from '@acme/ui/Button';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { P, View } from '@acme/ui/tw';
 import { contentOrigin } from '../../content/origin';
 import { publishedCollectionName } from '../../content/published-catalog';
