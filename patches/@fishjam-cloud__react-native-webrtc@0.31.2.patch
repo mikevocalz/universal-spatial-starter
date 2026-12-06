@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..8150026
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,103 @@
 +// swift-tools-version: 6.0
 +import PackageDescription
 +
@@ -47,7 +47,6 @@ index 0000000..8150026
 +                "common/cpp/fishjam-video/FJCameraFrameProcessorCore.cpp",
 +                "common/cpp/fishjam-video/FJCameraFrameProcessorJSI.cpp",
 +                "common/cpp/fishjam-video/FJVideoPushJSI.cpp",
-+                "common/cpp/vendor/miniaudio.c",
 +                "ios/RCTWebRTC/BroadcastPickerHelper.m",
 +                "ios/RCTWebRTC/CallKitManager.m",
 +                "ios/RCTWebRTC/CameraFrameTap.mm",
@@ -98,6 +97,8 @@ index 0000000..8150026
 +                + miniaudioDefinitions.map { .define($0, to: "1") }
 +                + [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .unsafeFlags(["-fobjc-arc"])],
 +            cxxSettings: internalHeaders.map { .headerSearchPath($0) }
++                // The audio sink is the sole SwiftPM consumer of this vendored MiniAudio.
++                + [.define("FJ_SWIFTPM_PRIVATE_MINIAUDIO", to: "1")]
 +                + miniaudioDefinitions.map { .define($0, to: "1") }
 +                + [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .unsafeFlags(["-fobjc-arc"])],
 +            linkerSettings: systemFrameworks.map { .linkedFramework($0) }
@@ -131,3 +132,36 @@ index 0000000..f7e4607
 +#import "../ios/RCTWebRTC/CallKitManager.h"
 +#import "../ios/RCTWebRTC/VoIPManager.h"
 +#import "../ios/RCTWebRTC/RTCVideoViewManager.h"
+diff --git a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+--- a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
++++ b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+@@ -17,7 +17,16 @@
+ #include <mutex>
+ #include <vector>
+
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++// Keep Fishjam's converter private: other packages link their own MiniAudio.
++#define MA_API static
++#define MA_IMPLEMENTATION
+ #include "miniaudio.h"
++#undef MA_IMPLEMENTATION
++#undef MA_API
++#else
++#include "miniaudio.h"
++#endif
+
+ #pragma mark - FJAudioSinkBox
+
+diff --git a/common/cpp/vendor/miniaudio.h b/common/cpp/vendor/miniaudio.h
+--- a/common/cpp/vendor/miniaudio.h
++++ b/common/cpp/vendor/miniaudio.h
+@@ -14573,6 +14573,9 @@
+ {
+     ma_atomic_flag_clear_explicit(pSpinlock, ma_atomic_memory_order_release);
+ }
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++static
++#endif
+ ma_atomic_spinlock ma_atomic_global_lock;
+ #if defined(MA_ATOMIC_MODERN_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC_ASM) || defined(MA_ATOMIC_LEGACY_GCC) || defined(MA_ATOMIC_LEGACY_GCC_ASM)
+     #if defined(MA_X64) || (defined(MA_X86) && ((defined(__GNUC__) && defined(__i486__)) || (defined(_M_IX86) && _M_IX86 >= 400)))

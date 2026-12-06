@@ -493,6 +493,7 @@ patchedDependencies:
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
+  react-native-webgpu@0.26.0: patches/react-native-webgpu@0.26.0.patch
   '@medusajs/js-sdk@2.23.1': patches/@medusajs__js-sdk@2.23.1.patch
   # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
   '@expo/ui@58.1.0': patches/@expo__ui@58.1.0.patch
