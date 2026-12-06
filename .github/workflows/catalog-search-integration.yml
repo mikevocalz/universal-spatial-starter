@@ -1,0 +1,105 @@
+name: Catalog search provider integration
+on:
+  pull_request:
+    paths:
+      - .github/workflows/catalog-search-integration.yml
+      - apps/medusa/src/search/**
+      - apps/medusa/src/modules/search-meilisearch/**
+      - apps/medusa/src/api/store/catalog-search/**
+      - apps/medusa/src/api/admin/square-pos/catalog/**
+      - apps/medusa/integration-tests/http/square-pos.spec.ts
+      - apps/medusa/medusa-config.ts
+      - pnpm-lock.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-search-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: medusa
+          POSTGRES_PASSWORD: medusa
+          POSTGRES_DB: medusa_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd 'pg_isready -U medusa -d medusa_ci'
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify Admin updates reach the public and staff indexes
+        working-directory: apps/medusa
+        env:
+          CATALOG_SEARCH_STACK_TEST: 'true'
+          CATALOG_SEARCH_MODE: meilisearch
+          CATALOG_SEARCH_PREFIX: starter-ci
+          DB_HOST: localhost
+          DB_PORT: '5432'
+          DB_USERNAME: medusa
+          DB_PASSWORD: medusa
+          MEDUSA_DISABLE_TELEMETRY: 'true'
+          TEST_TYPE: integration:http
+          NODE_ENV: test
+        run: |
+          set -euo pipefail
+          export MEILISEARCH_ORIGIN=http://127.0.0.1:17701
+          export MEILISEARCH_STAFF_ORIGIN=http://127.0.0.1:17702
+          image=getmeili/meilisearch:v1.59.0@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
+          cleanup() { docker rm -f starter-search-public starter-search-staff >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker pull "$image"
+
+          start_index() {
+            local name="$1" port="$2" master="$3"
+            docker run --detach --name "starter-search-$name" --publish "127.0.0.1:$port:7700" \
+              --env "MEILI_MASTER_KEY=$master" --env MEILI_NO_ANALYTICS=true "$image" >/dev/null
+            for _ in $(seq 1 60); do
+              if curl --silent --fail --max-time 1 "http://127.0.0.1:$port/health" >/dev/null; then return; fi
+              sleep 1
+            done
+            echo "Disposable Meilisearch ($name) did not become ready." >&2
+            return 1
+          }
+
+          key() {
+            local origin="$1" master="$2" indexes="$3" actions="$4"
+            local body
+            body=$(jq -nc --arg index "$indexes" --argjson actions "$actions" '{indexes:[$index],actions:$actions,expiresAt:null}')
+            curl --silent --fail --max-time 10 -H "Authorization: Bearer $master" \
+              -H 'Content-Type: application/json' --data "$body" "$origin/keys" | jq -er '.key | strings'
+          }
+
+          public_master=$(openssl rand -hex 24)
+          staff_master=$(openssl rand -hex 24)
+          start_index public 17701 "$public_master"
+          start_index staff 17702 "$staff_master"
+          writers='["indexes.*","settings.*","documents.*","tasks.*","stats.get"]'
+          readers='["search"]'
+          MEILISEARCH_WRITE_KEY=$(key "$MEILISEARCH_ORIGIN" "$public_master" "${CATALOG_SEARCH_PREFIX}_*" "$writers")
+          MEILISEARCH_QUERY_KEY=$(key "$MEILISEARCH_ORIGIN" "$public_master" "${CATALOG_SEARCH_PREFIX}_*" "$readers")
+          MEILISEARCH_STAFF_WRITE_KEY=$(key "$MEILISEARCH_STAFF_ORIGIN" "$staff_master" "${CATALOG_SEARCH_PREFIX}_starters_staff_variants_v*" "$writers")
+          MEILISEARCH_STAFF_QUERY_KEY=$(key "$MEILISEARCH_STAFF_ORIGIN" "$staff_master" "${CATALOG_SEARCH_PREFIX}_starters_staff_variants_v*" "$readers")
+          export MEILISEARCH_WRITE_KEY MEILISEARCH_QUERY_KEY MEILISEARCH_STAFF_WRITE_KEY MEILISEARCH_STAFF_QUERY_KEY
+          for secret in "$public_master" "$staff_master" "$MEILISEARCH_WRITE_KEY" "$MEILISEARCH_QUERY_KEY" "$MEILISEARCH_STAFF_WRITE_KEY" "$MEILISEARCH_STAFF_QUERY_KEY"; do
+            printf "::add-mask::%s\n" "$secret"
+          done
+
+          result="$RUNNER_TEMP/catalog-search-integration.json"
+          node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --forceExit \
+            --runTestsByPath integration-tests/http/square-pos.spec.ts \
+            --testNamePattern 'checks both real Meilisearch indexes' --json --outputFile "$result"
+          jq -e '.numPassedTests == 1 and .numFailedTests == 0 and .success' "$result" >/dev/null
