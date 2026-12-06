@@ -90,3 +90,14 @@ export function addCalendarDays(day: string, days: number): string {
   at.setUTCDate(at.getUTCDate() + days);
   return at.toISOString().slice(0, 10);
 }
+
+/** Keep elapsed duration. Drags stay within the displayed day; an explicit
+ * reschedule may end after midnight. Neither guesses a repeated start time. */
+export function calendarMoveRange(day: string, time: string, timeZone: string, durationMinutes: number, allowOvernight = false) {
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 1) return { kind: 'invalid' } as const;
+  const start = zonedInstants(day, time, timeZone);
+  if (start.kind !== 'single') return start;
+  const end = new Date(start.instant.getTime() + durationMinutes * 60_000);
+  if (!allowOvernight && wallClock(new Date(end.getTime() - 1), timeZone).day !== day) return { kind: 'overrun' } as const;
+  return { kind: 'single', start: start.instant, end } as const;
+}

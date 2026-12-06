@@ -2,7 +2,6 @@ import type { Pool } from "pg"
 
 import { withPoolClient } from "./checkout"
 import { INFRA_SCHEMA } from "./config"
-import { NOTIFICATION_EVENTS } from "../../modules/business-notifications/events"
 import {
   ATTEMPT_TABLE,
   DELIVERY_TABLE,
@@ -29,9 +28,14 @@ const N = {
   smsStop: SMS_STOP_TABLE,
   webhookEvent: WEBHOOK_EVENT_TABLE,
 }
-const EVENTS = NOTIFICATION_EVENTS.map((event) => `'${event}'`).join(", ")
+// Snapshot of the events accepted by version 2. Existing installs must get
+// new events from a new migration, never a change to the old migration.
+const EVENTS_V2 = [
+  "order_accepted", "ready_for_pickup", "out_for_delivery", "delivered",
+  "appointment_booked", "appointment_moved", "appointment_cancelled",
+].map((event) => `'${event}'`).join(", ")
 
-export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
+const BASE_MIGRATIONS: { version: number; name: string; sql: string }[] = [
   {
     version: 1,
     name: "initial",
@@ -135,7 +139,7 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       -- an email address, phone number, token or message text.
       create table if not exists ${N.notification} (
         id text primary key,
-        event text not null check (event in (${EVENTS})),
+        event text not null check (event in (${EVENTS_V2})),
         subject_type text not null check (subject_type in ('order', 'appointment')),
         subject_id text not null check (subject_id ~ '^[A-Za-z0-9_:.-]{1,128}$'),
         occurrence_id text not null check (occurrence_id ~ '^[A-Za-z0-9_:.-]{1,128}$'),
@@ -236,6 +240,21 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
 
 // Any constant works; it only has to be the same in every process.
 const MIGRATION_LOCK = 7_301_013
+
+export const MIGRATIONS = [
+  ...BASE_MIGRATIONS,
+  {
+    // Version 3 is reserved for the independently submitted Resend receipt
+    // migration. Keep both registrations when combining the PRs.
+    version: 4,
+    name: "business_notification_delivery_rescheduled",
+    sql: `
+      alter table ${N.notification} drop constraint business_notification_event_check;
+      alter table ${N.notification} add constraint business_notification_event_check
+        check (event in (${EVENTS_V2}, 'delivery_rescheduled'));
+    `,
+  },
+]
 
 /**
  * Applies the pending migrations in one transaction under a transaction-level
