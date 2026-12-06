@@ -19,7 +19,7 @@ import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { ScrollView } from '@acme/ui/scroll-view';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/photo-source';
-import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
+import { finishMorphTarget, type ImageRef, type MaterialMapping, type ProductView } from '../content/model';
 import { LoadFailed } from '../content/load-failed';
 import { PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
@@ -91,9 +91,11 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   const slots = useMemo<SlotTexture[]>(() => slotTexturesForVariant(product.materialMappings, options, tileUrl), [product.materialMappings, options]);
   const pickedHasTile = mappingsForVariant(product.materialMappings, options).some((m) => tileUrl(m) !== null);
 
+  const morph = finishMorphTarget(product.model.materialSlots, chosen);
   const params = useMemo<ConfiguratorParams>(
     () => ({
       modelUrl: product.model.url,
+      morph,
       scale: product.model.scale,
       position: product.model.position,
       rotation: product.model.rotation,
@@ -104,7 +106,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
       lighting: rig,
       onStatus: (next) => store.setState({ status: next }),
     }),
-    [product.model, slots, scheme, store, rig],
+    [product.model, morph, slots, scheme, store, rig],
   );
 
   const addToBag = async () => {
@@ -117,7 +119,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
 
   const viroFallback = (body: string) => (
     <View className="gap-3">
-      <ModelStage model={product.model} title={product.title} lighting={viroLight} />
+      <ModelStage model={product.model} title={product.title} selected={chosen} lighting={viroLight} />
       <P className={`${reading} my-0 text-base text-text-muted`}>{body}</P>
     </View>
   );

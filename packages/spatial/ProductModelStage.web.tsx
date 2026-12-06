@@ -32,7 +32,7 @@ export function ProductModelStage({ model, label, lighting = null }: { model: Pr
       <WebViro3DSceneNavigator
         key={model.url}
         initialScene={{ scene }}
-        webRendererOptions={{ assetBaseUrl: '/viro/wasm/' }}
+        webRendererOptions={{ assetBaseUrl: '/viro/orbit-1.4.0/wasm/' }}
         showReticle={false}
         // Navigator host props are a style object, not a className target.
         style={{ flex: 1 }}

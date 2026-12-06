@@ -175,3 +175,15 @@ describe("Square scopes the merchant grant needs", () => {
     }
   })
 })
+
+
+it("reads a live merchant catalog while refusing Square writes before token access", async () => {
+  const getAccessToken = jest.fn(async () => "fixture")
+  const fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ objects: [] }) }))
+  const api = createSquareApi({ liveCatalog: true, getAccessToken, fetch })
+  await api.listCatalogObjects("merchant", ["ITEM"])
+  expect(fetch).toHaveBeenCalledWith("https://connect.squareup.com/v2/catalog/list?types=ITEM", expect.objectContaining({ method: "GET" }))
+  await expect(api.batchUpsertCatalog("merchant", "key", [])).rejects.toThrow()
+  await expect(api.listCustomers("merchant")).rejects.toThrow()
+  expect(getAccessToken).toHaveBeenCalledTimes(1)
+})

@@ -4,7 +4,15 @@ Square connects a merchant's Square account to the starter. With it you can sell
 
 Square is off by default. Without it, the store, online checkout (Stripe), accounts and the CMS all work, and every Square route answers 404.
 
-**Sandbox only.** With `SQUARE_ENABLED=true`, the host refuses any `SQUARE_ENVIRONMENT` other than `sandbox` (`packages/payload/src/square-host/env.ts`). Taking real payments needs a separate production release: a Square production application, production webhook subscriptions and a run on real hardware.
+**Live catalog import.** Each client connects its own Square merchant account. New Square products publish automatically in the mapped Medusa storefront. The merchant controls subsequent visibility in Medusa Admin. POS and outbound Square writes use the Sandbox integration.
+
+## Connect a production merchant catalog
+
+1. Set `SQUARE_ENABLED=true` and `SQUARE_ENVIRONMENT=production` on Payload, and `SQUARE_ENVIRONMENT=production` on Medusa. Use the Production application ID and secret from the client's Square developer application. Configure the HTTPS callback, token store, token bridge and signing secrets as described below, using the production application and production webhook keys.
+2. Set `SQUARE_ALLOWED_SCOPES=MERCHANT_PROFILE_READ,ITEMS_READ`. In Square settings, authorize the merchant and grant catalog read access. Subscribe the Medusa webhook to `catalog.version.updated` and `oauth.authorization.revoked`.
+3. Apply the Medusa migrations, connect the same merchant and organization in Medusa, and map the client's Square location to its Medusa stock location and storefront sales channel. Select Square as the catalog source. Configure the storefront with the Medusa backend URL and that channel's publishable key.
+4. The scheduled worker imports on the next tick. Open Shop and verify one product and its variants. To hide a product, set it to Draft in Medusa Admin or change its sales-channel membership. Further Square price and title updates preserve these visibility choices.
+
 
 ## How it fits together
 
@@ -79,7 +87,7 @@ All Square variables are server-only. The host refuses to start Square if a secr
 | Variable | Required | Value |
 | --- | --- | --- |
 | `SQUARE_ENABLED` | Yes | `true` turns Square on. Anything else keeps every Square route at 404 |
-| `SQUARE_ENVIRONMENT` | Yes | `sandbox`. Other values are refused |
+| `SQUARE_ENVIRONMENT` | Yes | `sandbox` for POS or `production` for inbound catalog reads |
 | `BETTER_AUTH_URL` | Yes | Your storefront origin: HTTPS with no path, or `http://localhost:<port>` in Sandbox |
 | `SQUARE_APPLICATION_ID` | Yes | Sandbox application ID |
 | `SQUARE_APPLICATION_SECRET` | Yes | Sandbox application secret |
