@@ -228,7 +228,7 @@ function WebProductBody({ detail, store, swatch }: {
           <Photo image={photoSource(room)} alt={room.alt || product.title} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 88rem) 84rem, 100vw" />
         </Section>
       ) : null}
-      <StickyBuyBar detail={detail} store={store} />
+      {!detail.catalogOnly ? <StickyBuyBar detail={detail} store={store} /> : null}
       {product.model ? <Section aria-labelledby="product-model" className="gap-3">
         <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
         <ModelStage model={product.model} title={product.title} />
@@ -293,7 +293,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
 
   return (
     <View className="gap-6">
-      <PriceLine detail={detail} variant={variant} />
+      {!detail.catalogOnly ? <PriceLine detail={detail} variant={variant} /> : null}
       {detail.options.map((option) => (
         <OptionRows
           key={option.id}
@@ -302,10 +302,10 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
           onChange={(value) => store.setState((s) => ({ chosen: { ...s.chosen, [option.id]: value }, added: false }))}
         />
       ))}
-      <StockLine variant={variant} />
+      {detail.catalogOnly ? <Text className={reading}>{productCopy.catalogOnly}</Text> : <StockLine variant={variant} />}
       <View className="gap-3">
         {/* On a web phone the sticky bar below carries this action, so the page keeps one solid button. */}
-        <View className={Platform.OS === 'web' ? 'hidden lg:flex' : ''}>
+        {!detail.catalogOnly ? <View className={Platform.OS === 'web' ? 'hidden lg:flex' : ''}>
           <Button
             title={busy ? productCopy.adding : productCopy.addToBag}
             size="lg"
@@ -314,7 +314,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
             loading={busy}
             onPress={() => void add()}
           />
-        </View>
+        </View> : null}
         <View aria-live="polite" className="gap-2">
           {added ? (
             <View className="flex-row flex-wrap items-center gap-x-3">
@@ -324,7 +324,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
           ) : null}
           <ErrorMessage message={error && !added ? (error.kind === 'refused' ? error.message : productCopy.addFailed) : undefined} />
         </View>
-        <Suspense fallback={<View aria-hidden className="min-h-11" />}><WishlistToggle productId={detail.id} /></Suspense>
+        {detail.id ? <Suspense fallback={<View aria-hidden className="min-h-11" />}><WishlistToggle productId={detail.id} /></Suspense> : null}
       </View>
     </View>
   );

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { defaultChoice, galleryForChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
+import { catalogProductDetail, defaultChoice, galleryForChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
 
 const media = (key: string, alt: string) => ({ id: 1, alt, starterAsset: key, url: '' });
 
@@ -137,4 +137,19 @@ describe('corrected lighting materials', () => {
       assert.equal(variantFor(detail,{opt_material:value})?.id,first.id);
     });
   }
+});
+
+it('previews published finishes when Medusa is unconfigured and leaves ordering disabled', () => {
+  const value = { id: 2, medusaId: 'optval_sage', value: 'sage-wool', option: { id: 9 } };
+  const variant = { medusaId: 'var_sage', title: 'Sage wool', optionValues: [value] };
+  const model = { status: 'approved', url: 'https://cdn.example.com/arc.glb' };
+  const doc = { ...PAYLOAD_DOC, spatialModel: model, variants: [variant] };
+  const detail = catalogProductDetail(doc, 'web')!;
+  assert.equal(detail.content.model?.url, model.url);
+  assert.equal(detail.options[0]?.values[0]?.label, 'Sage wool');
+  const pick = variantFor(detail, defaultChoice(detail));
+  assert.deepEqual(pick?.optionValueIds, ['optval_sage']);
+  assert.equal(pick?.price, null);
+  assert.equal(pick?.available, false);
+  assert.equal(catalogProductDetail({ ...doc, spatialModel: { ...model, status: 'in-review' } }, 'web')?.content.model, null);
 });
