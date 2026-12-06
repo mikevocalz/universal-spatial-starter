@@ -119,6 +119,7 @@
     "./screens/commerce/OrdersScreen": "./screens/commerce/OrdersScreen.tsx",
     "./screens/commerce/WebOrdersScreen": "./screens/commerce/WebOrdersScreen.tsx",
     "./screens/commerce/WishlistScreen": "./screens/commerce/WishlistScreen.tsx",
+    "./content/published-catalog": "./content/published-catalog.ts",
     "./storefront/product-detail": "./storefront/product-detail.ts",
     "./storefront/starter-catalog-photos": "./storefront/starter-catalog-photos.ts",
     "./screens/pos/RegisterScreen": "./screens/pos/RegisterScreen.tsx"

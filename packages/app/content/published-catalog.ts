@@ -1,6 +1,6 @@
 import type { CatalogFilters, CatalogOrder } from '@acme/commerce/storefront/client';
 
-const PAGE_SIZE = 12;
+export const PAGE_SIZE = 12;
 const SORT: Record<CatalogOrder, string> = { newest: '-createdAt,-id', 'name-asc': 'title,id', 'name-desc': '-title,id' };
 
 async function publishedPage(origin: string, params: URLSearchParams, fetcher: typeof fetch) {

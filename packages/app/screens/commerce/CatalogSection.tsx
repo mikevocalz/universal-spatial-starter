@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight } from '@acme/ui/icons';
@@ -28,10 +28,13 @@ type CatalogState = { spacious: boolean; filtersOpen: boolean; draft: string; re
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
-export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { title?: string; defaultOrder?: CatalogOrder | 'relevance' }) {
+export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
+
+export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: '', request: { filters: { ...INITIAL_FILTERS, order: browseOrder }, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: '', request: { filters: { ...INITIAL_FILTERS, order: browseOrder }, offset: 0 }, page: initial ? { ...initial, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
+  const prerenderedRequest = useRef(initial ? store.getState().request : null);
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
@@ -46,15 +49,17 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     // Start the list's module with the first request instead of after it.
     void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
+    if (initial) return;
     void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories()).then(
       (next) => { if (current) store.setState({ categories: next }); },
       () => { /* Category availability cannot hide the catalog. */ },
     );
     return () => { current = false; };
-  }, [store]);
+  }, [initial, store]);
 
   useEffect(() => {
     let current = true;
+    if (request === prerenderedRequest.current) return;
     const { filters: { categoryId }, offset } = request;
     const surface = Platform.OS === 'web' ? 'web' : 'app';
     void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
