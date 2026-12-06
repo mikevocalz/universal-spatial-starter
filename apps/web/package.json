@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/next.mjs dev",
-    "build": "node ../../tooling/copy-viro-web-assets.mjs --web-build && node scripts/next.mjs build",
+    "build": "node ../../tooling/copy-rive-web-runtime.mjs --web-build && node ../../tooling/copy-viro-web-assets.mjs --web-build && node scripts/next.mjs build",
     "start": "node scripts/next.mjs start",
     "lint": "eslint",
     "test": "node --test",

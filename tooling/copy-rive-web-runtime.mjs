@@ -15,7 +15,8 @@ const webgl2Require = createRequire(spatialRequire.resolve('@rive-app/react-webg
 let wasm;
 try {
   wasm = join(dirname(webgl2Require.resolve('@rive-app/webgl2/package.json')), 'rive.wasm');
-} catch {
+} catch (error) {
+  if (process.argv.includes('--web-build')) throw error;
   process.exit(0);
 }
 const out = join(root, 'apps/web/public/rive');

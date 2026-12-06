@@ -51,12 +51,14 @@
         "../../packages/theme/**",
         "../../packages/spatial/**",
         "../../packages/camera/**",
-        "../../tooling/copy-viro-web-assets.mjs"
+        "../../tooling/copy-viro-web-assets.mjs",
+        "../../tooling/copy-rive-web-runtime.mjs"
       ],
       "outputs": [
         ".next/**",
         "!.next/cache/**",
-        "public/viro/**"
+        "public/viro/**",
+        "public/rive/rive.wasm"
       ]
     },
     "storybook#build": {
