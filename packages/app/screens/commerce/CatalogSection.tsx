@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
-import { Columns2, LayoutGrid, Settings2, ArrowRight } from '@acme/ui/icons';
+import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
 import { Button } from '@acme/ui/Button';
 import { SearchBar } from '@acme/ui/SearchBar';
 import type { ProductDetail } from '../../storefront/product-detail';
@@ -92,6 +92,10 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
   const search = () => {
     const query = draft.trim();
     if (query.length === 1) return;
+    if (resultsQuery !== undefined && query !== filters.query && Platform.OS === 'web') {
+      window.location.assign(query ? '/search?q=' + encodeURIComponent(query) : '/search');
+      return;
+    }
     if (query !== filters.query || page.status === 'error') apply({ query, ...(query && !filters.query ? { order: 'relevance' } : {}) });
   };
   const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS] : SORTS;
@@ -99,33 +103,30 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
   // cards on web and native. A submit clears the timer by updating the query.
   useEffect(() => {
     const query = draft.trim();
-    if (query.length === 1 || query === filters.query) return;
+    if (resultsQuery !== undefined || query.length === 1 || query === filters.query) return;
     const timer = setTimeout(() => {
       const next = store.getState().request.filters;
       if (next.query !== query) store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, ...(query && !next.query ? { order: 'relevance' } : {}) }, offset: 0 } });
     }, 360);
     return () => clearTimeout(timer);
-  }, [draft, filters.query, store]);
+  }, [draft, filters.query, resultsQuery, store]);
 
-  useEffect(() => {
-    if (resultsQuery === undefined || Platform.OS !== 'web') return;
-    const url = new URL(window.location.href);
-    if (filters.query) url.searchParams.set('q', filters.query);
-    else url.searchParams.delete('q');
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-  }, [filters.query, resultsQuery]);
-  const field = (<SearchBar
-          aria-label={catalogCopy.searchLabel}
-          placeholder={discovery || resultsQuery ? catalogCopy.searchLabel : 'Search'}
-          value={draft}
-          maxLength={120}
-          onChangeText={(next) => {
-            store.setState({ draft: next.slice(0, 120) });
-            if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
-          }}
-          onSubmit={search}
-        />);
-  const clearFilters = () => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); };
+  const field = <SearchBar
+    aria-label={catalogCopy.searchLabel}
+    placeholder={discovery || resultsQuery ? catalogCopy.searchLabel : 'Search'}
+    value={draft}
+    maxLength={120}
+    onChangeText={next => {
+      store.setState({ draft: next.slice(0, 120) });
+      if (resultsQuery === undefined && next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
+    }}
+    onSubmit={search}
+  />;
+  const clearFilters = () => {
+    const query = resultsQuery ?? '';
+    store.setState({ draft: query });
+    apply({ query, categoryId: '', order: query ? 'relevance' : browseOrder });
+  };
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{resultsQuery !== undefined ? (filters.query ? 'Search results for “' + filters.query + '”' : 'Search results') : title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
@@ -152,19 +153,22 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
         </View>
       ) : (
         <>
-          <View role="group" aria-label="Catalog tools" className="w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
-            <View className="min-w-0 flex-1 md:max-w-sm">{field}</View>
+          <View role="group" aria-label="Catalog tools" className="atelier-catalog-tools w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
+            <View className="atelier-catalog-field min-w-0 flex-1 md:max-w-sm">{field}</View>
             <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
               <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
             </Pressable>
-            <Pressable role="button" disabled={!filtered} onPress={clearFilters} className="hidden h-11 justify-center md:flex"><Text className={filtered ? "text-text underline" : "text-text-muted"}>Clear filters</Text></Pressable>
+            <Pressable role="button" aria-label="Clear filters" disabled={!filtered} onPress={clearFilters} className={`atelier-catalog-reset ${filtered ? 'is-active' : ''} h-11 items-center justify-center`}>
+              <View className="atelier-reset-glyph md:hidden"><X size={16} aria-hidden className="text-text"/></View>
+              <Text className={`atelier-reset-label ${filtered ? 'text-text underline' : 'text-text-muted'}`}>Clear filters</Text>
+            </Pressable>
             <View className="min-w-7 shrink-0 items-center md:ml-auto">
               <Text accessibilityLiveRegion="polite" aria-label={page.total !== undefined ? page.total + ' results' : undefined} className="font-sans text-xs tabular-nums text-text-muted md:text-sm">{page.status === 'loading' ? '…' : page.total ?? page.products.length}<Text className="hidden md:inline"> results</Text></Text>
             </View>
             <View aria-label="Grid view" role="group" className="shrink-0 flex-row items-center">
               {[false, true].map(large => {
                 const Icon = large ? Columns2 : LayoutGrid;
-                return <Pressable key={String(large)} role="button" aria-label={large ? 'Large grid' : 'Compact grid'} aria-pressed={spacious === large} onPress={() => store.setState({ spacious: large })} className={`${spacious === large ? 'hidden md:flex bg-surface-raised' : 'flex'} h-11 w-11 items-center justify-center rounded-control`}>
+                return <Pressable key={String(large)} role="button" aria-label={large ? 'Large grid' : 'Compact grid'} aria-pressed={spacious === large} onPress={() => store.setState({ spacious: large })} className={`atelier-density-choice ${spacious === large ? 'is-selected hidden md:flex bg-surface-raised' : 'flex'} h-11 w-11 items-center justify-center rounded-control`}>
                   <Icon size={20} className="text-text" aria-hidden />
                 </Pressable>;
               })}

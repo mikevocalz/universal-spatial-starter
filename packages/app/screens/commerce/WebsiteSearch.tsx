@@ -78,7 +78,9 @@ export function WebsiteSearchDialog({ onClose, brand, utilities }: { onClose: ()
     el.querySelector('input')?.focus({ preventScroll: true });
     return () => { el.close(); unlock(); if (opener instanceof HTMLElement) opener.focus({ preventScroll: true }); };
   }, []);
-  return <NativeDialog ref={dialog} aria-label="Search Atelier" onCancel={event => { event.preventDefault(); onClose(); }}
+  return <NativeDialog ref={dialog} onKeyDown={event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); }
+  }} aria-label="Search Atelier" onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => { if (event.target === dialog.current && event.clientY > event.currentTarget.getBoundingClientRect().bottom) onClose(); }}
     className="fixed inset-x-0 top-0 bottom-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto border-0 bg-surface-sunken p-0 text-text shadow-card backdrop:bg-black/60">
     <SearchSurface onClose={onClose} brand={brand} utilities={utilities}/>
