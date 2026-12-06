@@ -9,6 +9,7 @@ import { SpatialModelUploadManager } from './SpatialModelUploadManager.tsx';
 export function SpatialModelPreviewField() {
   const { id } = useDocumentInfo();
   const { config } = useConfig();
+  const { setValue: setApproval } = useField<string>({ path: 'status' });
   const { value: url } = useField<string>({ path: 'bunnyUrl' });
   const { value: title } = useField<string>({ path: 'title' });
   const store = useInstanceStore(() => ({ preview: '', revision: 0, savedUrl: '', notice: '' }));
@@ -30,6 +31,9 @@ export function SpatialModelPreviewField() {
   return <Section aria-label="Model preview and replacement">
     {source && <ModelPreview url={source} label={title || '3D model'} />}
     {notice && <Paragraph role="status">{notice}</Paragraph>}
-    {id != null && <SpatialModelUploadManager target={{ modelId: id, title: title || '3D model', onPreview, onSaved: () => store.setState(s => ({ revision: s.revision + 1 })) }} />}
+    {id != null && <SpatialModelUploadManager target={{ modelId: id, title: title || '3D model', onPreview, onSaved: () => {
+      setApproval('in-review');
+      store.setState(s => ({ revision: s.revision + 1 }));
+    } }} />}
   </Section>;
 }

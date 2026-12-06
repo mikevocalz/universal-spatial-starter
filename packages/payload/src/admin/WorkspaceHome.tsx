@@ -1,4 +1,3 @@
-import { OrdersLink } from './StaffOrdersView.tsx';
 import type { Payload, SanitizedPermissions } from 'payload';
 import { DirectionIcon, Section, Heading, Link, Paragraph, Text, View } from '@acme/ui/html/host';
 
@@ -11,6 +10,7 @@ const destinations = [
 /** Payload provides the same collection permissions used by its own sidebar. */
 export function WorkspaceHome({ permissions, payload }: { permissions: SanitizedPermissions; payload: Payload }) {
   const links = destinations.filter(({ slug }) => permissions.collections?.[slug]?.read);
+  const canReadOrders = Boolean(permissions.collections?.['webhook-events']?.read);
   const root = payload.config.routes.admin;
   return (
     <Section className="acme-admin atelier-workspace" aria-label="Studio workspace">
@@ -22,8 +22,11 @@ export function WorkspaceHome({ permissions, payload }: { permissions: Sanitized
         </View>
         <View aria-hidden className="atelier-workspace-image" />
       </View>
-      {links.length > 0 && <View className="atelier-workspace-links">
-        <OrdersLink />
+      {(canReadOrders || links.length > 0) && <View className="atelier-workspace-links">
+        {canReadOrders && <Link href={root + '/orders'} className="atelier-workspace-link">
+          <View className="atelier-workspace-link-head"><Text>Orders</Text><DirectionIcon direction="right" /></View>
+          <Paragraph>Order details, payments and delivery status</Paragraph>
+        </Link>}
         {links.map(({ slug, title, description }) => <Link key={slug} href={`${root}/collections/${slug}`} className="atelier-workspace-link">
           <View className="atelier-workspace-link-head"><Text>{title}</Text><DirectionIcon direction="right" /></View>
           <Paragraph>{description}</Paragraph>
