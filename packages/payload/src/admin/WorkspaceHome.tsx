@@ -7,6 +7,14 @@ const destinations = [
   { slug: 'consultation-slots', title: 'Consultation slots', action: 'Open calendar', description: 'Availability and booked appointments' },
 ] as const;
 
+export function OrdersLink({ permissions, payload }: { permissions: SanitizedPermissions; payload: Payload }) {
+  if (!permissions.collections?.['webhook-events']?.read) return null;
+  return <Link href={payload.config.routes.admin + '/orders'} className="atelier-workspace-link">
+    <View className="atelier-workspace-link-head"><Text>Orders</Text><DirectionIcon direction="right" /></View>
+    <Paragraph>Order details, payments and delivery status</Paragraph>
+  </Link>;
+}
+
 /** Payload provides the same collection permissions used by its own sidebar. */
 export function WorkspaceHome({ permissions, payload }: { permissions: SanitizedPermissions; payload: Payload }) {
   const links = destinations.filter(({ slug }) => permissions.collections?.[slug]?.read);
@@ -23,10 +31,7 @@ export function WorkspaceHome({ permissions, payload }: { permissions: Sanitized
         <View aria-hidden className="atelier-workspace-image" />
       </View>
       {(canReadOrders || links.length > 0) && <View className="atelier-workspace-links">
-        {canReadOrders && <Link href={root + '/orders'} className="atelier-workspace-link">
-          <View className="atelier-workspace-link-head"><Text>Orders</Text><DirectionIcon direction="right" /></View>
-          <Paragraph>Order details, payments and delivery status</Paragraph>
-        </Link>}
+        <OrdersLink permissions={permissions} payload={payload} />
         {links.map(({ slug, title, description }) => <Link key={slug} href={`${root}/collections/${slug}`} className="atelier-workspace-link">
           <View className="atelier-workspace-link-head"><Text>{title}</Text><DirectionIcon direction="right" /></View>
           <Paragraph>{description}</Paragraph>

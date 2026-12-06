@@ -40,3 +40,16 @@ export async function publishedCategories(origin: string, fetcher = fetch, colle
   }
   return [...ids].sort().map((id) => ({ id, name: id.charAt(0).toUpperCase() + id.slice(1) }));
 }
+
+/** Resolve the published spelling so punctuation and capitalization survive pretty URLs. */
+export async function publishedCollectionName(origin: string, slug: string, fetcher = fetch): Promise<string | null> {
+  const params = new URLSearchParams({ limit: '100', depth: '0', sort: 'id', 'select[collection]': 'true', 'where[collection][exists]': 'true' });
+  for (let page = 1; ; page++) {
+    params.set('page', String(page));
+    const { docs, hasNextPage } = await publishedPage(origin, params, fetcher);
+    for (const { collection } of docs) {
+      if (typeof collection === 'string' && collection.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === slug) return collection;
+    }
+    if (!hasNextPage) return null;
+  }
+}

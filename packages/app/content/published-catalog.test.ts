@@ -36,3 +36,8 @@ test('collects categories across published pages and removes duplicates', async 
   });
   assert.deepEqual(categories, [{ id: 'dining', name: 'Dining' }, { id: 'living', name: 'Living' }]);
 });
+
+test('collection URLs preserve the authored name used by the product filter', async () => {
+  const { publishedCollectionName } = await import('./published-catalog.ts');
+  assert.equal(await publishedCollectionName(origin, 'indoor-outdoor', async () => Response.json({ docs: [{ collection: 'Indoor-Outdoor' }], hasNextPage: false })), 'Indoor-Outdoor');
+});

@@ -10,15 +10,28 @@ import { catalogProductDetail, productDetail, type ProductDetail } from './produ
 type ShopCatalogFilters = Omit<CatalogFilters, 'order'> & { readonly collection?: string | undefined; readonly order?: CatalogSearchOrder };
 
 export async function catalogPage({ query = '', categoryId = '', order = 'newest', offset = 0, collection }: ShopCatalogFilters, surface: Surface): Promise<{ products: ProductDetail[]; nextOffset: number | null; total?: number | undefined; mode?: import('@acme/commerce/storefront/client').CatalogSearchMode | undefined }> {
-  if (!collection && usesMedusaCatalog()) {
+  const commerce = usesMedusaCatalog();
+  if (!collection && commerce) {
     const { products, nextOffset, mode, total } = await fetchCatalogPage({ query, categoryId, order }, offset);
     return { products: products.map((product) => productDetail(product, surface)), nextOffset, mode, total };
   }
   // The CMS-only catalog has no Medusa credentials or ranked index. Keep it
   // explicitly separate from a configured Medusa search failure.
-  const { docs, nextOffset, total } = await publishedProducts(contentOrigin(), {
-    query, categoryId, collection, order: order === 'relevance' ? 'newest' : order, offset,
+  const readPage = (start: number) => publishedProducts(contentOrigin(), {
+    query, categoryId, collection, order: order === 'relevance' ? 'newest' : order, offset: start,
   });
+  let page = await readPage(offset);
+  if (collection && commerce) {
+    const client = await commerceClient();
+    for (;;) {
+      const ids = page.docs.flatMap(doc => typeof doc.medusaId === 'string' ? [doc.medusaId] : []);
+      const live = new Map((await client.products.byIds(ids)).map(product => [product.id, product]));
+      const products = ids.flatMap(id => live.has(id) ? [productDetail(live.get(id)!, surface)] : []);
+      if (products.length || page.nextOffset === null) return { products, nextOffset: page.nextOffset };
+      page = await readPage(page.nextOffset);
+    }
+  }
+  const { docs, nextOffset, total } = page;
   return { products: docs.map((doc) => catalogProductDetail(doc, surface)).filter((product) => product !== null), nextOffset, total };
 }
 

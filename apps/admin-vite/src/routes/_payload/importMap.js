@@ -1,6 +1,6 @@
-import { StaffOrdersView, OrdersLink } from '../../../../../packages/payload/src/admin/StaffOrdersView.tsx'
+import { StaffOrdersView } from '../../../../../packages/payload/src/admin/StaffOrdersView.tsx'
 import { AtelierLoginViewWrapperWithPasskey as AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547 } from '../../../../../packages/payload/src/admin/StaffLogin.tsx'
-import { WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
+import { OrdersLink, WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
 import { SpatialModelPreviewField } from '../../../../../packages/payload/src/admin/SpatialModelPreviewField.tsx'
 import { ProductModelImport } from '../../../../../packages/payload/src/admin/ProductModelImport.tsx'
 import { ProductModelPanel } from '../../../../../packages/payload/src/admin/ProductModelPanel.tsx'
@@ -46,7 +46,7 @@ export const importMap = {
   "./admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey": AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547,
   "./admin/WorkspaceHome.tsx#WorkspaceHome": WorkspaceHome_3c93e333422e452684e897df3de3b2f3,
   "./admin/StaffOrdersView.tsx#StaffOrdersView": StaffOrdersView,
-  "./admin/StaffOrdersView.tsx#OrdersLink": OrdersLink,
+  "./admin/WorkspaceHome.tsx#OrdersLink": OrdersLink,
   "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
   "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,
   "./admin/ProductModelPanel.tsx#ProductModelPanel": ProductModelPanel,

@@ -1,20 +1,9 @@
 'use client';
-import { userHasRole } from '../access/roles.ts';
 import { useEffect } from 'react';
-import { useAuth, useConfig } from '@payloadcms/ui';
+import { useConfig } from '@payloadcms/ui';
 import { Button, Details, DirectionIcon, Heading, Link, List, ListItem, Paragraph, Section, Summary, Text, View } from '@acme/ui/html/host';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { staffOrderTotal, type StaffOrderPage, type StaffOrderSource } from '@acme/app/admin/staff-orders';
-
-export function OrdersLink() {
-  const { user } = useAuth();
-  const { config } = useConfig();
-  if (!userHasRole(user, ['admin', 'ops'])) return null;
-  return <Link href={config.routes.admin + '/orders'} className="atelier-workspace-link">
-    <View className="atelier-workspace-link-head"><Text>Orders</Text><DirectionIcon direction="right" /></View>
-    <Paragraph>Order details, payments and delivery status</Paragraph>
-  </Link>;
-}
 
 export function StaffOrdersView() {
   const { config } = useConfig();
@@ -31,7 +20,9 @@ export function StaffOrdersView() {
     return () => abort.abort();
   }, [config.routes.api, page, source, attempt, store]);
   const active = source ?? data?.source;
-  const change = (next: StaffOrderSource) => store.setState({ source: next, page: 1, data: undefined, error: '' });
+  const change = (next: StaffOrderSource) => {
+    if (next !== active || page !== 1) store.setState({ source: next, page: 1, data: undefined, error: '' });
+  };
   return <Section className="acme-admin atelier-orders" aria-label="Order management">
     <Link href={config.routes.admin}>Studio workspace</Link>
     <Heading>Orders</Heading>

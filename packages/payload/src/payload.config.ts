@@ -93,7 +93,7 @@ export default buildConfig({
       // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
       beforeDashboard: ['./admin/WorkspaceHome.tsx#WorkspaceHome'],
-      afterNavLinks: ['./admin/StaffOrdersView.tsx#OrdersLink'],
+      afterNavLinks: ['./admin/WorkspaceHome.tsx#OrdersLink'],
       views: {
         staffOrders: { Component: './admin/StaffOrdersView.tsx#StaffOrdersView', path: '/orders', exact: true },
         // The login form's "Forgot password" asks Better Auth to send the
