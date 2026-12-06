@@ -79,7 +79,7 @@ const isUniqueViolation = (error: unknown) => (error as { code?: string })?.code
 /** `share` lets events of one binding be processed in parallel while blocking a disconnect; `update` is the disconnect's own lock. */
 export async function activeBinding(db: SyncDb, bindingId: string, lock?: "share" | "update"): Promise<Binding | null> {
   const [row] = await db.query<Binding>(
-    `SELECT id, organization_id, merchant_id, state, catalog_stale_at FROM square_binding
+    `SELECT id, organization_id, merchant_id, environment, state, catalog_stale_at FROM square_binding
      WHERE id = $1 AND state = 'active' AND deleted_at IS NULL${lock === "update" ? " FOR UPDATE" : lock === "share" ? " FOR SHARE" : ""}`,
     [bindingId]
   )
@@ -91,7 +91,7 @@ export async function connectBinding(db: SyncDb, input: { organizationId: string
   const now = input.now ?? new Date()
   return db.tx(async (tx) => {
     const [existing] = await tx.query<Binding>(
-      `SELECT id, organization_id, merchant_id, state, catalog_stale_at FROM square_binding
+      `SELECT id, organization_id, merchant_id, environment, state, catalog_stale_at FROM square_binding
        WHERE state = 'active' AND deleted_at IS NULL AND (merchant_id = $1 OR organization_id = $2) FOR UPDATE`,
       [input.merchantId, input.organizationId]
     )
@@ -103,7 +103,7 @@ export async function connectBinding(db: SyncDb, input: { organizationId: string
       const [row] = await tx.query<Binding>(
         `INSERT INTO square_binding (id, organization_id, merchant_id, environment, state, connected_at, catalog_stale_at)
          VALUES ($1, $2, $3, $5, 'active', $4, $4)
-         RETURNING id, organization_id, merchant_id, state, catalog_stale_at`,
+         RETURNING id, organization_id, merchant_id, environment, state, catalog_stale_at`,
         [newId("sqbind"), input.organizationId, input.merchantId, now, squareEnvironment()]
       )
       return must(row)
