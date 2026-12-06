@@ -33,6 +33,7 @@ export type CatalogObject = {
   is_deleted?: boolean
   item_data?: {
     description?: string
+    image_ids?: string[]
     description_plaintext?: string
     is_archived?: boolean
     name?: string
@@ -40,6 +41,7 @@ export type CatalogObject = {
     modifier_list_info?: { modifier_list_id: string; enabled?: boolean }[]
     variations?: CatalogVariation[]
   }
+  image_data?: { url?: string }
   category_data?: { name?: string }
   modifier_list_data?: { name?: string; modifiers?: { id: string; modifier_data?: { name?: string; price_money?: Money } }[] }
   item_variation_data?: CatalogVariation["item_variation_data"]

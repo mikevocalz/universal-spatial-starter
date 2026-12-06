@@ -221,9 +221,17 @@ medusaIntegrationTestRunner({
       const item = { id: "ITEM_NEW", type: "ITEM", version: 1, item_data: { name: "Square table", variations: [
         { id: "VNEW", version: 1, item_variation_data: { name: "Oak", price_money: { amount: 1950, currency: "USD" } } },
       ] } }
-      square.catalogObjects = [item]
+      await mapVariation(binding, "VMANUAL", oak.variant)
+      const linkedItem = { id: "ITEM_MANUAL", type: "ITEM", version: 1, item_data: { name: "Already linked stool", variations: [
+        { id: "VMANUAL", version: 1, item_variation_data: { name: "Oak" } },
+      ] } }
+      square.catalogObjects = [item, linkedItem]
+      await deliver(countEvent("VNEW", SQ_STORE, "4", new Date().toISOString(), "first-inventory"))
       container.register(SQUARE_SYNC_API, asValue(square))
       await runSquareSync(container)
+      expect((await api.get("/store/products?q=Already%20linked%20stool", store)).data.products).toEqual([])
+      await runSquareSync(container)
+      expect((await rows("SELECT status FROM square_inbox_event WHERE event_id = 'first-inventory'"))[0]).toEqual({ status: "processed" })
       const catalog = () => api.get("/store/products?q=Square%20table", store)
       const [product] = (await catalog()).data.products
       expect(product).toMatchObject({ title: "Square table", variants: [{ title: "Oak" }] })
@@ -244,6 +252,7 @@ medusaIntegrationTestRunner({
       const environment = process.env.SQUARE_ENVIRONMENT
       const originalFetch = globalThis.fetch
       const requests: string[] = []
+      let listed = true
       process.env.SQUARE_ENVIRONMENT = "production"
       container.register(SQUARE_TOKEN_BROKER, asValue({ grantedScopes: async () => ["ITEMS_READ"], token: async () => "fixture-catalog-token" }))
       try {
@@ -254,9 +263,9 @@ medusaIntegrationTestRunner({
           expect(target.pathname).toBe("/v2/catalog/list")
           const type = target.searchParams.get("types")!
           requests.push(type)
-          return Response.json({ objects: type === "ITEM" ? [{ id: "LIVEITEM", type, version: 1, item_data: {
-            name: "Live catalog bench", variations: [{ id: "LIVEVAR", version: 1, item_variation_data: { name: "Oak", sku: "LIVE-OAK" } }],
-          } }] : [] })
+          return Response.json({ objects: type === "ITEM" && listed ? [{ id: "LIVEITEM", type, version: 1, item_data: {
+            name: "Live catalog bench", image_ids: ["PHOTO"], variations: [{ id: "LIVEVAR", version: 1, item_variation_data: { name: "Oak", sku: "LIVE-OAK" } }],
+          } }] : type.includes("IMAGE") ? [{ id: "PHOTO", type: "IMAGE", image_data: { url: "https://images.example.test/bench.jpg" } }] : [] })
         }
         const binding = await connect()
         await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
@@ -264,8 +273,13 @@ medusaIntegrationTestRunner({
         }] }, admin)
         expect(await runSquareSync(container)).toMatchObject({ catalog: { completed: 1, failed: 0 } })
         expect(requests).toContain("ITEM")
-        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toMatchObject([{ title: "Live catalog bench" }])
+        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toMatchObject([{ title: "Live catalog bench", thumbnail: "https://images.example.test/bench.jpg" }])
         expect((await rows("SELECT environment FROM square_binding WHERE id = $1", [binding]))[0]).toEqual({ environment: "production" })
+        listed = false
+        await deliver(event("catalog.version.updated", { catalog_version: { updated_at: new Date().toISOString() } }))
+        expect(await runSquareSync(container)).toMatchObject({ catalog: { completed: 1, failed: 0 } })
+        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toEqual([])
+        expect((await api.get("/store/products?q=Oslo%20stool", store)).data.products).toHaveLength(1)
       } finally {
         globalThis.fetch = originalFetch
         container.register(SQUARE_TOKEN_BROKER, asValue(undefined))

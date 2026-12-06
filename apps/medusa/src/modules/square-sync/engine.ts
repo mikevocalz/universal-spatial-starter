@@ -1,3 +1,4 @@
+import type { CatalogReferences } from "./inbound-products"
 import { squareEnvironment } from "./environment"
 import { createHash } from "node:crypto"
 
@@ -38,7 +39,8 @@ export type Binding = {
 
 /** What the engine needs from Medusa's own modules (src/square-sync.ts wires these). */
 export type MedusaPorts = {
-  syncItem(binding: Binding, item: CatalogObject, locations: { square_location_id: string; sales_channel_id: string }[]): Promise<VariationRegistration[]>
+  syncItem(binding: Binding, item: CatalogObject, locations: { square_location_id: string; sales_channel_id: string }[], mapped: ReadonlyMap<string, string>, refs: CatalogReferences): Promise<VariationRegistration[]>
+  hideMissingItems(binding: Binding, ids: Set<string>): Promise<void>
   /** Sets an inventory level's stocked quantity (creating the level if missing). */
   setStockedQuantity(inventoryItemId: string, stockLocationId: string, quantity: number): Promise<void>
   /** Variants by SKU, each with its first inventory item. */
@@ -193,7 +195,17 @@ export async function registerVariation(db: SyncDb, bindingId: string, v: Variat
        ON CONFLICT DO NOTHING RETURNING id`,
       [newId("sqvar"), bindingId, v.squareItemId, v.squareVariationId, v.squareVersion, v.sku ?? null, v.variantId, v.inventoryItemId, v.source]
     )
-    if (inserted.length) return true
+    if (inserted.length) {
+      if (v.inventoryItemId) {
+        await tx.query(
+          `UPDATE square_inbox_event SET status = 'pending', attempts = 0, processed_at = NULL, status_reason = 'variation_mapped', updated_at = now()
+           WHERE binding_id = $1 AND event_type = 'inventory.count.updated' AND status = 'conflict' AND deleted_at IS NULL
+           AND payload #> '{data,object,inventory_counts}' @> jsonb_build_array(jsonb_build_object('catalog_object_id', $2::text))`,
+          [bindingId, v.squareVariationId]
+        )
+      }
+      return true
+    }
     const updated = await tx.query(
       `UPDATE square_variation_map SET square_version = $3, sku = COALESCE($4, sku), updated_at = now()
        WHERE binding_id = $1 AND square_variation_id = $2 AND variant_id = $5 AND deleted_at IS NULL
@@ -670,16 +682,25 @@ async function importCatalogLocked(db: SyncDb, api: SquareApi, ports: MedusaPort
     "SELECT square_location_id, sales_channel_id FROM square_location_map WHERE binding_id = $1 AND sales_channel_id IS NOT NULL AND deleted_at IS NULL", [binding.id]
   )
   if (locations.length) {
+    const seen = new Set<string>()
     let itemCursor: string | undefined
     do {
       const page = await api.listCatalogObjects(binding.merchant_id, ["ITEM"], itemCursor)
+      const variationIds = page.objects.flatMap(item => item.item_data?.variations?.map(v => v.id) ?? [])
+      const linked = await db.query<{ square_variation_id: string; variant_id: string }>(
+        "SELECT square_variation_id, variant_id FROM square_variation_map WHERE binding_id = $1 AND square_variation_id = ANY($2::text[]) AND deleted_at IS NULL",
+        [binding.id, variationIds]
+      )
+      const mapped = new Map(linked.map(row => [row.square_variation_id, row.variant_id]))
       for (const item of page.objects) {
-        for (const mapping of await ports.syncItem(binding, item, locations)) {
+        if (!item.is_deleted) seen.add(item.id)
+        for (const mapping of await ports.syncItem(binding, item, locations, mapped, objects)) {
           if (!await registerVariation(db, binding.id, mapping)) await openConflict(db, binding.id, "variant_already_mapped", mapping.squareVariationId, { variant_id: mapping.variantId })
         }
       }
       itemCursor = page.cursor
     } while (itemCursor)
+    await ports.hideMissingItems(binding, seen)
   }
   let cursor: string | undefined
   do {
@@ -949,9 +970,11 @@ async function upsertObjectMap(
 async function importCatalogStructure(db: SyncDb, api: SquareApi, ports: MedusaPorts, binding: Binding) {
   let categories = 0
   let modifierLists = 0
+  const images = new Map<string, string>()
+  const categoriesById = new Map<string, string>()
   let cursor: string | undefined
   do {
-    const page = await api.listCatalogObjects(binding.merchant_id, ["CATEGORY", "MODIFIER_LIST"], cursor)
+    const page = await api.listCatalogObjects(binding.merchant_id, ["CATEGORY", "MODIFIER_LIST", "IMAGE"], cursor)
     const names = page.objects.filter((o) => o.type === "CATEGORY" && !o.is_deleted).map((o) => o.category_data?.name ?? "").filter(Boolean)
     const byName = await ports.findCategoriesByName([...new Set(names)])
     for (const o of page.objects) {
@@ -960,6 +983,7 @@ async function importCatalogStructure(db: SyncDb, api: SquareApi, ports: MedusaP
       if (o.type === "CATEGORY") {
         const name = o.category_data?.name ?? null
         const medusaId = name ? byName.get(name) ?? null : null
+        if (medusaId) categoriesById.set(o.id, medusaId)
         if (!medusaId) await openConflict(db, binding.id, "unmapped_category", o.id, { name })
         try {
           if (await upsertObjectMap(db, binding.id, { kind: "category", squareId: o.id, version, medusaId, name })) categories++
@@ -967,6 +991,9 @@ async function importCatalogStructure(db: SyncDb, api: SquareApi, ports: MedusaP
           if (!isUniqueViolation(error)) throw error
           await openConflict(db, binding.id, "category_already_mapped", o.id, { name, medusa_id: medusaId })
         }
+      } else if (o.type === "IMAGE" && o.image_data?.url && URL.canParse(o.image_data.url)) {
+        const url = new URL(o.image_data.url)
+        if (url.protocol === "https:" && !url.username && !url.password) images.set(o.id, url.href)
       } else if (o.type === "MODIFIER_LIST") {
         const modifiers = (o.modifier_list_data?.modifiers ?? []).map((m) => ({ id: m.id, name: m.modifier_data?.name ?? null, price: m.modifier_data?.price_money ?? null }))
         if (await upsertObjectMap(db, binding.id, { kind: "modifier_list", squareId: o.id, version, medusaId: null, name: o.modifier_list_data?.name ?? null, detail: { modifiers } })) {
@@ -976,7 +1003,7 @@ async function importCatalogStructure(db: SyncDb, api: SquareApi, ports: MedusaP
     }
     cursor = page.cursor
   } while (cursor)
-  return { categories, modifierLists }
+  return { categories, modifierLists, images, categoriesById }
 }
 
 /**

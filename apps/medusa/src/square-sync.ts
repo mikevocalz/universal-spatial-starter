@@ -5,7 +5,7 @@ import type { SquareCapability, SquareCapabilityName } from "@acme/commerce/squa
 
 import { createSquareApi, SquareAccessError, type FetchLike, type SquareApi } from "./modules/square-sync/api"
 import { squareEnvironment } from "./modules/square-sync/environment"
-import { syncSquareItem } from "./modules/square-sync/inbound-products"
+import { hideMissingSquareItems, squareItemKey, syncSquareItem } from "./modules/square-sync/inbound-products"
 import type { MedusaPorts } from "./modules/square-sync/engine"
 import { knexDb, type SyncDb } from "./modules/square-sync/sql"
 
@@ -238,7 +238,8 @@ export function squareSyncWebhookConfig(env: NodeJS.ProcessEnv = process.env): S
 
 export function medusaPorts(container: MedusaContainer): MedusaPorts {
   return {
-    syncItem: (binding, item, locations) => syncSquareItem(container, binding, item, locations),
+    syncItem: (binding, item, locations, mapped, refs) => syncSquareItem(container, binding, item, locations, mapped, refs),
+    hideMissingItems: (binding, ids) => hideMissingSquareItems(container, binding, new Set([...ids].map(id => squareItemKey(binding, id)))),
     async setStockedQuantity(inventoryItemId, stockLocationId, quantity) {
       const inventory = container.resolve(Modules.INVENTORY)
       const [level] = await inventory.listInventoryLevels({ inventory_item_id: inventoryItemId, location_id: stockLocationId }, { take: 1 })

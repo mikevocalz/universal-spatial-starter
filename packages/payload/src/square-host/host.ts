@@ -154,7 +154,7 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
           const after = await store.getMetadata?.(organizationId) ?? await store.get(organizationId);
           if (config.oauth.environment === 'production' && after?.scopes.some(scope => !config.oauth.allowedScopes?.includes(scope))) return new Response(null, { status: 403, headers: privateHeaders });
           if (after?.state !== 'active' || after.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
-          return Response.json({ accessToken, merchantId, environment: config.oauth.environment, scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
+          return Response.json({ accessToken, merchantId, ...(config.oauth.environment === 'production' ? { environment: 'production' } : {}), scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
         }
         if (pathname === SQUARE_DEVICE_TOKEN_PATH && config.serviceSecret && config.oauth.environment === 'sandbox') {
           const authorization = request.headers.get('authorization') ?? '';
