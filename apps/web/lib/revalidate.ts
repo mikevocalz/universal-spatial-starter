@@ -7,7 +7,7 @@ import { timingSafeEqual } from 'node:crypto';
  * handles may hold dots, underscores and capitals; Next caps a tag at 256
  * characters.
  */
-const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products)$/;
+const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products|page:home)$/;
 const MAX_TAGS = 20;
 
 /** Constant-time comparison against REVALIDATE_SECRET; false when the secret is unset. */

@@ -20,7 +20,7 @@ function CatalogCard({ product, spacious, discovery }: { product: ProductDetail;
   const swatches = MATERIALS.filter(({ id }) => values.has(id));
   const image = content.gallery[0];
   return (
-    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : discovery || spacious ? "w-full md:w-[47%]" : "w-[47%] xl:w-[30%]"}>
+    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : discovery || spacious ? "w-full md:w-[47%]" : "w-[47%] md:w-[31%] xl:w-[23%]"}>
       <Link href={`/products/${encodeURIComponent(content.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
@@ -61,7 +61,7 @@ function CatalogCard({ product, spacious, discovery }: { product: ProductDetail;
 export function CatalogGrid({ products, spacious = false, discovery = false }: { products: readonly ProductDetail[]; spacious?: boolean; discovery?: boolean }) {
   const webGrid = discovery ? "grid grid-cols-2 gap-4 lg:grid-cols-4"
     : spacious ? "grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2"
-    : "grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-6 xl:grid-cols-3";
+    : "grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-6 md:grid-cols-3 xl:grid-cols-3";
   return (
     <View role="list" aria-label={catalogCopy.listLabel} className={Platform.OS === 'web' ? webGrid : "flex-row flex-wrap justify-between gap-y-8"}>
       {products.map((product) => <CatalogCard key={product.content.handle} product={product} spacious={spacious} discovery={discovery} />)}

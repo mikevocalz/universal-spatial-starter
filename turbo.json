@@ -35,8 +35,9 @@
       ]
     },
     "web#build": {
-      "passThroughEnv": ["DATABASE_URL", "PAYLOAD_SECRET", "BETTER_AUTH_SECRET", "BUNNY_STORAGE_*"],
+      "passThroughEnv": [ "PAYLOAD_SECRET", "BETTER_AUTH_SECRET", "BUNNY_STORAGE_*"],
       "env": [
+        "DATABASE_URL",
         "BUNNY_CDN_URL",
         "ATELIER_JOURNAL_READ",
         "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET",

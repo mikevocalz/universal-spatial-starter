@@ -16,6 +16,7 @@ export const PRODUCTS_TAG = 'products';
 /** The parts of a product document the tags depend on. */
 export interface ProductState {
   handle?: unknown;
+  slug?: unknown;
   _status?: unknown;
 }
 
@@ -102,6 +103,7 @@ export const settledRevalidations = async (): Promise<void> => {
 export function revalidateProductHooks(
   readEnv: () => RevalidateEnv | undefined,
   fetchImpl: typeof fetch = fetch,
+  collection: 'products' | 'pages' = 'products',
 ): { afterChange: CollectionAfterChangeHook; afterDelete: CollectionAfterDeleteHook } {
   const schedule = (req: PayloadRequest, tags: string[] | undefined): void => {
     if (tags === undefined || req.context.disableRevalidate === true) return;
@@ -121,11 +123,14 @@ export function revalidateProductHooks(
   };
   return {
     afterChange: ({ doc, previousDoc, req }) => {
-      schedule(req, tagsForChange(doc as ProductState, previousDoc as ProductState | undefined));
+      const tags = collection === 'pages'
+        ? (doc.slug === 'home' || previousDoc?.slug === 'home') && (isPublished(doc) || isPublished(previousDoc)) ? ['page:home'] : undefined
+        : tagsForChange(doc as ProductState, previousDoc as ProductState | undefined);
+      schedule(req, tags);
       return doc;
     },
     afterDelete: ({ doc, req }) => {
-      schedule(req, tagsForDelete(doc as ProductState));
+      schedule(req, collection === 'pages' ? (doc.slug === 'home' ? ['page:home'] : undefined) : tagsForDelete(doc as ProductState));
       return doc;
     },
   };

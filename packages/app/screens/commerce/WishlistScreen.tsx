@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { commerceConfig } from '../../storefront/commerce-env';
+import { imageRef } from '../../content/model';
 import { contentOrigin } from '../../content/origin';
 import { catalogProductDetail, productDetail, type ProductDetail } from '../../storefront/product-detail';
 import { Button } from '@acme/ui/Button';
@@ -21,7 +22,12 @@ async function savedProducts(ids: string[]): Promise<ProductDetail[]> {
   const surface = Platform.OS === 'web' ? 'web' : 'app';
   if (commerceConfig().publishableKey) {
     const found = await (await commerceClient()).products.byIds(ids);
-    return found.map((item) => productDetail(item, surface));
+    return found.map((item) => {
+      const detail = productDetail(item, surface);
+      if (detail.content.gallery.length) return detail;
+      const thumbnail = imageRef({ url: item.thumbnail, alt: detail.content.title });
+      return thumbnail ? { ...detail, content: { ...detail.content, gallery: [thumbnail] } } : detail;
+    });
   }
   // Keep query strings short on accounts with a full wishlist.
   const batches = [];
