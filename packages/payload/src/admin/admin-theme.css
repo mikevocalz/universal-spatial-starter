@@ -82,3 +82,64 @@ html[data-theme] {
   }
   .atelier-dashboard .acme-dt-recordField:first-child { grid-column: 1 / -1; }
 }
+
+.atelier-workspace {
+  display: grid;
+  gap: .875rem;
+  margin-block: .25rem 1.75rem;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+.atelier-workspace-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: #321e14;
+  color: #f8ead7;
+}
+.atelier-workspace-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+.atelier-wordmark { font: 690 .85rem/1 var(--font-display); letter-spacing: .17em; }
+.atelier-workspace .atelier-workspace-title {
+  max-width: 11ch; margin: 0;
+  font: 610 clamp(2rem, 4.65vw, 4.25rem)/.99 var(--font-display); letter-spacing: -.045em;
+}
+.atelier-workspace-primary {
+  display: inline-flex; align-items: center; gap: 1.1rem; min-height: 44px;
+  border-radius: var(--radius-control); padding: .65rem 1rem; background: #e1c4a0; color: #321e14;
+  font: 650 .95rem/1.2 var(--font-sans); text-decoration: none;
+}
+.atelier-workspace-image {
+  min-height: clamp(13rem, 20vw, 18rem);
+  background: #a08d78 url('../../../assets/images/products/form-lounge-chair-lifestyle-1280.webp') center 57% / cover no-repeat;
+}
+.atelier-workspace-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.atelier-workspace-link {
+  display: grid; align-content: start; gap: .45rem; min-width: 0; padding: 1rem;
+  color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); text-decoration: none;
+}
+.atelier-workspace-link-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font: 630 1.05rem/1.2 var(--font-display); }
+.atelier-workspace-link p { margin: 0; color: var(--color-text-muted); font: 400 .9rem/1.4 var(--font-sans); }
+.atelier-workspace-link:hover, .atelier-workspace-link:focus-visible { border-color: var(--color-accent); }
+.atelier-workspace-primary:hover { background: #f5dcc0; }
+@media (max-width: 42rem) {
+  .atelier-workspace-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); }
+  .atelier-workspace-image { min-height: 12rem; background-position: 57% center; }
+  .atelier-workspace-links { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-control); overflow: hidden; }
+  .atelier-workspace-link { border: 0; border-radius: 0; padding: .875rem 1rem; }
+  .atelier-workspace-link + .atelier-workspace-link { border-top: 1px solid var(--color-border); }
+}
+
+@media (max-width: 32rem) {
+  .atelier-workspace-hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .atelier-workspace .atelier-workspace-title { font-size: clamp(1.45rem, 6vw, 1.875rem); }
+  .atelier-workspace-intro { padding: 1rem; }
+}

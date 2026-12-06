@@ -1,3 +1,4 @@
+import { WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
 import { SpatialModelPreviewField } from '../../../../../packages/payload/src/admin/SpatialModelPreviewField.tsx'
 import { ProductModelImport } from '../../../../../packages/payload/src/admin/ProductModelImport.tsx'
 import { ProductModelPanel } from '../../../../../packages/payload/src/admin/ProductModelPanel.tsx'
@@ -40,6 +41,7 @@ import { SpatialModelUploadManager as SpatialModelUploadManager_87f79b07f0e225ea
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/WorkspaceHome.tsx#WorkspaceHome": WorkspaceHome_3c93e333422e452684e897df3de3b2f3,
   "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
   "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,
   "./admin/ProductModelPanel.tsx#ProductModelPanel": ProductModelPanel,

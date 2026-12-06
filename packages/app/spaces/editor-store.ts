@@ -52,7 +52,7 @@ export interface EditorState {
 const draftOf = (size: RoomSize): SizeDraft => ({ widthMm: formatFeetInches(size.widthMm), depthMm: formatFeetInches(size.depthMm), heightMm: formatFeetInches(size.heightMm) });
 
 export function createEditorStore(project: RoomProject): StoreApi<EditorState> {
-  return createStore<EditorState>(() => ({ project, sizeDraft: draftOf(project.size), selected: null, dirty: false, save: { kind: 'idle' }, bag: { kind: 'idle' }, pickerOpen: false, version: 0, announcement: '' }));
+  return createStore<EditorState>(() => ({ project, sizeDraft: draftOf(project.size), selected: null, dirty: false, save: { kind: 'idle' }, bag: { kind: 'idle' }, pickerOpen: project.id === null && project.placements.length === 0, version: 0, announcement: '' }));
 }
 
 type Store = StoreApi<EditorState>;

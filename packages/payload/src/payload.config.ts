@@ -91,6 +91,7 @@ export default buildConfig({
       // Keeps the panel on the system theme while it is in auto mode
       // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
+      beforeDashboard: ['./admin/WorkspaceHome.tsx#WorkspaceHome'],
       views: {
         // The login form's "Forgot password" asks Better Auth to send the
         // reset link to `${routes.admin}/reset-password?token=…`. The auth

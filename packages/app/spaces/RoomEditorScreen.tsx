@@ -1,4 +1,5 @@
 'use client';
+import { StorefrontSectionPhoto } from '../screens/StorefrontSectionPhoto';
 import { StorefrontPage } from '../screens/StorefrontPage';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
@@ -20,6 +21,9 @@ import { ExportPanel } from '../exports/ExportPanel';
 import { LightingControls } from '../lighting/LightingControls';
 import { addRoomToBag, addUnsavedRoomToBag } from '../storefront/bag';
 import { createEditorStore, editor, sizeProblems, type EditorState } from './editor-store';
+import type { ImageRef } from '../content/model';
+import { starterCatalogPhotos } from '../storefront/starter-catalog-photos';
+import { RoomPiecePhoto } from './RoomPiecePhoto';
 import { FloorPlan } from './FloorPlan';
 import { fetchPlaceable, type PlaceableLoad } from './placeable';
 import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, type MeasuredWith, type Placement, type RoomSize } from './room';
@@ -42,7 +46,7 @@ export interface NewRoomSeed {
   readonly measuredWith?: MeasuredWith;
 }
 
-const BOX = 'gap-4 border-t border-border pt-8';
+const BOX = 'min-w-0 gap-4 rounded-media border border-border bg-surface p-4 md:p-6';
 
 const clampSide = (value: number | undefined, fallback: number, max: number) => (value !== undefined && Number.isInteger(value) && value >= 1000 && value <= max ? value : fallback);
 
@@ -100,7 +104,7 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
 
   let body;
   if (session.isPending) body = <SessionSkeleton label={spacesCopy.loading} />;
-  else if (!signedIn) body = <Notice heading={spacesCopy.signedOutHeading} body={spacesCopy.signedOutBody} href={entryPath('sign-in')} action={spacesCopy.signIn} />;
+  else if (!signedIn) body = <Notice heading={spacesCopy.signedOutHeading} body={spacesCopy.signedOutBody} href={`${entryPath('sign-in')}?from=room-${id === 'new' || /^\d+$/.test(id) ? id : 'new'}`} action={spacesCopy.signIn} roomPreview />;
   else if (load.state === 'loading') body = <SessionSkeleton label={spacesCopy.loading} />;
   else if (load.state === 'failed' && load.failure === 'not-found') body = <Notice heading={spacesCopy.notFoundHeading} body={spacesCopy.notFoundBody} href={entryPath('spaces')} action={spacesCopy.backToSpaces} />;
   else if (load.state === 'failed') {
@@ -122,9 +126,10 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
   );
 }
 
-function Notice({ heading, body, href, action }: { heading: string; body: string; href: string; action: string }) {
+function Notice({ heading, body, href, action, roomPreview }: { heading: string; body: string; href: string; action: string; roomPreview?: boolean }) {
   return (
     <Section aria-labelledby="room-notice" className={BOX}>
+      {roomPreview ? <StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" className="h-40 w-full rounded-media md:h-64" sizes="(min-width: 1024px) 1000px, 100vw" /> : null}
       <H2 id="room-notice" className="my-0 font-display text-2xl font-semibold text-text">{heading}</H2>
       <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{body}</P>
       <RouteButton href={href} title={action} />
@@ -136,18 +141,31 @@ function RoomEditor({ store }: { store: Editor }) {
   const project = useStore(store, (s) => s.project);
   const selected = useStore(store, (s) => s.selected);
   const clashes = overlapping(project.placements);
+  const catalog = useInstanceStore<{ load: PlaceableLoad | { state: 'loading' }; attempt: number }>(() => ({ load: { state: 'loading' }, attempt: 0 }));
+  const load = useStore(catalog, (s) => s.load);
+  const attempt = useStore(catalog, (s) => s.attempt);
+  useEffect(() => {
+    let active = true;
+    catalog.setState({ load: { state: 'loading' } });
+    void fetchPlaceable(contentOrigin()).then((result) => { if (active) catalog.setState({ load: result }); });
+    return () => { active = false; };
+  }, [catalog, attempt]);
   return (
     <>
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.editorTitle(project.name)}</H1> : null}
-      <View className="gap-10 lg:flex-row lg:items-start">
-        <View className="gap-6 lg:basis-7/12">
-          <Section aria-labelledby="room-plan" className="gap-3">
+      <View className="gap-2">
+        <Link href={entryPath('spaces')}><Text className="font-sans text-sm font-semibold text-text-muted">{spacesCopy.title}</Text></Link>
+        <H1 className="my-0 font-display text-4xl font-semibold text-text md:text-5xl">{spacesCopy.editorTitle(project.name)}</H1>
+      </View>
+      <View className="items-stretch gap-5 lg:flex-row lg:items-start">
+        <View className="min-w-0 gap-4 lg:sticky lg:top-20 lg:flex-1">
+          <Section aria-labelledby="room-plan" className={BOX}>
             <View className="flex-row flex-wrap items-baseline justify-between gap-2">
               <H2 id="room-plan" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.planHeading}</H2>
               <Text className="font-sans text-sm tabular-nums text-text-muted">{spacesCopy.roomSize(project.size.widthMm, project.size.depthMm)}</Text>
             </View>
             <FloorPlan
               project={project}
+              catalog={load.state === 'ready' ? load.products : undefined}
               selected={selected}
               label={spacesCopy.planLabel(project.name, project.size.widthMm, project.size.depthMm, project.placements.length)}
               onSelect={(key) => editor.select(store, key)}
@@ -156,14 +174,12 @@ function RoomEditor({ store }: { store: Editor }) {
             />
             <Text className="font-sans text-sm text-text-muted">{project.placements.length === 0 ? spacesCopy.planEmpty : spacesCopy.planHint}</Text>
           </Section>
-          <PieceList store={store} clashes={clashes} />
         </View>
-        <View className="gap-8 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
-          <RoomDetails store={store} />
-          <RoomActions store={store} />
-          <RoomLightingSection store={store} />
-          <RoomExport store={store} />
-        </View>
+        <View className="min-w-0 lg:w-[42%]"><PieceList store={store} clashes={clashes} load={load} retry={() => catalog.setState((s) => ({ attempt: s.attempt + 1 }))} /></View>
+      </View>
+      <View className="gap-5 lg:flex-row lg:items-start">
+        <View className="min-w-0 gap-5 lg:flex-1"><RoomDetails store={store} /><RoomActions store={store} /></View>
+        <View className="min-w-0 gap-5 lg:w-[42%]"><RoomLightingSection store={store} /><RoomExport store={store} /></View>
       </View>
     </>
   );
@@ -194,7 +210,9 @@ function RoomDetails({ store }: { store: Editor }) {
   );
 }
 
-function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<string> }) {
+type CatalogState = PlaceableLoad | { state: 'loading' };
+function PieceList({ store, clashes, load, retry }: { store: Editor; clashes: ReadonlySet<string>; load: CatalogState; retry: () => void }) {
+  const addedKey = useRef<string | null>(null);
   const placements = useStore(store, (s) => s.project.placements);
   const selected = useStore(store, (s) => s.selected);
   const pickerOpen = useStore(store, (s) => s.pickerOpen);
@@ -202,22 +220,28 @@ function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<str
   return (
     <Section aria-labelledby="room-pieces" className={BOX}>
       <View className="flex-row flex-wrap items-center justify-between gap-3">
-        <H2 id="room-pieces" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.piecesHeading}</H2>
-        <ActionButton look="secondary" title={pickerOpen ? spacesCopy.pickerClose : spacesCopy.addPiece} onPress={() => editor.openPicker(store, !pickerOpen)} />
+        <H2 id="room-pieces" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.piecesHeading} · {spacesCopy.roomCount(placements.length)}</H2>
+        <ActionButton look={pickerOpen ? "secondary" : "primary"} title={pickerOpen ? spacesCopy.pickerClose : spacesCopy.addPiece} onPress={() => editor.openPicker(store, !pickerOpen)} />
       </View>
-      {pickerOpen ? <Picker store={store} /> : null}
+      {pickerOpen ? <Picker store={store} load={load} retry={retry} added={() => { addedKey.current = store.getState().selected; }} /> : null}
       <LiveStatus>{announcement ? <Text className="sr-only">{announcement}</Text> : null}</LiveStatus>
       <View role="list" className="gap-3">
-        {placements.map((piece) => (
-          <PieceRow key={piece.key} store={store} piece={piece} selected={piece.key === selected} clash={clashes.has(piece.key)} />
+        {placements.map((piece, index) => (
+          <PieceRow key={piece.key} addedKey={addedKey} number={index + 1} photo={(load.state === 'ready' ? load.products.find(p => p.id === piece.productId)?.photo : null) ?? starterCatalogPhotos(piece.handle, piece.title)[0]} store={store} piece={piece} selected={piece.key === selected} clash={clashes.has(piece.key)} />
         ))}
       </View>
     </Section>
   );
 }
 
-function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
+function PieceRow({ store, piece, selected, clash, photo, number, addedKey }: { addedKey: { current: string | null }; photo?: ImageRef | null; number: number; store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
   const router = useRouter();
+  const selectButton = useRef<React.ElementRef<typeof Pressable>>(null);
+  useEffect(() => {
+    if (addedKey.current !== piece.key) return;
+    addedKey.current = null;
+    if (Platform.OS === 'web') selectButton.current?.focus();
+  }, [addedKey, piece.key]);
   // Studio+ finishes are listed for everyone; saving one into a room needs Studio+ (checked on the server).
   const options = piece.materials.map((m) => ({ value: m.key, label: m.premium ? spacesCopy.premiumOption(m.name) : m.name }));
   const premiumPicked = piece.materials.some((m) => m.key === piece.materialKey && m.premium);
@@ -229,10 +253,13 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
   };
   return (
     <View role="listitem" className={`gap-3 rounded-media border px-4 py-3 ${selected ? 'border-accent bg-surface-raised' : 'border-border bg-surface'}`}>
-      <Pressable role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 justify-center gap-0.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-        <Text className="font-display text-lg font-semibold text-text">{piece.title}</Text>
+      <Pressable ref={selectButton} role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 flex-row items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <RoomPiecePhoto image={photo} className="h-20 w-16" sizes="64px" />
+        <View className="min-w-0 flex-1 gap-1">
+        <Text className="font-display text-lg font-semibold text-text">{spacesCopy.pieceNumber(number, piece.title)}</Text>
+        {selected ? <Text className="font-sans text-sm font-semibold text-accent">{spacesCopy.selected}</Text> : null}
         <Text className="font-sans text-sm tabular-nums text-text-muted">{spacesCopy.position(piece.xMm, piece.yMm, piece.rotationDeg)}</Text>
-        {clash ? <Text className="font-sans text-sm font-semibold text-danger">{spacesCopy.overlaps}</Text> : null}
+        {clash ? <Text className="font-sans text-sm font-semibold text-danger">{spacesCopy.overlaps}</Text> : null}</View>
       </Pressable>
       {selected ? (
         <View className="gap-3">
@@ -281,56 +308,45 @@ function Small({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function Picker({ store }: { store: Editor }) {
-  const local = useInstanceStore<{ load: PlaceableLoad | { state: 'loading' }; attempt: number; full: boolean }>(() => ({ load: { state: 'loading' }, attempt: 0, full: false }));
-  const load = useStore(local, (s) => s.load);
-  const attempt = useStore(local, (s) => s.attempt);
-  const full = useStore(local, (s) => s.full);
-  useEffect(() => {
-    let active = true;
-    local.setState({ load: { state: 'loading' } });
-    void fetchPlaceable(contentOrigin()).then((result) => {
-      if (active) local.setState({ load: result });
-    });
-    return () => {
-      active = false;
-    };
-  }, [local, attempt]);
-
+const PAGE_SIZE = 4;
+function Picker({ store, load, retry, added }: { store: Editor; load: CatalogState; retry: () => void; added: () => void }) {
+  const local = useInstanceStore(() => ({ query: '', page: 0, full: false }));
+  const { query, page, full } = useStore(local, (s) => s);
+  const term = query.trim().toLowerCase();
+  const matches = load.state === 'ready' ? load.products.filter((p) => (p.title + ' ' + p.collection).toLowerCase().includes(term)) : [];
+  const start = page * PAGE_SIZE;
   return (
-    <View role="group" aria-label={spacesCopy.pickerHeading} className="gap-3 rounded-media border border-border bg-surface-raised p-4">
-      <Text className="font-display text-base font-semibold text-text">{spacesCopy.pickerHeading}</Text>
+    <View role="group" aria-label={spacesCopy.pickerHeading} className="gap-4">
+      <Text className="font-display text-xl font-semibold text-text">{spacesCopy.pickerHeading}</Text>
       {full ? <Banner tone="info" title={spacesCopy.pickerFull} /> : null}
       {load.state === 'loading' ? <Text aria-busy className="font-sans text-sm text-text-muted">{spacesCopy.pickerLoading}</Text> : null}
-      {load.state === 'error' ? (
-        <View className="gap-2">
-          <Text className="font-sans text-sm text-text-muted">{spacesCopy.pickerFailed}</Text>
-          <ActionButton look="secondary" title={spacesCopy.retry} onPress={() => local.setState((s) => ({ attempt: s.attempt + 1 }))} />
-        </View>
-      ) : null}
-      {load.state === 'ready' && load.products.length === 0 ? <Text className="font-sans text-sm text-text-muted">{spacesCopy.pickerEmpty}</Text> : null}
-      {load.state === 'ready' ? (
-        <View role="list" className="gap-2">
-          {load.products.map((product) => (
-            <View role="listitem" key={product.id}>
-              <Pressable
-                role="button"
-                onPress={() => {
-                  if (editor.add(store, product)) editor.announce(store, spacesCopy.added(product.title));
-                  else local.setState({ full: true });
-                }}
-                className="min-h-12 flex-row items-center justify-between gap-3 rounded-control border border-border bg-surface px-3 py-2 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <View className="min-w-0 flex-1">
-                  <Text className="font-sans text-base font-semibold text-text">{product.title}</Text>
-                  <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
-                </View>
-                <Text className="font-sans text-sm tabular-nums text-text-muted">{spacesCopy.footprint(product.footprint.widthMm, product.footprint.depthMm)}</Text>
+      {load.state === 'error' ? <Banner tone="info" title={spacesCopy.pickerFailed} /> : null}
+      {load.state === 'error' ? <ActionButton look="secondary" title={spacesCopy.retry} onPress={retry} /> : null}
+      {load.state === 'ready' && !load.products.length ? <Text className="font-sans text-sm text-text-muted">{spacesCopy.pickerEmpty}</Text> : null}
+      {load.state === 'ready' && load.products.length > 0 ? <>
+        <TextField label={spacesCopy.searchPieces} placeholder={spacesCopy.searchHint} value={query} onChangeText={(value: string) => local.setState({ query: value, page: 0 })} />
+        {matches.length === 0 ? <View className="items-start gap-2"><Text className="font-sans text-sm text-text-muted">{spacesCopy.noMatches}</Text><Small label={spacesCopy.clearSearch} onPress={() => local.setState({ query: '', page: 0 })} /></View> : null}
+        <View role="list" className="flex-row flex-wrap justify-between gap-y-4">
+          {matches.slice(start, start + PAGE_SIZE).map((product) => (
+            <View role="listitem" key={product.id} className="w-[48%] min-w-0">
+              <Pressable role="button" aria-label={spacesCopy.addProduct(product.title)} onPress={() => {
+                if (editor.add(store, product)) { added(); editor.announce(store, spacesCopy.added(product.title)); }
+                else local.setState({ full: true });
+              }} className="h-full gap-2 rounded-control border border-border bg-surface-raised p-2 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                <RoomPiecePhoto image={product.photo} className="aspect-[4/5] w-full" sizes="(min-width: 1024px) 220px, 44vw" />
+                <Text className="font-display text-base font-semibold text-text">{product.title}</Text>
+                <Text className="font-sans text-sm text-text-muted">{spacesCopy.footprint(product.footprint.widthMm, product.footprint.depthMm)}</Text>
+                <Text className="mt-auto pt-1 font-sans text-sm font-semibold text-text">{spacesCopy.addToRoom} +</Text>
               </Pressable>
             </View>
           ))}
         </View>
-      ) : null}
+        {matches.length > PAGE_SIZE ? <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Button title={spacesCopy.previous} size="sm" variant="outline" disabled={page === 0} onPress={() => local.setState({ page: page - 1 })} />
+          <Text aria-live="polite" className="font-sans text-sm text-text-muted">{spacesCopy.catalogRange(start + 1, Math.min(start + PAGE_SIZE, matches.length), matches.length)}</Text>
+          <Button title={spacesCopy.next} size="sm" variant="outline" disabled={start + PAGE_SIZE >= matches.length} onPress={() => local.setState({ page: page + 1 })} />
+        </View> : null}
+      </> : null}
     </View>
   );
 }

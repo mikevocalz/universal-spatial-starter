@@ -1,20 +1,34 @@
 'use client';
 
-import { SkiaWebGate } from '../backgrounds/SkiaWebGate';
-import { View } from '../tw';
+import { View } from '../html/elements.web';
 import type { FloorPlanCanvasProps } from './types';
 
-const loadSkia = () => import('./FloorPlanCanvas.skia');
-
-/** Web: the plan draws once CanvasKit has loaded (SkiaWebGate); a floor-coloured block holds its place until then. */
-export function FloorPlanCanvas(props: FloorPlanCanvasProps) {
-  const height = (props.roomDepthMm / props.roomWidthMm) * props.width;
+/** The browser can draw the measured plan immediately, including on devices without WebGL. */
+export function FloorPlanCanvas({ roomWidthMm, roomDepthMm, width, gridMm = 500, pieces, colors, light }: FloorPlanCanvasProps) {
+  const scale = width / roomWidthMm;
+  const cell = gridMm * scale;
+  const wall = Math.max(2, Math.round(scale * 75));
+  const grid = [`linear-gradient(90deg, var(--color-border, ${colors.grid}) 1px, transparent 1px)`, `linear-gradient(var(--color-border, ${colors.grid}) 1px, transparent 1px)`];
   return (
-    <SkiaWebGate
-      load={loadSkia}
-      props={props}
-      // Computed: the block matches the plan's drawn size until Skia takes over.
-      fallback={<View className="bg-surface-sunken" style={{ width: props.width, height }} />}
-    />
+    <View aria-hidden style={{
+      position: 'relative', overflow: 'hidden', pointerEvents: 'none', width, height: roomDepthMm * scale,
+      backgroundColor: 'var(--color-surface-raised, ' + colors.floor + ')', backgroundImage: grid.join(', '), backgroundSize: `${cell}px ${cell}px`,
+    }}>
+      {light && <View style={{ position: 'absolute', inset: 0, backgroundColor: light.tint, backgroundImage: `linear-gradient(to top, ${light.wash}, transparent)` }} />}
+      {pieces.map((piece) => {
+        const w = piece.widthMm * scale;
+        const d = piece.depthMm * scale;
+        const selected = piece.state === 'selected';
+        const stroke = piece.clash ? colors.clash : selected ? colors.selectedStroke : colors.pieceStroke;
+        const shadow = (piece.heightMm ?? 800) * scale;
+        return <View key={piece.key} style={{
+          position: 'absolute', width: w, height: d, left: piece.xMm * scale - w / 2, top: piece.yMm * scale - d / 2,
+          transform: `rotate(${piece.rotationDeg}deg)`, boxSizing: 'border-box',
+          backgroundColor: selected ? colors.selected : colors.piece, borderWidth: selected || piece.clash ? 3 : 1.5, borderStyle: 'solid', borderColor: stroke,
+          borderBottomWidth: 4, boxShadow: light ? `${light.shadowX * shadow}px ${light.shadowY * shadow}px ${Math.max(2, 60 * scale)}px ${light.shadowColor}` : undefined,
+        }} />;
+      })}
+      <View style={{ position: 'absolute', inset: 0, border: `${wall}px solid var(--color-border-strong, ${colors.wall})`, boxSizing: 'border-box' }} />
+    </View>
   );
 }

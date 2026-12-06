@@ -138,10 +138,32 @@ export function overlapping(placements: readonly Placement[]): ReadonlySet<strin
   return hits;
 }
 
-/** Where a new piece lands: the room's centre, nudged clear of the last piece added there. */
+/** Choose the closest free position to the centre, using room walls and existing furniture edges as candidates. */
 export function dropPoint(size: RoomSize, placements: readonly Placement[], footprint: Footprint): { xMm: number; yMm: number } {
-  const offset = placements.length * NUDGE_MM * 4;
-  return keepInside(size, footprint, 0, size.widthMm / 2 + offset, size.depthMm / 2 + offset);
+  const centre = keepInside(size, footprint, 0, size.widthMm / 2, size.depthMm / 2);
+  if (!placements.length) return centre;
+  const halfW = footprint.widthMm / 2;
+  const halfD = footprint.depthMm / 2;
+  const boxes = placements.map(boxOf);
+  for (const gap of [NUDGE_MM, 0]) {
+    const xs = new Set([centre.xMm, Math.ceil(halfW), Math.floor(size.widthMm - halfW)]);
+    const ys = new Set([centre.yMm, Math.ceil(halfD), Math.floor(size.depthMm - halfD)]);
+    for (const box of boxes) {
+      xs.add(Math.floor(box.left - halfW - gap)).add(Math.ceil(box.right + halfW + gap));
+      ys.add(Math.floor(box.top - halfD - gap)).add(Math.ceil(box.bottom + halfD + gap));
+    }
+    let closest: { xMm: number; yMm: number } | null = null;
+    let best = Infinity;
+    for (const x of xs) for (const y of ys) {
+      if (x - halfW < 0 || x + halfW > size.widthMm || y - halfD < 0 || y + halfD > size.depthMm) continue;
+      const distance = (x - centre.xMm) ** 2 + (y - centre.yMm) ** 2;
+      if (distance >= best || boxes.some(b => x - halfW < b.right + gap && x + halfW > b.left - gap && y - halfD < b.bottom + gap && y + halfD > b.top - gap)) continue;
+      closest = { xMm: x, yMm: y };
+      best = distance;
+    }
+    if (closest) return closest;
+  }
+  return centre;
 }
 
 /** Re-fits every piece after the room changes size, so none is left outside the walls. */
