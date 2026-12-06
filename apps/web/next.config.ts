@@ -9,6 +9,7 @@ const appVersion = process.env.npm_package_version ?? '0.1.0'
 const buildId = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12)
 const sentryRelease = `atelier-web@${appVersion}${buildId ? `+${buildId}` : ''}`
 const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN)
+const mediaCdn = process.env.BUNNY_CDN_URL?.trim()
 
 // Without a DSN Sentry is off, so the build is not wrapped at all and ships
 // none of Sentry's injected values (docs/observability/sentry.md, "Bundle size").
@@ -104,6 +105,8 @@ const nextConfig: NextConfig = {
   // without AVIF get WebP.
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Each deployment serves its own Payload media from its configured CDN.
+    remotePatterns: mediaCdn?.startsWith('https://') ? [new URL(mediaCdn.replace(/\/+$/, '') + '/**')] : [],
   },
   cacheComponents: true,
   partialPrefetching: true,

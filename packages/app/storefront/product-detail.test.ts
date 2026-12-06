@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { defaultChoice, galleryForChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
+import { catalogProductDetail, defaultChoice, galleryForChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
 
 const media = (key: string, alt: string) => ({ id: 1, alt, starterAsset: key, url: '' });
 
@@ -103,18 +103,33 @@ describe('variant photography', () => {
       const detail = productDetail(medusaProduct(tagged), surface);
       const sage = galleryForChoice(detail, { opt_material: 'sage-wool' });
       assert.deepEqual(sage.images.map((image) => image.alt), ['Sage sofa', 'Shared detail']);
-      assert.equal(sage.matchedMaterial, true);
+      assert.equal(sage.finishPhotoCount, 1);
       assert.deepEqual(galleryForChoice(detail, { opt_material: 'ivory-boucle' }).images.map((image) => image.alt), ['Ivory sofa', 'Shared detail']);
       assert.deepEqual(galleryForChoice(detail, { opt_material: 'unknown' }).images.map((image) => image.alt), ['Shared detail']);
     }
   });
+  it('switches Medusa variant images and keeps the shared room photograph', () => {
+    const product = medusaProduct(null);
+    const detail = productDetail({
+      ...product, payload_product: {
+        ...PAYLOAD_DOC, gallery: [{ image: { filename: 'arc-sofa-lifestyle.jpg', url: '/payload-api/media/file/arc-sofa-lifestyle.jpg' } }],
+      },
+      variants: product.variants!.map((variant) => ({ ...variant, images: [{ id: `image_${variant.id}`, rank: 0, url: `https://cdn.atelier.test/${variant.id}.jpg` }] })),
+    }, 'web');
+    for (const [finish, id] of [['sage-wool', 'var_sage'], ['ivory-boucle', 'var_ivory']] as const) {
+      const gallery = galleryForChoice(detail, { opt_material: finish });
+      assert.equal(gallery.finishPhotoCount, 1);
+      assert.deepEqual(gallery.images.map((image) => image.kind === 'remote' && image.url),
+        [`https://cdn.atelier.test/${id}.jpg`, '/api/catalog-photos/arc-sofa-lifestyle.jpg']);
+    }
+  });
   it('does not substitute another tagged finish when an exact photograph is absent', () => {
     const detail = productDetail(medusaProduct({ ...tagged, gallery: tagged.gallery.slice(0, 1) }), 'app');
-    assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], matchedMaterial: false });
+    assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], finishPhotoCount: 0 });
   });
   it('keeps legacy shared galleries working', () => {
     const detail = productDetail(medusaProduct(PAYLOAD_DOC), 'web');
-    assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, matchedMaterial: false });
+    assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, finishPhotoCount: 0 });
   });
 });
 
@@ -137,4 +152,19 @@ describe('corrected lighting materials', () => {
       assert.equal(variantFor(detail,{opt_material:value})?.id,first.id);
     });
   }
+});
+
+it('previews published finishes when Medusa is unconfigured and leaves ordering disabled', () => {
+  const value = { id: 2, medusaId: 'optval_sage', value: 'sage-wool', option: { id: 9 } };
+  const variant = { medusaId: 'var_sage', title: 'Sage wool', optionValues: [value] };
+  const model = { status: 'approved', url: 'https://cdn.example.com/arc.glb' };
+  const doc = { ...PAYLOAD_DOC, spatialModel: model, variants: [variant] };
+  const detail = catalogProductDetail(doc, 'web')!;
+  assert.equal(detail.content.model?.url, model.url);
+  assert.equal(detail.options[0]?.values[0]?.label, 'Sage wool');
+  const pick = variantFor(detail, defaultChoice(detail));
+  assert.deepEqual(pick?.optionValueIds, ['optval_sage']);
+  assert.equal(pick?.price, null);
+  assert.equal(pick?.available, false);
+  assert.equal(catalogProductDetail({ ...doc, spatialModel: { ...model, status: 'in-review' } }, 'web')?.content.model, null);
 });

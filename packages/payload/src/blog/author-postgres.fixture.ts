@@ -19,7 +19,7 @@ const config = buildConfig({
   secret: 'fixture-only-not-a-production-secret',
   admin: { user: 'users' },
   collections: [users, JournalAuthors, JournalPosts, JournalComments],
-  db: postgresAdapter({ pool: { connectionString: database.href }, push: true }),
+  db: postgresAdapter({ pool: { connectionString: database.href }, push: true, schemaName: 'payload' }),
   typescript: { autoGenerate: false },
 });
 const payload = await getPayload({ config });
@@ -138,6 +138,28 @@ try {
   await payload.update({ collection: 'blog-posts', id: post.id, overrideAccess: false, user: admin, data: { discussionLocked: true } });
   assert.equal((await call(write, customer, slug, { text: 'Late', requestId: 'lock-00001' })).status, 423);
   report.push('discussion: sign-in required, server-derived depth stops at 2, retries idempotent, first names only, hide cascades, lock holds');
+
+  // An editor Apply changes only marks: the published snapshot remains
+  // unchanged until that exact formatting revision is explicitly approved.
+  const paragraph = 'A story saved only in the disposable test database.';
+  const inlineFormat = { version: 1, runs: [{ text: paragraph, marks: 1 }] };
+  assert.equal((await listJournalPosts(payload, now()))[0]?.body[0]?.inlineFormat, undefined);
+  const formatted = await payload.update({ collection: 'blog-posts', id: post.id, draft: true, overrideAccess: false, user: admin,
+    data: { sections: [{ paragraph, inlineFormat }] } });
+  assert.deepEqual((formatted.sections as { inlineFormat?: unknown }[])[0]?.inlineFormat, inlineFormat);
+  const reloaded = await payload.findByID({ collection:'blog-posts', id:post.id, draft:true, overrideAccess:false, user:admin });
+  assert.deepEqual((reloaded.sections as { inlineFormat?: unknown }[])[0]?.inlineFormat, inlineFormat);
+  assert.equal((await listJournalPosts(payload, now()))[0]?.body[0]?.inlineFormat, undefined);
+  await assert.rejects(payload.update({ collection: 'blog-posts', id: post.id, overrideAccess: false, user: admin,
+    data: { _status: 'published' } }), /Approve this revision/);
+  assert.equal((await call(approve, admin, { id: String(post.id) })).status, 200);
+  await payload.update({ collection: 'blog-posts', id: post.id, overrideAccess: false, user: admin, data:{ _status:'published' } });
+  assert.deepEqual((await listJournalPosts(payload, now()))[0]?.body[0]?.inlineFormat, inlineFormat);
+  const malformed = await payload.update({ collection:'blog-posts', id:post.id, draft:true, overrideAccess:false, user:admin,
+    data:{ sections:[{ paragraph, inlineFormat:{ version:1, runs:[{ text:'A different paragraph', marks:1 }] } }] } });
+  assert.equal((malformed.sections as { inlineFormat?: unknown }[])[0]?.inlineFormat ?? null, null);
+  assert.deepEqual((await listJournalPosts(payload, now()))[0]?.body[0]?.inlineFormat, inlineFormat);
+  report.push('journal formatting: validated sibling persists and reloads, approval binds marks, published snapshot isolated');
 
   process.stdout.write(`${report.map((line) => `ok - ${line}`).join('\n')}\n`);
 } finally {

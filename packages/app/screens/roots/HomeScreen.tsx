@@ -17,11 +17,9 @@ import { Photo } from '@acme/ui/Photo';
 import { homeCopy } from '../../storefront/copy/home';
 import { type MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
 import { LoadFailed } from '../../content/load-failed';
 import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
-import { commerceClient } from '../../storefront/bag';
 import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, fetchHome, matchesHomeMaterial, type HomeView } from './home-model';
 import { LINK_TEXT, SWATCH_CHIP } from '@acme/ui/control-look';
@@ -137,11 +135,13 @@ export function HomeScreen() {
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
     async (handle) => {
-      const product = await (await commerceClient()).products.byHandle(handle);
-      if (!product) return null;
-      const detail = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
+      const { readProduct } = await import('../../storefront/use-product');
+      const result = await readProduct(handle);
+      if (result.state === 'error') throw new Error('Featured product could not be loaded');
+      if (result.state !== 'ready') return null;
+      const detail = result.value;
       return {
-        handle: product.handle,
+        handle: detail.content.handle,
         materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
         priceFrom: detail.priceFrom,
       };

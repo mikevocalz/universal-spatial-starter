@@ -47,6 +47,7 @@ export interface ProductDetail {
   readonly id: string;
   /** `payload` when a published Payload document supplied the content. */
   readonly contentSource: 'payload' | 'medusa';
+  readonly catalogOnly?: boolean;
   readonly content: ProductView;
   readonly options: readonly OptionView[];
   readonly variants: readonly VariantView[];
@@ -108,6 +109,51 @@ function optionTitles(doc: Doc | null): Map<string, string> {
   return titles;
 }
 
+function withCatalogPhotography(content: ProductView, surface: Surface): ProductView {
+  return surface === 'web' && content.gallery.length === 0
+    ? { ...content, gallery: starterCatalogPhotos(content.handle, content.title) }
+    : content;
+}
+
+/** Published catalog data for installations without a connected Medusa sales channel. */
+export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail | null {
+  const content = productView(doc, surface);
+  if (!content) return null;
+  const rows = (input: unknown): Doc[] => Array.isArray(input) ? input.filter(isDoc) : [];
+  const optionRows = rows(doc.options);
+  const optionsById = new Map(optionRows.map((option) => [String(option.id), text(option.medusaId)]));
+  const variants: VariantView[] = rows(doc.variants).filter((row) => text(row.medusaId)).map((row) => {
+    const picks: Record<string, string> = {};
+    const ids: string[] = [];
+    for (const value of rows(row.optionValues)) {
+      const parent = isDoc(value.option) ? value.option.id : value.option;
+      const id = optionsById.get(String(parent));
+      if (!id || !text(value.value)) continue;
+      picks[id] = text(value.value);
+      if (text(value.medusaId)) ids.push(text(value.medusaId));
+    }
+    return { id: text(row.medusaId), title: text(row.title), options: picks, optionValueIds: ids, price: null, stock: null, available: false };
+  });
+  const labels = valueLabels(doc);
+  const options = optionRows.map((row) => {
+    const id = text(row.medusaId);
+    const values = [...new Set(variants.map((variant) => variant.options[id]).filter((value): value is string => Boolean(value)))];
+    return { id, title: text(row.title), values: values.map((value) => ({ value, label: labels.get(value)?.label ?? value, swatch: labels.get(value)?.swatch ?? null })) };
+  }).filter((option) => option.values.length > 0);
+  return {
+    id: text(doc.medusaId), contentSource: 'payload', catalogOnly: true, content: withCatalogPhotography(content, surface), options, variants,
+    priceFrom: null, materialMappings: readMaterialMappings(doc), galleryEntries: galleryEntries(doc),
+  };
+}
+
+function galleryEntries(doc: Doc) {
+  return (Array.isArray(doc.gallery) ? doc.gallery : []).flatMap((row) => {
+    if (!isDoc(row)) return [];
+    const image = imageRef(row.image);
+    return image ? [{ materialKey: text(row.materialKey).trim() || null, image }] : [];
+  });
+}
+
 export function productDetail(product: StoreProductWithContent, surface: Surface): ProductDetail {
   const doc = isDoc(product.payload_product) ? product.payload_product : null;
   const fromPayload = doc ? productView(doc, surface) : null;
@@ -149,22 +195,17 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
   });
 
   const content = fromPayload ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? '') } : medusaOnlyContent(product);
-  const webFallback = surface === 'web' && content.gallery.length === 0 ? starterCatalogPhotos(product.handle, content.title) : [];
 
   const prices = variants.flatMap((v) => (v.price ? [v.price] : []));
   return {
     id: product.id,
     contentSource: fromPayload ? 'payload' : 'medusa',
-    content: webFallback.length ? { ...content, gallery: webFallback } : content,
+    content: withCatalogPhotography(content, surface),
     options,
     variants,
     priceFrom: prices.length ? prices.reduce((low, p) => (p.amount < low.amount ? p : low)) : null,
     materialMappings: readMaterialMappings(doc),
-    ...(doc && Array.isArray(doc.gallery) ? { galleryEntries: doc.gallery.flatMap((row) => {
-      if (!isDoc(row)) return [];
-      const image = imageRef(row.image);
-      return image ? [{ materialKey: text(row.materialKey).trim() || null, image }] : [];
-    }) } : {}),
+    ...(doc ? { galleryEntries: galleryEntries(doc) } : {}),
   };
 }
 
@@ -189,23 +230,26 @@ export function variantOptionsFor(variant: VariantView | null): { options: { id:
  * Never borrow a different material's tagged photo when a finish is missing.
  * The Medusa-only fallback uses variant-scoped media where the API supplied it.
  */
-export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<string, string>>): { images: readonly ImageRef[]; matchedMaterial: boolean } {
+export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<string, string>>): { images: readonly ImageRef[]; finishPhotoCount: number } {
   const variant = variantFor(detail, chosen);
   const values = new Set(variant ? Object.values(variant.options) : []);
   const entries = detail.galleryEntries ?? [];
   const tagged = entries.filter((entry) => entry.materialKey !== null);
   const matches = tagged.filter((entry) => entry.materialKey !== null && values.has(entry.materialKey));
   const shared = entries.filter((entry) => entry.materialKey === null).map((entry) => entry.image);
-  if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], matchedMaterial: true };
+  if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], finishPhotoCount: matches.length };
   if (variant?.images?.length) {
     const editorial = detail.contentSource === 'payload' ? (tagged.length ? shared : detail.content.gallery) : [];
     const unique = new Map<string, ImageRef>();
-    for (const image of [...variant.images, ...editorial]) {
+    const add = (image: ImageRef) => {
       const key = image.kind === 'bundled' ? 'bundled:' + image.key : image.url;
       if (!unique.has(key)) unique.set(key, image);
-    }
-    return { images: [...unique.values()], matchedMaterial: false };
+    };
+    variant.images.forEach(add);
+    const finishPhotoCount = unique.size;
+    editorial.forEach(add);
+    return { images: [...unique.values()], finishPhotoCount };
   }
-  if (tagged.length) return { images: shared, matchedMaterial: false };
-  return { images: detail.content.gallery, matchedMaterial: false };
+  if (tagged.length) return { images: shared, finishPhotoCount: 0 };
+  return { images: detail.content.gallery, finishPhotoCount: 0 };
 }

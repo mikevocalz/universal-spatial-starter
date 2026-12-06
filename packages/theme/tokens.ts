@@ -270,7 +270,7 @@ export const roleMaps = {
 export type RoleMapId = keyof typeof roleMaps;
 
 /** The map `semantic` ships (docs/design/ROLE-MAPS.md, "Decision"). */
-export const ROLE_MAP = 'ink' satisfies RoleMapId;
+export const ROLE_MAP = 'walnut' satisfies RoleMapId;
 
 /** The semantic colour roles; every value is a `{ light, dark }` pair. */
 export const semantic = {

@@ -30,3 +30,12 @@ test('only HTTPS author websites without credentials are accepted', () => {
     assert.equal(projectJournalAuthor({ ...author, website })?.website, null);
   }
 });
+
+test('projects only formatting that approval binds to the exact published paragraph', () => {
+  const inlineFormat = { version: 1, runs: [{ text: 'Fixture', marks: 1 }, { text: ' only.', marks: 0 }] };
+  const exact = { ...article.sections[0]!, inlineFormat };
+  assert.deepEqual(projectJournalArticle({ ...article, sections: [exact] }, now)?.body[0]?.inlineFormat, inlineFormat);
+  const stale = { ...exact, paragraph: ' Fixture only. ' };
+  assert.equal(projectJournalArticle({ ...article, sections: [stale] }, now)?.body[0]?.inlineFormat, undefined);
+  assert.equal(projectJournalArticle({ ...article, _status: 'draft', sections: [exact] }, now), null);
+});

@@ -207,7 +207,7 @@ const USAGE: Pair[] = [
   { id: 'grid tab selected edge', fg: 'orange-500/60', bg: ['stone-50', 'ink-950/95', 'orange-500/15'], role: 'ui', usedAt: [] },
   { id: 'grid rail label idle', fg: 'silver-300', bg: ['ink-950'], role: 'text', usedAt: [] },
   { id: 'focus ring on offset band', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:35', 'packages/ui/Button.tsx:113', 'packages/ui/KitIconButton.tsx:34', 'packages/ui/cards/NeonSwitch.tsx:19', 'packages/ui/cards/NeonCheckbox.tsx:13', 'packages/ui/cards/CardSlider.web.tsx:144'], reason: 'ring-offset-2 ring-offset-bg paints the page colour between the control and the ring' },
-  { id: 'focus ring on night control', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: ['packages/ui/SearchBar.tsx:39', 'packages/ui/SegmentedControl.web.tsx:49'], reason: 'no offset: the ring touches the night control face' },
+  { id: 'focus ring on night control', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: ['packages/ui/search-bar-extended.tsx:24', 'packages/ui/SegmentedControl.web.tsx:49'], reason: 'no offset: the ring touches the night control face' },
   { id: 'focus outline on highlighted picker row', fg: 'focus', bg: ['ink-800'], role: 'ui', usedAt: ['packages/ui/select-look.ts:105'], reason: 'customizable select: the outline sits inside the row, on its ink-800 highlight' },
   // The site header and footer are the kit NavBar and SiteFooter: night (ink-950) in both themes.
   { id: 'focus ring on page', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/dropdown.ts:15'] },

@@ -19,7 +19,7 @@ export function SquareAccountEntry() {
     <View className="mx-auto w-full max-w-3xl gap-2 px-4 pb-6">
       <Card surface="page">
         <Heading level={2} size="title">Business integrations</Heading>
-        <Text className="text-text-muted">Manage your Square Sandbox merchant connection.</Text>
+        <Text className="text-text-muted">Manage your Square merchant connection.</Text>
         <LinkButton title="Square settings" href="/account/square" />
       </Card>
     </View>

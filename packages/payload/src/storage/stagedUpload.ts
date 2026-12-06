@@ -13,12 +13,8 @@
 // chunk or a commit from anyone else, or for a different size, is refused
 // without any server-side session table.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-
-/** Bytes per chunk: under Vercel's 4.5 MB body limit with room for headers. */
-export const STAGED_CHUNK_BYTES = 4 * 1024 * 1024;
-
-/** Long enough for 25 MB on a slow connection; short enough that a leaked token is soon useless. */
-export const STAGED_UPLOAD_TTL_MS = 60 * 60 * 1000;
+import { STAGED_CHUNK_BYTES, STAGED_UPLOAD_MAX_BYTES, STAGED_UPLOAD_TTL_MS } from './stagedUploadLimits.ts';
+export { STAGED_CHUNK_BYTES, STAGED_UPLOAD_MAX_BYTES, STAGED_UPLOAD_TTL_MS } from './stagedUploadLimits.ts';
 
 /** Zone-relative folder every staged upload lives under. */
 export const STAGING_ROOT = '_staging/uploads';
@@ -41,9 +37,6 @@ export type StagedUpload = {
 };
 
 const b64url = (data: Buffer | string) => Buffer.from(data).toString('base64url');
-
-/** Most bytes one staged upload may hold: the 25 MB model cap (DECISIONS row 13). */
-export const STAGED_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 // Domain-tagged so a staged-upload signature can never stand in for another
 // HMAC made with the same Payload secret.

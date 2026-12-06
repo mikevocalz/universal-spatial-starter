@@ -101,7 +101,7 @@ export function SquareSettings() {
     <View className="mx-auto w-full max-w-3xl gap-5 p-4 md:p-8">
       <View className="gap-1">
         <Heading>Square</Heading>
-        <Text className="text-text-muted">Sandbox only. Connect a business you manage, not your personal login. Access tokens stay on the server.</Text>
+        <Text className="text-text-muted">Connect the Square account for the business you manage and select the permissions it needs.</Text>
       </View>
       <LinkButton title="Back to account" href="/account" />
       {outcome === 'connected' ? <Banner tone="success" title="Square authorization returned" description="Check the connection below." /> : null}

@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
+import { squareEnvironment } from "../../../modules/square-sync/environment"
 import { parseSquareBookingWebhook, receiveBookingEvent } from "../../../modules/square-sync/booking-webhook"
 import { receiveEvent } from "../../../modules/square-sync/engine"
 import { parseSquareWebhook } from "../../../modules/square-sync/events"
@@ -34,6 +35,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   const json = raw.toString("utf8")
   const envelope = parseSquareWebhook(json)
   if (!envelope) return void res.sendStatus(400)
+  if (squareEnvironment() === "production" && !["catalog.version.updated", "oauth.authorization.revoked"].includes(envelope.type)) return void res.status(200).json({ received: true, ignored: true })
   try {
     // Booking notifications, including unsupported booking subtypes, never enter
     // regular sync storage with private provider payloads.

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { crossSiteWrite } from '../handler.ts';
 import { readAuthEnv } from '../auth/env.ts';
-import { issueUploadToken, readUploadToken, STAGED_UPLOAD_MAX_BYTES } from '../storage/stagedUpload.ts';
+import { issueUploadToken, readUploadToken } from '../storage/stagedUpload.ts';
+import { STAGED_UPLOAD_MAX_BYTES } from '../storage/stagedUploadLimits.ts';
 
 const OPTIONS = { allowedOrigins: ['http://localhost:3000', 'spatialstarter://'], authPath: '/payload-api/auth' };
 const req = (method: string, path: string, headers: Record<string, string> = {}) => new Request(`http://localhost:3000${path}`, { method, headers });
