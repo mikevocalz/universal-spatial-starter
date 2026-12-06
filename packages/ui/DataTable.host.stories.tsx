@@ -42,3 +42,26 @@ export const States: Story = {
     </View>
   ),
 };
+
+export const LinkedCompactRecords: Story = {
+  render: () => (
+    <View style={{ maxWidth: 320 }}>
+      {['Customer orders', 'Recent orders'].map(caption => (
+        <DataTable key={caption} caption={caption} layout="auto" data={rows.slice(0, 1)}
+          columns={[columns[0]!, { ...columns[1]!, meta: { priority: 3 } }]}
+          getRowId={row => row.id} getRowHref={row => '/orders/' + row.id} />
+      ))}
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await until(() => canvasElement.querySelectorAll('button[aria-expanded]').length === 2, 'compact details controls');
+    const [first, second] = canvasElement.querySelectorAll<HTMLButtonElement>('button[aria-expanded]');
+    check(first && second, 'both tables have details');
+    check(!first.closest('a'), 'expanding a record must not follow its row link');
+    check(first.getAttribute('aria-controls') !== second.getAttribute('aria-controls'), 'each table owns its detail region');
+    first.click();
+    await until(() => first.getAttribute('aria-expanded') === 'true', 'details open');
+    check(second.getAttribute('aria-expanded') === 'false', 'the other table stays collapsed');
+    check(canvasElement.querySelector('a[href="/orders/a"]'), 'order navigation stays available');
+  },
+};

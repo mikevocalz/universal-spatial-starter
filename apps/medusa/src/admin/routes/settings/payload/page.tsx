@@ -10,14 +10,14 @@
 // dashboard's own <Toaster /> (@medusajs/dashboard src/providers/providers.tsx).
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Alert, Button, Container, Heading, Skeleton, StatusBadge, Text, toast } from "@medusajs/ui"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { View, List, ListItem, Link, Button as SemanticButton } from "../../../../../../../packages/ui/html/host.web"
+import { useEffect, useRef } from "react"
+import { View, List, ListItem, Link, Button as SemanticButton } from "@acme/ui/html/host"
+import { useInstanceStore, useStore } from "@acme/ui/use-instance-store"
+import { createSyncStatusPoll } from "./sync-status-poll"
 
 import { ReconcileReportPanel } from "../../../components/reconcile-report"
 import { errorText, sdk } from "../../../lib/sdk"
 import type { SyncRun, SyncStatusResponse } from "../../../lib/types"
-
-const POLL_MS = 3000
 
 const STATE: Record<SyncRun["state"], { label: string; color: "green" | "orange" | "red" | "blue" | "grey" }> = {
   running: { label: "Syncing", color: "blue" },
@@ -96,45 +96,38 @@ function LastRun({ run }: { run: SyncRun }) {
 }
 
 const PayloadSettingsPage = () => {
-  const [status, setStatus] = useState<SyncStatusResponse | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [starting, setStarting] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  const load = useCallback(async () => {
-    try {
-      const next = await sdk.client.fetch<SyncStatusResponse>("/admin/payload/sync")
-      setStatus(next)
-      setLoadError(null)
-      return next
-    } catch (error) {
-      setLoadError(errorText(error))
-      return null
-    }
-  }, [])
-
-  // Poll only while a run is going.
-  const watch = useCallback(async () => {
-    clearTimeout(timer.current)
-    const next = await load()
-    if (next?.last_run?.state === "running") timer.current = setTimeout(() => void watch(), POLL_MS)
-  }, [load])
+  const store = useInstanceStore(() => ({
+    status: null as SyncStatusResponse | null, loadError: null as string | null, starting: false,
+  }))
+  const { status, loadError, starting } = useStore(store)
+  const poll = useRef<ReturnType<typeof createSyncStatusPoll> | null>(null)
 
   useEffect(() => {
-    void watch()
-    return () => clearTimeout(timer.current)
-  }, [watch])
+    const next = createSyncStatusPoll(
+      signal => sdk.client.fetch<SyncStatusResponse>("/admin/payload/sync", { signal }),
+      status => store.setState({ status, loadError: null }),
+      error => store.setState({ loadError: errorText(error) }),
+    )
+    poll.current = next
+    void next.refresh()
+    return () => {
+      next.stop()
+      poll.current = null
+    }
+  }, [store])
 
   const start = async () => {
-    setStarting(true)
+    const current = poll.current
+    if (!current || store.getState().starting) return
+    store.setState({ starting: true })
     try {
       await sdk.client.fetch("/admin/payload/sync", { method: "POST" })
-      toast.info("Sync started", { description: "Every product is being checked against Payload." })
+      if (poll.current === current) toast.info("Sync started", { description: "Every product is being checked against Payload." })
     } catch (error) {
-      toast.error("The sync did not start", { description: errorText(error) })
+      if (poll.current === current) toast.error("The sync did not start", { description: errorText(error) })
     } finally {
-      setStarting(false)
-      void watch()
+      store.setState({ starting: false })
+      void current.refresh()
     }
   }
 
@@ -143,7 +136,7 @@ const PayloadSettingsPage = () => {
   return (
     <View className="flex flex-col gap-y-3">
       <Container className="divide-y p-0">
-        <View className="flex items-start justify-between gap-x-4 px-6 py-4">
+        <View className="flex flex-col items-start gap-3 px-6 py-4 sm:flex-row sm:justify-between">
           <View className="flex flex-col gap-y-1">
             <Heading level="h2">Payload</Heading>
             <Text size="small" className="text-ui-fg-subtle">
@@ -160,7 +153,7 @@ const PayloadSettingsPage = () => {
           <View className="px-6 py-4">
             <Alert variant="error" dismissible={false}>
               Couldn&apos;t load the last sync: {loadError}{" "}
-              <SemanticButton type="button" className="text-ui-fg-interactive underline" onPress={() => void watch()}>
+              <SemanticButton type="button" className="text-ui-fg-interactive underline" onPress={() => void poll.current?.refresh()}>
                 Try again
               </SemanticButton>
             </Alert>

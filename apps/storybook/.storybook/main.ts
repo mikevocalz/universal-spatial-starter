@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
@@ -27,6 +28,7 @@ const config: StorybookConfig = {
   stories: [
     '../../../packages/ui/*.stories.@(ts|tsx)',
     '../../../packages/ui/admin/*.stories.@(ts|tsx)',
+    '../../../packages/ui/layout/*.stories.@(ts|tsx)',
     '../../../packages/ui/primitives/*.stories.@(ts|tsx)',
     '../../../packages/ui/motion-recipes/*.stories.@(ts|tsx)',
     // The M5 commerce screens' render tests (packages/app/screens/__fixtures__
@@ -61,6 +63,23 @@ const config: StorybookConfig = {
           return id.includes('react-native/src/private/assets/AssetRegistry.js')
             ? `export * from ${JSON.stringify(resolve(here, '../node_modules/react-native-web/dist/modules/AssetRegistry/index.js'))};`
             : null;
+        },
+      },
+      {
+        name: 'optimize-published-manager-addons',
+        apply: 'build',
+        async writeBundle({ dir }) {
+          // Storybook writes its manager before building the Vite preview and
+          // leaves addon JavaScript unminified. Keep the separate license files
+          // and preserve license comments in the published ES modules.
+          if (!dir) return;
+          const { minify } = await import('terser');
+          for await (const entry of glob('sb-addons/**/*.js', { cwd: dir })) {
+            const file = resolve(dir, entry);
+            const source = await readFile(file, 'utf8');
+            const output = await minify(source, { module: true, format: { comments: 'some' } });
+            if (output.code && output.code.length < source.length) await writeFile(file, output.code);
+          }
         },
       },
       ...(viteConfig.plugins ?? []),

@@ -40,7 +40,7 @@ export function ShowroomRoomScreen({ slug }: { slug: string }) {
 function Missing() {
   return (
     <Section aria-labelledby="showroom-missing" className="w-full max-w-content-measure gap-4 self-center px-4 pt-12 md:px-10">
-      <H2 id="showroom-missing" className="my-0 font-display text-2xl font-semibold text-text">{showroomCopy.missingHeading}</H2>
+      <H1 id="showroom-missing" className="my-0 font-display text-2xl font-semibold text-text">{showroomCopy.missingHeading}</H1>
       <P className="my-0 font-sans text-lg text-text-muted">{showroomCopy.missingBody}</P>
       <LinkButton href={entryPath('showroom')} title={showroomCopy.backToShowroom} />
     </Section>

@@ -41,8 +41,9 @@ export const Disabled: Story = {
 export const Focus: Story = {
   args: { value: '2026-12-09', today: '2026-12-02', label: 'Appointment date' },
   play: ({ canvasElement }) => {
-    const day = canvasElement.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]')
-      ?? [...canvasElement.querySelectorAll<HTMLElement>('[role="button"]')].find((el) => el.textContent === '9');
+    const table = canvasElement.querySelector('[role="table"][aria-label]');
+    check(table && table.getAttribute('aria-label')?.includes('2026'), 'the calendar must announce the displayed month');
+    const day = table.querySelector<HTMLElement>('[aria-pressed="true"]');
     check(day, 'no selected day rendered');
     day.focus();
     check(document.activeElement === day, 'the selected day did not take focus');

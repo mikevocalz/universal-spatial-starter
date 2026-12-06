@@ -29,7 +29,7 @@ export function ConciergeText({ instance, heading = 'Atelier AI Concierge', init
     }).catch(() => {
       // Existing human Inbox remains usable if the optional concierge endpoint is down.
     });
-    return () => { ++active.current; };
+    return () => { active.current = token + 1; };
   }, [set]);
 
   useSensitiveScreen(available);
