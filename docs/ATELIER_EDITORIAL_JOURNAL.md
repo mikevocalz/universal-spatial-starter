@@ -2,6 +2,10 @@
 
 Status: implementation PR; not enabled in production. Companion to #152 (authenticated concierge and shared Payload AI compatibility/FinOps work). Public reading does not require sign-in. Call/chat/video, bookmarks, personalized recommendations and other customer-specific writes retain Better Auth. The reference demo is a luxury furniture/interiors publication, not a generic SaaS blog. Working label: Journal; stable URL base /blog, configurable display copy. No new CMS, no second customer-facing agent.
 
+## Enabling Journal pages
+
+After the standard Payload migrations, run `pnpm --filter @acme/payload migrate:journal` with the target database’s `DATABASE_URL`. The command adds the Journal tables, records the migration in the same transaction and can be run again. Set `ATELIER_JOURNAL_READ=1` on the storefront and CMS deployments that use that database, then rebuild. Publish an author and an approved article through the editorial workflow to populate the index and detail pages.
+
 ## Content model and editorial workspace
 
 Use Payload v4 in the existing Neon database and TanStack Start/Vite admin. Integrate the existing semantic admin controls, shared TanStack Table and forms, media library/Bunny storage, SEO plugin and existing roles. Keep public author documents separate from Better Auth users. Provide migrations, generated types/import map, documented seeds and reset/rollback; never reset existing customer data or edit production without approval.

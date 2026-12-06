@@ -36,7 +36,8 @@
     },
     "web#build": {
       "env": [
-        "BUNNY_CDN_URL"
+        "BUNNY_CDN_URL",
+        "ATELIER_JOURNAL_READ"
       ],
       "dependsOn": [
         "^build"
