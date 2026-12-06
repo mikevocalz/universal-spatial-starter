@@ -31,3 +31,10 @@ CREATE TABLE IF NOT EXISTS payload.demo_memberships (
   user_id integer PRIMARY KEY REFERENCES payload.users(id) ON DELETE CASCADE,
   ends_at timestamptz NOT NULL
 );
+CREATE TABLE IF NOT EXISTS payload.demo_sms_requests (
+  receipt text NOT NULL,
+  phone_hash text NOT NULL,
+  ip_hash text NOT NULL,
+  requested_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS demo_sms_request_window ON payload.demo_sms_requests(requested_at);

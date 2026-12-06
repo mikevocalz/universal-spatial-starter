@@ -58,7 +58,7 @@ async function requestCode(key: string, req: Request, raw: unknown, consent: unk
     const recent = await client.query(
       `SELECT count(*) FILTER (WHERE phone_hash=$1 AND requested_at>now()-interval '10 minutes') AS recent,
       count(*) FILTER (WHERE phone_hash=$1) AS per_phone, count(*) FILTER (WHERE ip_hash=$2) AS per_ip, count(*) AS total
-      FROM payload.demo_sms_consent WHERE requested_at>now()-interval '1 day'`,
+      FROM payload.demo_sms_requests WHERE requested_at>now()-interval '1 day'`,
       [phoneHash, ip],
     );
     const r = recent.rows[0];
@@ -68,10 +68,12 @@ async function requestCode(key: string, req: Request, raw: unknown, consent: unk
     }
     const inserted = await client.query(
       `INSERT INTO payload.demo_sms_consent(receipt,phone,phone_hash,ip_hash,code_hash)
-      VALUES($1,$2,$3,$4,$5) ON CONFLICT(receipt) DO UPDATE SET code_hash=EXCLUDED.code_hash, requested_at=now(), tries=0, phone=EXCLUDED.phone
-      WHERE demo_sms_consent.phone_hash=EXCLUDED.phone_hash AND demo_sms_consent.verified_at IS NULL AND demo_sms_consent.requested_at<now()-interval '10 minutes' RETURNING receipt`,
+      VALUES($1,$2,$3,$4,$5) ON CONFLICT(receipt) DO UPDATE SET code_hash=EXCLUDED.code_hash, requested_at=now(), tries=0, phone=EXCLUDED.phone, phone_hash=EXCLUDED.phone_hash, ip_hash=EXCLUDED.ip_hash
+      WHERE demo_sms_consent.verified_at IS NULL AND (demo_sms_consent.phone IS NULL OR (demo_sms_consent.phone_hash=EXCLUDED.phone_hash AND demo_sms_consent.requested_at<now()-interval '10 minutes')) RETURNING receipt`,
       [key, number, phoneHash, ip, hash(key + code)],
     );
+    if (inserted.rowCount)
+      await client.query('INSERT INTO payload.demo_sms_requests(receipt,phone_hash,ip_hash) VALUES($1,$2,$3)', [key, phoneHash, ip]);
     await client.query('COMMIT');
     if (!inserted.rowCount) return response({ error: 'Use the existing code for this order.' }, 409);
   } catch (err) {
@@ -176,9 +178,9 @@ export async function dispatch(receipt?: string) {
   let sent = 0;
   for (let i = 0; i < (receipt ? 1 : 25); i++) {
     const hit = await db().query(
-      `WITH due AS (SELECT e.receipt,e.stage FROM payload.demo_sms_events e WHERE e.state='waiting' AND e.due_at<=now()
+      `WITH due AS (SELECT e.receipt,e.stage FROM payload.demo_sms_events e JOIN payload.demo_sms_consent consent ON consent.receipt=e.receipt AND consent.phone IS NOT NULL AND consent.verified_at IS NOT NULL WHERE e.state='waiting' AND e.due_at<=now()
       AND ($1::text IS NULL OR e.receipt=$1) AND NOT EXISTS(SELECT 1 FROM payload.demo_sms_events p WHERE p.receipt=e.receipt AND p.stage<e.stage AND p.state<>'sent')
-      ORDER BY e.due_at LIMIT 1 FOR UPDATE SKIP LOCKED)
+      ORDER BY e.due_at,e.stage LIMIT 1 FOR UPDATE OF e SKIP LOCKED)
       UPDATE payload.demo_sms_events e SET state='sending' FROM due,payload.demo_sms_consent c,payload.demo_orders o
       WHERE (e.receipt,e.stage)=(due.receipt,due.stage) AND c.receipt=e.receipt AND o.receipt=e.receipt AND c.phone IS NOT NULL
       RETURNING e.receipt,e.stage,c.phone,o.number`,
@@ -200,6 +202,7 @@ export async function dispatch(receipt?: string) {
   return sent;
 }
 export async function expireDemoPhones() {
+  await db().query("DELETE FROM payload.demo_sms_requests WHERE requested_at<now()-interval '1 day'");
   await db().query(
     "UPDATE payload.demo_sms_consent SET phone=NULL,code_hash=NULL WHERE phone IS NOT NULL AND requested_at<now()-interval '24 hours'",
   );

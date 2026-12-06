@@ -12,8 +12,11 @@ test(
   async () => {
     const database = process.env.ATELIER_TEST_DATABASE_URL!;
     const url = new URL(database);
-  assert.ok(['localhost', '127.0.0.1', '::1'].includes(url.hostname) && url.pathname.endsWith('_test'), 'Use a disposable local database ending in _test');
-  process.env.DATABASE_URL = database;
+    assert.ok(
+      ['localhost', '127.0.0.1', '::1'].includes(url.hostname) && url.pathname.endsWith('_test'),
+      'Use a disposable local database ending in _test',
+    );
+    process.env.DATABASE_URL = database;
     process.env.PAYLOAD_SECRET = 'demo-order-test-only-secret';
     process.env.ATELIER_DEMO_STORE = 'true';
     process.env.TWILIO_ACCOUNT_SID = 'fixture';
@@ -65,10 +68,27 @@ test(
       const tracking = await (await demoOrder(new Request('https://demo.example'), id)).json();
       assert.ok(tracking.stages.every((v: { done: boolean }) => v.done));
       assert.equal(await dispatch(), 0);
+      const other = await cart();
+      const otherKey = receiptKey(other.id)!;
+      try {
+        const send = () => demoOrder(request('send-code', { phone: '+12025550123', consent: true }), other.id);
+        assert.equal((await demoOrder(request('send-code', { phone: '+12025550122', consent: true }), other.id)).status, 200);
+        assert.equal((await demoOrder(request('stop-texts', {}), other.id)).status, 200);
+        for (let i = 0; i < 3; i++) {
+          assert.equal((await send()).status, 200);
+          await client.query("UPDATE payload.demo_sms_requests SET requested_at=now()-interval '11 minutes' WHERE receipt=$1", [otherKey]);
+          await client.query("UPDATE payload.demo_sms_consent SET requested_at=now()-interval '11 minutes' WHERE receipt=$1", [otherKey]);
+        }
+        assert.equal((await send()).status, 429);
+      } finally {
+        await client.query('DELETE FROM payload.demo_sms_requests WHERE receipt=$1', [otherKey]);
+        await client.query('DELETE FROM payload.demo_sms_consent WHERE receipt=$1', [otherKey]);
+      }
       process.env.ATELIER_DEMO_STORE = 'false';
       assert.equal((await demoOrder(request('order', { lines }), id)).status, 404);
     } finally {
       globalThis.fetch = fetchBefore;
+      await client.query('DELETE FROM payload.demo_sms_requests WHERE receipt=$1', [key]);
       await client.query('DELETE FROM payload.demo_sms_events WHERE receipt=$1', [key]);
       await client.query('DELETE FROM payload.demo_orders WHERE receipt=$1', [key]);
       await client.query('DELETE FROM payload.demo_sms_consent WHERE receipt=$1', [key]);
