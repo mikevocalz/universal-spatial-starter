@@ -236,12 +236,12 @@ function PieceList({ store, clashes, load, retry }: { store: Editor; clashes: Re
 
 function PieceRow({ store, piece, selected, clash, photo, number, addedKey }: { addedKey: { current: string | null }; photo?: ImageRef | null; number: number; store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
   const router = useRouter();
-  const selectButton = useRef<React.ElementRef<typeof Pressable>>(null);
+  const selectId = `room-piece-${piece.key}`;
   useEffect(() => {
     if (addedKey.current !== piece.key) return;
     addedKey.current = null;
-    if (Platform.OS === 'web') selectButton.current?.focus();
-  }, [addedKey, piece.key]);
+    if (Platform.OS === 'web') document.getElementById(selectId)?.focus();
+  }, [addedKey, piece.key, selectId]);
   // Studio+ finishes are listed for everyone; saving one into a room needs Studio+ (checked on the server).
   const options = piece.materials.map((m) => ({ value: m.key, label: m.premium ? spacesCopy.premiumOption(m.name) : m.name }));
   const premiumPicked = piece.materials.some((m) => m.key === piece.materialKey && m.premium);
@@ -253,7 +253,7 @@ function PieceRow({ store, piece, selected, clash, photo, number, addedKey }: { 
   };
   return (
     <View role="listitem" className={`gap-3 rounded-media border px-4 py-3 ${selected ? 'border-accent bg-surface-raised' : 'border-border bg-surface'}`}>
-      <Pressable ref={selectButton} role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 flex-row items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <Pressable id={selectId} role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 flex-row items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <RoomPiecePhoto image={photo} className="h-20 w-16" sizes="64px" />
         <View className="min-w-0 flex-1 gap-1">
         <Text className="font-display text-lg font-semibold text-text">{spacesCopy.pieceNumber(number, piece.title)}</Text>

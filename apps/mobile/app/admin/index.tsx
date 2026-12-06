@@ -1,8 +1,7 @@
 import { use } from 'react';
 import { Link } from 'expo-router';
 import { ArrowRight } from '@acme/ui/icons';
-import { Photo } from '@acme/ui/Photo';
-import { imageByKey } from '@acme/assets/images';
+import { StorefrontSectionPhoto } from '@acme/app/screens/StorefrontSectionPhoto';
 import { ScrollView } from '@acme/ui/scroll-view';
 import { H1, H2, Pressable, Text, View } from '@acme/ui/tw';
 import { AdminOverviewContext } from '../../admin/context';
@@ -25,7 +24,7 @@ export default function AdminOverview() {
               <Text className="font-sans font-semibold text-on-cta">Open catalog</Text>
             </Pressable></Link>
           </View>
-          <View className="w-[40%]"><Photo image={imageByKey('products/form-lounge-chair-lifestyle')} alt="" rounded={false} className="h-full min-h-48 w-full" /></View>
+          <View className="w-[40%]"><StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" rounded={false} className="h-full min-h-48 w-full" /></View>
         </View>
         <Link href="/admin/customers" asChild><Pressable role="link" className="min-h-14 flex-row items-center justify-between rounded-control border border-border bg-surface px-4">
           <Text className="font-display text-lg font-semibold text-text">Customer directory</Text><ArrowRight aria-hidden size={18} className="text-text-muted" />

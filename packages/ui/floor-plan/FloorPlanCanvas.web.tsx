@@ -19,12 +19,12 @@ export function FloorPlanCanvas({ roomWidthMm, roomDepthMm, width, gridMm = 500,
         const w = piece.widthMm * scale;
         const d = piece.depthMm * scale;
         const selected = piece.state === 'selected';
-        const stroke = piece.clash ? colors.clash : selected ? colors.selectedStroke : colors.pieceStroke;
+        const stroke = piece.clash ? `var(--color-danger, ${colors.clash})` : selected ? `var(--color-accent, ${colors.selectedStroke})` : `var(--color-border-strong, ${colors.pieceStroke})`;
         const shadow = (piece.heightMm ?? 800) * scale;
         return <View key={piece.key} style={{
           position: 'absolute', width: w, height: d, left: piece.xMm * scale - w / 2, top: piece.yMm * scale - d / 2,
           transform: `rotate(${piece.rotationDeg}deg)`, boxSizing: 'border-box',
-          backgroundColor: selected ? colors.selected : colors.piece, borderWidth: selected || piece.clash ? 3 : 1.5, borderStyle: 'solid', borderColor: stroke,
+          backgroundColor: selected ? 'color-mix(in srgb, var(--color-accent) 24%, var(--color-surface))' : `var(--color-surface-sunken, ${colors.piece})`, borderWidth: selected || piece.clash ? 3 : 1.5, borderStyle: 'solid', borderColor: stroke,
           borderBottomWidth: 4, boxShadow: light ? `${light.shadowX * shadow}px ${light.shadowY * shadow}px ${Math.max(2, 60 * scale)}px ${light.shadowColor}` : undefined,
         }} />;
       })}
