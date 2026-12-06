@@ -329,11 +329,12 @@ export function DataTableCore<T extends RowData>({
   const pageSize = server ? 0 : mode?.kind === 'client' && mode.pageSize !== undefined ? mode.pageSize : pageSizeProp;
   const serverPaging = server?.pagination;
 
-  const store = useInstanceStore<{ sorting: SortingState; page: number; expanded: string[]; paneWidth: number }>(
-    () => ({ sorting: [], page: 0, expanded: [], paneWidth: 1024 }),
+  const store = useInstanceStore<{ sorting: SortingState; page: number; expanded: string[]; paneWidth: number; sortOpen: boolean }>(
+    () => ({ sorting: [], page: 0, expanded: [], paneWidth: 1024, sortOpen: false }),
   );
   const sorting = useStore(store, (s) => s.sorting);
   const page = useStore(store, (s) => s.page);
+  const sortOpen = useStore(store, s => s.sortOpen);
   const expanded = useStore(store, (s) => s.expanded);
   const onSortingChange = (updater: Updater<SortingState>) =>
     store.setState((s) => ({
@@ -406,31 +407,34 @@ export function DataTableCore<T extends RowData>({
     server.onSortChange(next);
   };
 
-  const headerCell = (header: TanStackHeader<typeof features, T, unknown>, i: number, total: number) => {
-    const sorted = server
-      ? (server.sort?.columnId === header.column.id ? server.sort.direction : false)
-      : header.column.getIsSorted();
-    const label = header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
+  type ColumnHeader = TanStackHeader<typeof features, T, unknown>;
+  const sortDirection = (header: ColumnHeader) => server
+    ? (server.sort?.columnId === header.column.id ? server.sort.direction : false)
+    : header.column.getIsSorted();
+  const sortButton = (header: ColumnHeader) => {
+    const sorted = sortDirection(header);
+    const label = flexRender(header.column.columnDef.header, header.getContext());
+    return (
+      <Pressable key={header.id} onPress={() => onHeaderPress(header.column.id, true, () => header.column.toggleSorting())}
+        aria-label={`Sort by ${header.column.id}`} className={classFor('headButton', s.headButton())}>
+        <Text className={classFor('headLabel', s.headLabel({ className: sorted && !neonTone ? 'text-text' : undefined }))}>{label}</Text>
+        <Text className={`${classFor('sortGlyph', s.sortGlyph({ className: sorted && !neonTone ? 'text-text' : undefined }))} ${sorted || !neonTone ? '' : 'opacity-50'}`}>
+          {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '▲▼'}
+        </Text>
+      </Pressable>
+    );
+  };
+  const compactSorts = recordsLayout && sortable
+    ? table.getLeafHeaders().filter(header => !header.isPlaceholder && header.column.getCanSort())
+    : [];
+  const headerCell = (header: ColumnHeader, i: number, total: number) => {
+    const sorted = sortDirection(header);
     const divided = showGrid && i < total - 1;
     const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none';
     return (
       <TableHeaderCell key={header.id} aria-sort={sortable ? ariaSort : undefined} className={`${classFor('headCell', s.headCell())} ${divided ? classFor('divider', s.divider()) : ''}`}>
-        {!recordsLayout && sortable && header.column.getCanSort() ? (
-          <Pressable
-            onPress={() => onHeaderPress(header.column.id, true, () => header.column.toggleSorting())}
-            aria-label={`Sort by ${header.column.id}`}
-            className={classFor('headButton', s.headButton())}
-          >
-            <Text className={classFor('headLabel', s.headLabel({ className: sorted && !neonTone ? 'text-text' : undefined }))}>{label}</Text>
-            {/* ATELIER: the active sort column's glyph steps up from text-muted to text; neon tones dim the idle glyph. */}
-            <Text className={`${classFor('sortGlyph', s.sortGlyph({ className: sorted && !neonTone ? 'text-text' : undefined }))} ${sorted || !neonTone ? '' : 'opacity-50'}`}>
-              {/* ↕ has no glyph in the brand fonts and renders 3px wide; the triangles do. */}
-              {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '▲▼'}
-            </Text>
-          </Pressable>
-        ) : (
-          label
-        )}
+        {!recordsLayout && sortable && header.column.getCanSort() ? sortButton(header)
+          : header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
       </TableHeaderCell>
     );
   };
@@ -651,6 +655,16 @@ export function DataTableCore<T extends RowData>({
           <View aria-hidden className={classFor('titlePlate', s.titlePlate())} />
         </View>
       ) : null}
+      {compactSorts.length > 0 && rows.length > 1 ? <View className={classFor('recordSort', 'gap-2 border-b border-border px-3 py-2')}>
+        <Pressable role="button" aria-label={`Sort ${caption ?? 'records'}`} aria-expanded={sortOpen}
+          aria-controls={tableId + '-sort'} className={classFor('headButton', s.headButton())}
+          onPress={() => store.setState({ sortOpen: !sortOpen })}>
+          <Text className={classFor('headLabel', s.headLabel())}>Sort by</Text>
+        </Pressable>
+        <View nativeID={tableId + '-sort'} className={classFor('sortChoices', 'flex-row flex-wrap gap-x-4')}>
+          {sortOpen ? compactSorts.map(sortButton) : null}
+        </View>
+      </View> : null}
       {recordsLayout ? grid : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="min-w-full">
           {grid}

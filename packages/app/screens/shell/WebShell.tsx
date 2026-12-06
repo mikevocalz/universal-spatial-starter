@@ -150,7 +150,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       <SiteFooter model={model} />
       {menuLoaded ? <Suspense fallback={null}>
         <KineticDrawer id={menuId} open={menu} label="ATELIER navigation" onClose={() => setMenu(false)} className="w-80 max-w-full bg-surface-raised">
-          <WebView className="flex flex-col gap-6 px-5 pb-10 pt-6" onClickCapture={event => {
+          <WebView className="flex flex-col gap-6 px-5 pb-10 pt-6" onClick={event => {
             if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
                 event.target instanceof Element && event.target.closest('a[href]')) {
               drawer.setState({ menu: false, menuLoaded: false });

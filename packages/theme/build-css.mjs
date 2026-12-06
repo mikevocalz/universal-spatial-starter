@@ -254,7 +254,10 @@ const host = [HEADER, ':root {',
   `  --font-display: ${fontFamilies.display};`,
   `  --font-sans: ${fontFamilies.sans};`,
   ...Object.entries(radiusRoles).map(([role, value]) => `  --radius-${role}: ${value};`),
-  ...Object.entries(semantic).map(([role, { light, dark }]) => `  --color-${role}: light-dark(${light}, ${dark});`),
-  '}', "[data-theme='light'] { color-scheme: light; }", "[data-theme='dark'] { color-scheme: dark; }", '',
+  ...Object.entries(semantic).map(([role, { light }]) => `  --color-${role}: ${light};`),
+  '}', "[data-theme='light'] { color-scheme: light; }", "[data-theme='dark'] {",
+  '  color-scheme: dark;',
+  ...Object.entries(semantic).map(([role, { dark }]) => `  --color-${role}: ${dark};`),
+  '}', '',
 ];
 writeFileSync(new URL('./host-tokens.css', import.meta.url), host.join('\n'));

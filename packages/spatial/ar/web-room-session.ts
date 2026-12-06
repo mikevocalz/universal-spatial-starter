@@ -41,7 +41,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   let trackingHint = 'Move slowly sideways while keeping the surface in view.';
   function showHint() {
     if (failed) return hint('The model could not load. Close XR and reopen it to try again.');
-    if (placed) return hint(!tracking ? 'Bring the original surface back into view.' : loaded ? '' : 'Loading your piece…');
+    if (placed) return hint(!measured ? 'Bring the original surface back into view.' : loaded ? '' : 'Loading your piece…');
     if (!measured) return hint(trackingHint);
     hint(planes.some(p => p.alignment === alignment) ? tap : `Point at a well-lit ${surface} and move slowly sideways.`);
   }
@@ -70,6 +70,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
         : reason === TrackingReason.InsufficientFeatures ? 'Aim at a textured area near the placement surface.'
         : placed ? 'Bring the original surface back into view.' : 'Move slowly sideways while keeping the surface in view.';
       const changed = measured !== next || tracking !== normal || message !== trackingHint;
+      if (placed && measured !== next) scene.setNodeVisible(anchor, loaded && next);
       measured = next;
       tracking = normal;
       trackingHint = message;
@@ -103,7 +104,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       if (cancel.signal.aborted) return;
       if (!loaded) throw new Error('Model unavailable');
       if (model.morph) scene.setMorphTargetWeight(piece, model.morph, 1);
-      scene.setNodeVisible(anchor, !!placed);
+      scene.setNodeVisible(anchor, !!placed && measured);
     } catch { if (!cancel.signal.aborted) failed = true; }
     if (!cancel.signal.aborted) showHint();
   }
