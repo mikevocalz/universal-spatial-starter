@@ -135,7 +135,6 @@ export function CardSlider({
 
   // Web-only DOM props on the semantic region; RN's types don't list them.
   const regionProps = {
-    tabIndex: 0,
     onKeyDown,
     'aria-roledescription': 'carousel',
     onPointerEnter: () => store.setState({ hovered: true }),
@@ -176,12 +175,13 @@ export function CardSlider({
   return (
     <Section
       aria-label={label}
-      className={`select-none rounded-media focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${className ?? ''}`}
+      className={`select-none rounded-media focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-2 focus-within:ring-offset-bg ${className ?? ''}`}
       {...regionProps}
     >
       <View className={`relative w-full ${sides ? 'px-14' : ''}`}>
       <View onLayout={onLayout} className={`relative w-full ${viewportClassName ?? ''}`}>
         <ScrollView
+          tabIndex={0}
           {...({ ref: scrollRef } as object)}
           {...(dragProps as object)}
           horizontal

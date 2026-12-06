@@ -91,15 +91,17 @@ export function ListItem({
   // Nav items are real links: an anchor with aria-current, not a pressable.
   if (href) {
     return (
-      <Link
-        href={href}
-        aria-current={current ? 'page' : undefined}
-        className={s.row({
-          className: `block no-underline ${state} ${bar.hover} ${bar.hoverTint} ${bar.focus} ${bar.focusTint} ${className ?? ''}`,
-        })}
-      >
-        {content}
-      </Link>
+      <View role="listitem">
+        <Link
+          href={href}
+          aria-current={current ? 'page' : undefined}
+          className={s.row({
+            className: `block no-underline ${state} ${bar.hover} ${bar.hoverTint} ${bar.focus} ${bar.focusTint} ${className ?? ''}`,
+          })}
+        >
+          {content}
+        </Link>
+      </View>
     );
   }
 
@@ -108,16 +110,18 @@ export function ListItem({
   }
 
   return (
-    <Pressable
-      role="listitem"
-      aria-selected={selected}
-      aria-current={current ? 'page' : undefined}
-      onPress={onPress}
-      className={s.row({
-        className: `${state} ${bar.hover} ${bar.hoverTint} ${bar.focus} ${bar.focusTint} active:opacity-90 ${className ?? ''}`,
-      })}
-    >
-      {content}
-    </Pressable>
+    <View role="listitem">
+      <Pressable
+        role="button"
+        aria-pressed={selected}
+        aria-current={current ? 'page' : undefined}
+        onPress={onPress}
+        className={s.row({
+          className: `${state} ${bar.hover} ${bar.hoverTint} ${bar.focus} ${bar.focusTint} active:opacity-90 ${className ?? ''}`,
+        })}
+      >
+        {content}
+      </Pressable>
+    </View>
   );
 }

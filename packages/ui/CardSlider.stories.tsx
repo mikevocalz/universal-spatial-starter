@@ -46,6 +46,7 @@ const meta = {
   title: 'Cards/Card slider',
   component: CardSlider,
   parameters: {
+    a11y: { test: 'error' },
     layout: 'fullscreen',
     docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: bundled catalog photographs in a notch, corner-cut or beam frame with a solid title band in the preset tone. CardSlider itself takes any children.' } },
   },
@@ -94,7 +95,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   name: 'Card Slider (NeonBlade: Card Slider)',
   render: (args: CardSliderProps) => (
-    <View className="min-h-screen bg-ink-950 px-4 py-8 md:px-10">
+    <View className="scheme-dark min-h-screen bg-ink-950 px-4 py-8 md:px-10">
       <CardSlider {...args}>{slides('notch', 'classic', 3)}</CardSlider>
     </View>
   ),
@@ -117,7 +118,7 @@ function Demo({ title, children }: { title: string; children: React.ReactNode })
 export const NeonBladeDemos: Story = {
   name: 'NeonBlade demos',
   render: () => (
-    <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
+    <View className="scheme-dark min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
       <Demo title="One card, bar progress, side buttons">
         <CardSlider label="Samples, royal tone first" preset="cobalt" visibleCount={1} progressStyle="bar" buttonPosition="sides">
           {slides('cornerCut', 'wide', 1, from('cobalt'))}
@@ -173,7 +174,7 @@ export const NeonBladeDemos: Story = {
 /** The three progress styles, one preset each. */
 export const ProgressStyles: Story = {
   render: () => (
-    <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
+    <View className="scheme-dark min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
       <CardSlider label="Samples, royal tone first" preset="cobalt" visibleCount={{ sm: 1, md: 2 }} progressStyle="bar" buttonPosition="bottom">{slides('cornerCut', 'classic', 2, from('cobalt'))}</CardSlider>
       <CardSlider label="Samples, brick tone first" preset="clay" visibleCount={{ sm: 1, md: 3 }} progressStyle="dots" buttonPosition="bottom" loop>{slides('notch', 'tall', 3, from('clay'))}</CardSlider>
       <CardSlider label="Samples, carolina tone first" preset="azure" visibleCount={{ sm: 1, md: 2 }} progressStyle="counter" buttonPosition="bottom">{slides('beam', 'classic', 2, from('azure'))}</CardSlider>
@@ -213,7 +214,7 @@ export const OnboardingPanels: Story = {
 /** States: populated at one and several across, and a single slide (no buttons needed). A slider is a container, so it has no empty, loading or error state of its own; slides show their blurred placeholder while the photo loads. */
 export const States: Story = {
   render: () => (
-    <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
+    <View className="scheme-dark min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
       <CardSlider label="Lifestyle photographs" preset="amber" visibleCount={{ sm: 1, md: 2, xl: 3 }} progressStyle="dots" buttonPosition="bottom">{slides('notch', 'classic', 3)}</CardSlider>
       <CardSlider label="One photograph" preset="amber" visibleCount={1}>{slides('cornerCut', 'wide', 1, ITEMS.slice(0, 1))}</CardSlider>
     </View>
