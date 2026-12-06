@@ -5,7 +5,7 @@ import { Button } from '@acme/ui/html/host';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { previewFraming } from './preview-framing.ts';
 import { viroReadableGlb } from './glbDequantize';
-import type { ViroWebRenderer } from '@reactvision/viro-web-renderer';
+import type { ViroWebRenderer, ViroHandle } from '@reactvision/viro-web-renderer';
 
 /** DOM-only entry for Payload, Expo web and other hosts. Mount one renderer for the selected product. */
 export function ModelPreview({ url, label }: { url: string; label: string }) {
@@ -14,7 +14,12 @@ export function ModelPreview({ url, label }: { url: string; label: string }) {
 
 function Preview({ url, label }: { url: string; label: string }) {
   const zoomBy = useRef<((step: number) => void) | null>(null);
-  const release = useRef(Promise.resolve());
+  const queue = useRef(Promise.resolve());
+  const engine = useRef<{ active: ViroWebRenderer; pivot: ViroHandle; model?: ViroHandle } | null>(null);
+  useEffect(() => () => {
+    // Decoding is asynchronous in WASM. Release the engine once its final operation has settled.
+    queue.current = queue.current.then(() => { engine.current?.active.dispose(); engine.current = null; });
+  }, []);
   const canvas = useRef<HTMLCanvasElement>(null);
   const rotate = useRef<((yaw: number, pitch?: number, reset?: boolean) => void) | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -24,31 +29,39 @@ function Preview({ url, label }: { url: string; label: string }) {
     const surface = canvas.current;
     if (!surface || !attempt) return;
     const controller = new AbortController();
-    let renderer: ViroWebRenderer | undefined;
     let resize: ResizeObserver | undefined;
     async function load(surface: HTMLCanvasElement) {
       const { ViroWebRenderer, ViroLightType, ViroModelFormat } = await import('@reactvision/viro-web-renderer');
       if (controller.signal.aborted) return;
-      const active = await ViroWebRenderer.create({ canvas: surface, assetBaseUrl: '/viro/orbit-1.4.0/wasm/' });
-      if (controller.signal.aborted) { active.dispose(); return; }
-      renderer = active;
+      if (!engine.current) {
+        const active = await ViroWebRenderer.create({ canvas: surface, assetBaseUrl: '/viro/orbit-1.4.0/wasm/' });
+        const scene = active.scene;
+        const root = scene.getRootNode();
+        const pivot = scene.createNode();
+        scene.addChildNode(root, pivot);
+        const ambient = scene.createLight(ViroLightType.Ambient);
+        scene.setLightIntensity(ambient, 400);
+        scene.addLightToNode(root, ambient);
+        const sun = scene.createLight(ViroLightType.Directional);
+        scene.setLightDirection(sun, -0.4, -1, -0.6);
+        scene.setLightIntensity(sun, 1000);
+        scene.addLightToNode(root, sun);
+        engine.current = { active, pivot };
+      }
+      if (controller.signal.aborted) return;
+      const { active, pivot } = engine.current;
       const scene = active.scene;
-      const root = scene.getRootNode();
-      const pivot = scene.createNode();
-      const model = scene.createNode();
-      scene.addChildNode(root, pivot);
-      scene.addChildNode(pivot, model);
-      const ambient = scene.createLight(ViroLightType.Ambient);
-      scene.setLightIntensity(ambient, 400);
-      scene.addLightToNode(root, ambient);
-      const sun = scene.createLight(ViroLightType.Directional);
-      scene.setLightDirection(sun, -0.4, -1, -0.6);
-      scene.setLightIntensity(sun, 1000);
-      scene.addLightToNode(root, sun);
       const reply = await fetch(url, { signal: controller.signal, credentials: 'same-origin' });
       if (!reply.ok) throw Error('The model file could not be loaded.');
       const bytes = new Uint8Array(await reply.arrayBuffer());
       if (controller.signal.aborted) return;
+      if (engine.current.model !== undefined) {
+        scene.removeNodeFromParent(engine.current.model);
+        scene.destroyNode(engine.current.model);
+      }
+      const model = scene.createNode();
+      engine.current.model = model;
+      scene.addChildNode(pivot, model);
       if (!await active.loadModel(model, viroReadableGlb(bytes), ViroModelFormat.GLB)) throw Error('Viro could not open this GLB.');
       if (controller.signal.aborted) return;
       const b = scene.getNodeBoundingBox(model);
@@ -73,7 +86,7 @@ function Preview({ url, label }: { url: string; label: string }) {
       store.setState({ status: 'ready' });
     }
     store.setState({ status: 'Loading model…' });
-    const loading = release.current.then(() => {
+    queue.current = queue.current.then(() => {
       if (!controller.signal.aborted) return load(surface);
     }).catch(() => {
       if (!controller.signal.aborted) store.setState({ status: 'Preview unavailable. Check WebGL and access to the model file.' });
@@ -83,8 +96,7 @@ function Preview({ url, label }: { url: string; label: string }) {
       resize?.disconnect();
       rotate.current = null;
       zoomBy.current = null;
-      // WASM can still be decoding an earlier file. Release it before creating the next scene.
-      release.current = loading.then(() => renderer?.dispose());
+
     };
   }, [attempt, store, url]);
   return <Section aria-label={label} className="atelier-model-inspector" style={{ width: '100%', minWidth: 0 }}>
