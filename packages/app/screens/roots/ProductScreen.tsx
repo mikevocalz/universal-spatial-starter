@@ -7,7 +7,7 @@ import { Lightbox, type LightboxImage } from '@acme/ui/Lightbox';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FOCUS_RING, SWATCH_CHIP } from '@acme/ui/control-look';
-import { OptionPicker } from '@acme/ui/OptionPicker';
+import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -295,7 +295,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
     <View className="gap-6">
       {!detail.catalogOnly ? <PriceLine detail={detail} variant={variant} /> : null}
       {detail.options.map((option) => (
-        <OptionRows
+        <ProductOptionSelect
           key={option.id}
           option={option}
           value={chosen[option.id]}
@@ -345,10 +345,11 @@ function StockLine({ variant }: { variant: VariantView | null }) {
   return <Text className={`${reading} text-base text-text-muted`}>{text}</Text>;
 }
 
-/** One product option as a radio group: a row per value, its swatch photo beside the name, the choice checked in accent. */
-function OptionRows({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
+/** The selected finish and its texture stay visible when the picker is closed. */
+function ProductOptionSelect({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
   return (
-    <OptionPicker
+    <SemanticSelect
+      skin="semantic"
       label={option.title}
       value={value}
       options={option.values.map(({ value: item, label, swatch }) => ({

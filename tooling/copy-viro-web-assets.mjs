@@ -13,7 +13,8 @@ const webRequire = createRequire(join(root, 'apps/web/package.json'));
 let rendererRoot;
 try {
   rendererRoot = dirname(webRequire.resolve('@reactvision/viro-web-renderer/package.json'));
-} catch {
+} catch (error) {
+  if (process.argv.includes('--web-build')) throw error;
   process.exit(0);
 }
 

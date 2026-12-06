@@ -157,12 +157,12 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | primary text on raised | dark | `primary` #EDEBE5 | `surface-raised` #1F211D | 13.62 | text (4.5) | pass | `packages/ui/Text.tsx:42`, `packages/ui/Heading.tsx:27` |
 | primary icon in primary/10 well | light | `primary` #1A1C19 | `surface-raised + primary/10` #E8E8E8 | 14.03 | ui (3) | pass | token contract |
 | primary icon in primary/10 well | dark | `primary` #EDEBE5 | `surface-raised + primary/10` #343531 | 10.36 | ui (3) | pass | token contract |
-| accent text on raised | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | text (4.5) | pass | `packages/ui/Text.tsx:41` |
-| accent text on raised | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | text (4.5) | pass | `packages/ui/Text.tsx:41` |
-| accent icon in accent/10 well | light | `accent` #4F6A43 | `surface-raised + accent/10` #EDF0EC | 5.27 | ui (3) | pass | token contract |
-| accent icon in accent/10 well | dark | `accent` #A9C49A | `surface-raised + accent/10` #2D312A | 6.96 | ui (3) | pass | token contract |
-| accent bell icon on raised | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | token contract |
-| accent bell icon on raised | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | token contract |
+| accent text on raised | light | `accent` #3F6079 | `surface-raised` #FFFFFF | 6.64 | text (4.5) | pass | `packages/ui/Text.tsx:41` |
+| accent text on raised | dark | `accent` #9CC0DD | `surface-raised` #1F211D | 8.50 | text (4.5) | pass | `packages/ui/Text.tsx:41` |
+| accent icon in accent/10 well | light | `accent` #3F6079 | `surface-raised + accent/10` #ECEFF2 | 5.76 | ui (3) | pass | token contract |
+| accent icon in accent/10 well | dark | `accent` #9CC0DD | `surface-raised + accent/10` #2C3130 | 6.94 | ui (3) | pass | token contract |
+| accent bell icon on raised | light | `accent` #3F6079 | `surface-raised` #FFFFFF | 6.64 | ui (3) | pass | token contract |
+| accent bell icon on raised | dark | `accent` #9CC0DD | `surface-raised` #1F211D | 8.50 | ui (3) | pass | token contract |
 | danger text on raised | light | `danger` #AE0000 | `surface-raised` #FFFFFF | 7.50 | text (4.5) | pass | `packages/ui/Text.tsx:44` |
 | danger text on raised | dark | `danger` #FC8080 | `surface-raised` #1F211D | 6.60 | text (4.5) | pass | `packages/ui/Text.tsx:44` |
 | danger text on danger/10 hover | light | `danger` #AE0000 | `surface-raised + danger/10` #F7E6E6 | 6.20 | text (4.5) | pass | token contract |
@@ -173,8 +173,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | on-primary/90 on primary | dark | `on-primary/90` #2C2C29 | `primary` #EDEBE5 | 11.74 | text (4.5) | pass | token contract |
 | on-primary on primary-pressed | light | `on-primary` #F8F7F4 | `primary-pressed` #30332E | 11.96 | text (4.5) | pass | token contract |
 | on-primary on primary-pressed | dark | `on-primary` #161714 | `primary-pressed` #D6D3CA | 12.02 | text (4.5) | pass | token contract |
-| on-accent on accent | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | text (4.5) | pass | token contract |
-| on-accent on accent | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | text (4.5) | pass | token contract |
+| on-accent on accent | light | `on-accent` #F8F7F4 | `accent` #3F6079 | 6.20 | text (4.5) | pass | token contract |
+| on-accent on accent | dark | `on-accent` #161714 | `accent` #9CC0DD | 9.43 | text (4.5) | pass | token contract |
 | inverse text on text | light | `text-inverse` #F8F7F4 | `text` #1A1C19 | 16.01 | text (4.5) | pass | `packages/ui/Text.tsx:43`, `packages/ui/Heading.tsx:29` |
 | inverse text on text | dark | `text-inverse` #161714 | `text` #EDEBE5 | 15.10 | text (4.5) | pass | `packages/ui/Text.tsx:43`, `packages/ui/Heading.tsx:29` |
 | out-of-month day | light | `text-muted` #5C6058 | `surface-raised` #FFFFFF | 6.42 | text (4.5) | pass | token contract; days stay readable and pressable (onSelect); muted colour, not opacity, marks them as outside the month |
@@ -185,14 +185,14 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | grid tab label active | both | `orange-400` #FD9D40 | `stone-50 + ink-950/95 + orange-500/15` #302021 | 7.42 | text (4.5) | pass | token contract |
 | grid tab selected edge | both | `orange-500/60` #AA570D | `stone-50 + ink-950/95 + orange-500/15` #302021 | 3.02 | ui (3) | pass | token contract |
 | grid rail label idle | both | `silver-300` #DFE0E1 | `ink-950` #00041C | 15.36 | text (4.5) | pass | token contract |
-| focus ring on offset band | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
-| focus ring on offset band | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
-| focus ring on night control | light | `focus` #617C54 | `ink-950` #00041C | 4.37 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
-| focus ring on night control | dark | `focus` #A9C49A | `ink-950` #00041C | 10.68 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
-| focus outline on highlighted picker row | light | `focus` #617C54 | `ink-800` #25293D | 3.09 | ui (3) | pass | `packages/ui/select-look.ts:105`; customizable select: the outline sits inside the row, on its ink-800 highlight |
-| focus outline on highlighted picker row | dark | `focus` #A9C49A | `ink-800` #25293D | 7.55 | ui (3) | pass | `packages/ui/select-look.ts:105`; customizable select: the outline sits inside the row, on its ink-800 highlight |
-| focus ring on page | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | `packages/ui/dropdown.ts:15` |
-| focus ring on page | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/dropdown.ts:15` |
+| focus ring on offset band | light | `focus` #567A97 | `bg` #F8F7F4 | 4.24 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
+| focus ring on offset band | dark | `focus` #9CC0DD | `bg` #161714 | 9.43 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
+| focus ring on night control | light | `focus` #567A97 | `ink-950` #00041C | 4.47 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
+| focus ring on night control | dark | `focus` #9CC0DD | `ink-950` #00041C | 10.63 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
+| focus outline on highlighted picker row | light | `focus` #567A97 | `ink-800` #25293D | 3.16 | ui (3) | pass | `packages/ui/select-look.ts:105`; customizable select: the outline sits inside the row, on its ink-800 highlight |
+| focus outline on highlighted picker row | dark | `focus` #9CC0DD | `ink-800` #25293D | 7.52 | ui (3) | pass | `packages/ui/select-look.ts:105`; customizable select: the outline sits inside the row, on its ink-800 highlight |
+| focus ring on page | light | `focus` #567A97 | `bg` #F8F7F4 | 4.24 | ui (3) | pass | `packages/ui/dropdown.ts:15` |
+| focus ring on page | dark | `focus` #9CC0DD | `bg` #161714 | 9.43 | ui (3) | pass | `packages/ui/dropdown.ts:15` |
 | profile ring active | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | token contract; ring-offset-ink-950 puts the night bar between the avatar and the ring |
 | profile ring hover | both | `silver-400` #CED0D1 | `ink-950` #00041C | 13.12 | ui (3) | pass | token contract |
 | unread dot | light | `danger` #AE0000 | `surface-raised` #FFFFFF | 7.50 | ui (3) | pass | token contract |
@@ -244,8 +244,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | raised field label | dark | `text` #EDEBE5 | `bg` #161714 | 15.10 | text (4.5) | pass | `packages/ui/control-look.ts:96` |
 | raised field error edge | light | `danger` #AE0000 | `bg` #F8F7F4 | 7.00 | ui (3) | pass | `packages/ui/control-look.ts:94` |
 | raised field error edge | dark | `danger` #FC8080 | `bg` #161714 | 7.32 | ui (3) | pass | `packages/ui/control-look.ts:94` |
-| raised field focus edge | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | `packages/ui/control-look.ts:93` |
-| raised field focus edge | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/control-look.ts:93` |
+| raised field focus edge | light | `focus` #567A97 | `bg` #F8F7F4 | 4.24 | ui (3) | pass | `packages/ui/control-look.ts:93` |
+| raised field focus edge | dark | `focus` #9CC0DD | `bg` #161714 | 9.43 | ui (3) | pass | `packages/ui/control-look.ts:93` |
 | paste hint on sunken chip | light | `text-muted` #5C6058 | `surface-sunken` #E8E5DE | 5.11 | text (4.5) | pass | `packages/ui/control-look.ts:101` |
 | paste hint on sunken chip | dark | `text-muted` #A9ADA3 | `surface-sunken` #0E0F0D | 8.41 | text (4.5) | pass | `packages/ui/control-look.ts:101` |
 | field clear glyph (raised) | light | `text-muted` #5C6058 | `surface-raised` #FFFFFF | 6.42 | ui (3) | pass | `packages/ui/TextField.tsx:127` |
@@ -259,8 +259,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | outline and ghost label on page | dark | `text` #EDEBE5 | `bg` #161714 | 15.10 | text (4.5) | pass | `packages/ui/control-look.ts:50`, `packages/ui/control-look.ts:51` |
 | outline and ghost label on hover | light | `text` #1A1C19 | `surface-sunken` #E8E5DE | 13.64 | text (4.5) | pass | `packages/ui/control-look.ts:50`, `packages/ui/control-look.ts:51` |
 | outline and ghost label on hover | dark | `text` #EDEBE5 | `surface-sunken` #0E0F0D | 16.12 | text (4.5) | pass | `packages/ui/control-look.ts:50`, `packages/ui/control-look.ts:51` |
-| cta label on pressed face | light | `on-cta` #F8F7F4 | `cta-pressed` #30332E | 11.96 | text (4.5) | pass | `packages/ui/control-look.ts:49` |
-| cta label on pressed face | dark | `on-cta` #161714 | `cta-pressed` #D6D3CA | 12.02 | text (4.5) | pass | `packages/ui/control-look.ts:49` |
+| cta label on pressed face | light | `on-cta` #F8F7F4 | `cta-pressed` #47301F | 11.46 | text (4.5) | pass | `packages/ui/control-look.ts:49` |
+| cta label on pressed face | dark | `on-cta` #161714 | `cta-pressed` #E4CBA9 | 11.50 | text (4.5) | pass | `packages/ui/control-look.ts:49` |
 | destructive solid label | light | `on-danger` #FFFFFF | `danger` #AE0000 | 7.50 | text (4.5) | pass | `packages/ui/control-look.ts:56` |
 | destructive solid label | dark | `on-danger` #00041C | `danger` #FC8080 | 8.26 | text (4.5) | pass | `packages/ui/control-look.ts:56` |
 | destructive label on page | light | `danger` #AE0000 | `bg` #F8F7F4 | 7.00 | text (4.5) | pass | `packages/ui/control-look.ts:57`, `packages/ui/control-look.ts:58` |
@@ -275,34 +275,34 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | link text on page | dark | `text` #EDEBE5 | `bg` #161714 | 15.10 | text (4.5) | pass | `packages/ui/control-look.ts:83`, `packages/ui/LinkButton.tsx:76` |
 | link underline on page | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | `packages/ui/control-look.ts:83`; the underline is what marks the link; its colour is held to 3:1 like a control edge |
 | link underline on page | dark | `border-strong` #8E9288 | `bg` #161714 | 5.67 | ui (3) | pass | `packages/ui/control-look.ts:83`; the underline is what marks the link; its colour is held to 3:1 like a control edge |
-| chosen option edge | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
-| chosen option edge | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
-| chosen option check | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
-| chosen option check | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
-| selected day label | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
-| selected day label | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
+| chosen option edge | light | `accent` #3F6079 | `surface-raised` #FFFFFF | 6.64 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
+| chosen option edge | dark | `accent` #9CC0DD | `surface-raised` #1F211D | 8.50 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
+| chosen option check | light | `accent` #3F6079 | `surface-raised` #FFFFFF | 6.64 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
+| chosen option check | dark | `accent` #9CC0DD | `surface-raised` #1F211D | 8.50 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
+| selected day label | light | `on-accent` #F8F7F4 | `accent` #3F6079 | 6.20 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
+| selected day label | dark | `on-accent` #161714 | `accent` #9CC0DD | 9.43 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
 | today ring | light | `border-strong` #6E6A62 | `surface-raised` #FFFFFF | 5.38 | ui (3) | pass | `packages/ui/CalendarMonthGrid.tsx:18`, `packages/ui/YearGrid.tsx:47` |
 | today ring | dark | `border-strong` #8E9288 | `surface-raised` #1F211D | 5.12 | ui (3) | pass | `packages/ui/CalendarMonthGrid.tsx:18`, `packages/ui/YearGrid.tsx:47` |
 | destructive menu item | light | `danger` #AE0000 | `surface-raised` #FFFFFF | 7.50 | text (4.5) | pass | `packages/ui/Menu.web.tsx:50` |
 | destructive menu item | dark | `danger` #FC8080 | `surface-raised` #1F211D | 6.60 | text (4.5) | pass | `packages/ui/Menu.web.tsx:50` |
 | menu title | light | `text-muted` #5C6058 | `surface-raised` #FFFFFF | 6.42 | text (4.5) | pass | `packages/ui/Menu.web.tsx:21` |
 | menu title | dark | `text-muted` #A9ADA3 | `surface-raised` #1F211D | 7.11 | text (4.5) | pass | `packages/ui/Menu.web.tsx:21` |
-| checked mark on accent | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
-| checked mark on accent | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
+| checked mark on accent | light | `on-accent` #F8F7F4 | `accent` #3F6079 | 6.20 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
+| checked mark on accent | dark | `on-accent` #161714 | `accent` #9CC0DD | 9.43 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
 | switch off thumb on track | light | `text-muted` #5C6058 | `surface-sunken` #E8E5DE | 5.11 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
 | switch off thumb on track | dark | `text-muted` #A9ADA3 | `surface-sunken` #0E0F0D | 8.41 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
 | switch off track edge on page | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
 | switch off track edge on page | dark | `border-strong` #8E9288 | `bg` #161714 | 5.67 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
-| switch on track on page | light | `accent` #4F6A43 | `bg` #F8F7F4 | 5.64 | ui (3) | pass | `packages/ui/Switch.web.tsx:21` |
-| switch on track on page | dark | `accent` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/Switch.web.tsx:21` |
+| switch on track on page | light | `accent` #3F6079 | `bg` #F8F7F4 | 6.20 | ui (3) | pass | `packages/ui/Switch.web.tsx:21` |
+| switch on track on page | dark | `accent` #9CC0DD | `bg` #161714 | 9.43 | ui (3) | pass | `packages/ui/Switch.web.tsx:21` |
 | system sheet title | light | `text` #1A1C19 | `surface-raised` #FFFFFF | 17.16 | text (4.5) | pass | `packages/ui/BottomSheet.tsx:49` |
 | system sheet title | dark | `text` #EDEBE5 | `surface-raised` #1F211D | 13.62 | text (4.5) | pass | `packages/ui/BottomSheet.tsx:49` |
 | system sheet close edge | light | `border-strong` #6E6A62 | `surface-raised` #FFFFFF | 5.38 | ui (3) | pass | `packages/ui/BottomSheet.tsx:50` |
 | system sheet close edge | dark | `border-strong` #8E9288 | `surface-raised` #1F211D | 5.12 | ui (3) | pass | `packages/ui/BottomSheet.tsx:50` |
 | system sheet close glyph | light | `text` #1A1C19 | `surface-raised` #FFFFFF | 17.16 | ui (3) | pass | `packages/ui/BottomSheet.tsx:51` |
 | system sheet close glyph | dark | `text` #EDEBE5 | `surface-raised` #1F211D | 13.62 | ui (3) | pass | `packages/ui/BottomSheet.tsx:51` |
-| cta button label | light | `on-cta` #F8F7F4 | `cta` #1A1C19 | 16.01 | text (4.5) | pass | `packages/ui/control-look.ts:49`, `packages/ui/Button.tsx:113` |
-| cta button label | dark | `on-cta` #161714 | `cta` #EDEBE5 | 15.10 | text (4.5) | pass | `packages/ui/control-look.ts:49`, `packages/ui/Button.tsx:113` |
+| cta button label | light | `on-cta` #F8F7F4 | `cta` #5A3D2B | 9.17 | text (4.5) | pass | `packages/ui/control-look.ts:49`, `packages/ui/Button.tsx:113` |
+| cta button label | dark | `on-cta` #161714 | `cta` #D6B892 | 9.54 | text (4.5) | pass | `packages/ui/control-look.ts:49`, `packages/ui/Button.tsx:113` |
 | cta keyline on light page | both | `orange-950` #3C1E00 | `stone-50` #F3F4F4 | 13.83 | ui (3) | pass | `packages/ui/neon/frame-colors.ts:10`; the face (orange-500) is 2.38:1 on stone-50, so the night keyline is the boundary in light |
 | cta face on night page | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/neon/frame-colors.ts:10`; after dark the face itself is the boundary; its orange-950 keyline is not |
 | neutral badge label | light | `text-secondary` #3D413A | `surface-sunken` #E8E5DE | 8.28 | text (4.5) | pass | `packages/ui/Badge.tsx:35` |
@@ -459,14 +459,14 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | contract:primary/surface-raised | dark | `primary` #EDEBE5 | `surface-raised` #1F211D | 13.62 | text (4.5) | pass | token contract |
 | contract:primary/surface-sunken | light | `primary` #1A1C19 | `surface-sunken` #E8E5DE | 13.64 | text (4.5) | pass | token contract |
 | contract:primary/surface-sunken | dark | `primary` #EDEBE5 | `surface-sunken` #0E0F0D | 16.12 | text (4.5) | pass | token contract |
-| contract:accent/bg | light | `accent` #4F6A43 | `bg` #F8F7F4 | 5.64 | text (4.5) | pass | token contract |
-| contract:accent/bg | dark | `accent` #A9C49A | `bg` #161714 | 9.47 | text (4.5) | pass | token contract |
-| contract:accent/surface | light | `accent` #4F6A43 | `surface` #F8F7F4 | 5.64 | text (4.5) | pass | token contract |
-| contract:accent/surface | dark | `accent` #A9C49A | `surface` #161714 | 9.47 | text (4.5) | pass | token contract |
-| contract:accent/surface-raised | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | text (4.5) | pass | token contract |
-| contract:accent/surface-raised | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | text (4.5) | pass | token contract |
-| contract:accent/surface-sunken | light | `accent` #4F6A43 | `surface-sunken` #E8E5DE | 4.80 | text (4.5) | pass | token contract |
-| contract:accent/surface-sunken | dark | `accent` #A9C49A | `surface-sunken` #0E0F0D | 10.11 | text (4.5) | pass | token contract |
+| contract:accent/bg | light | `accent` #3F6079 | `bg` #F8F7F4 | 6.20 | text (4.5) | pass | token contract |
+| contract:accent/bg | dark | `accent` #9CC0DD | `bg` #161714 | 9.43 | text (4.5) | pass | token contract |
+| contract:accent/surface | light | `accent` #3F6079 | `surface` #F8F7F4 | 6.20 | text (4.5) | pass | token contract |
+| contract:accent/surface | dark | `accent` #9CC0DD | `surface` #161714 | 9.43 | text (4.5) | pass | token contract |
+| contract:accent/surface-raised | light | `accent` #3F6079 | `surface-raised` #FFFFFF | 6.64 | text (4.5) | pass | token contract |
+| contract:accent/surface-raised | dark | `accent` #9CC0DD | `surface-raised` #1F211D | 8.50 | text (4.5) | pass | token contract |
+| contract:accent/surface-sunken | light | `accent` #3F6079 | `surface-sunken` #E8E5DE | 5.28 | text (4.5) | pass | token contract |
+| contract:accent/surface-sunken | dark | `accent` #9CC0DD | `surface-sunken` #0E0F0D | 10.06 | text (4.5) | pass | token contract |
 | contract:success/bg | light | `success` #225E1F | `bg` #F8F7F4 | 7.29 | text (4.5) | pass | token contract |
 | contract:success/bg | dark | `success` #3FAE3A | `bg` #161714 | 6.28 | text (4.5) | pass | token contract |
 | contract:success/surface | light | `success` #225E1F | `surface` #F8F7F4 | 7.29 | text (4.5) | pass | token contract |
@@ -495,14 +495,14 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | contract:on-primary/primary | dark | `on-primary` #161714 | `primary` #EDEBE5 | 15.10 | text (4.5) | pass | token contract |
 | contract:on-primary/primary-pressed | light | `on-primary` #F8F7F4 | `primary-pressed` #30332E | 11.96 | text (4.5) | pass | token contract |
 | contract:on-primary/primary-pressed | dark | `on-primary` #161714 | `primary-pressed` #D6D3CA | 12.02 | text (4.5) | pass | token contract |
-| contract:on-cta/cta | light | `on-cta` #F8F7F4 | `cta` #1A1C19 | 16.01 | text (4.5) | pass | token contract |
-| contract:on-cta/cta | dark | `on-cta` #161714 | `cta` #EDEBE5 | 15.10 | text (4.5) | pass | token contract |
-| contract:on-cta/cta-pressed | light | `on-cta` #F8F7F4 | `cta-pressed` #30332E | 11.96 | text (4.5) | pass | token contract |
-| contract:on-cta/cta-pressed | dark | `on-cta` #161714 | `cta-pressed` #D6D3CA | 12.02 | text (4.5) | pass | token contract |
-| contract:on-accent/accent | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | text (4.5) | pass | token contract |
-| contract:on-accent/accent | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | text (4.5) | pass | token contract |
-| contract:on-accent/accent-pressed | light | `on-accent` #F8F7F4 | `accent-pressed` #3E5535 | 7.67 | text (4.5) | pass | token contract |
-| contract:on-accent/accent-pressed | dark | `on-accent` #161714 | `accent-pressed` #BFD3B2 | 11.29 | text (4.5) | pass | token contract |
+| contract:on-cta/cta | light | `on-cta` #F8F7F4 | `cta` #5A3D2B | 9.17 | text (4.5) | pass | token contract |
+| contract:on-cta/cta | dark | `on-cta` #161714 | `cta` #D6B892 | 9.54 | text (4.5) | pass | token contract |
+| contract:on-cta/cta-pressed | light | `on-cta` #F8F7F4 | `cta-pressed` #47301F | 11.46 | text (4.5) | pass | token contract |
+| contract:on-cta/cta-pressed | dark | `on-cta` #161714 | `cta-pressed` #E4CBA9 | 11.50 | text (4.5) | pass | token contract |
+| contract:on-accent/accent | light | `on-accent` #F8F7F4 | `accent` #3F6079 | 6.20 | text (4.5) | pass | token contract |
+| contract:on-accent/accent | dark | `on-accent` #161714 | `accent` #9CC0DD | 9.43 | text (4.5) | pass | token contract |
+| contract:on-accent/accent-pressed | light | `on-accent` #F8F7F4 | `accent-pressed` #324D61 | 8.27 | text (4.5) | pass | token contract |
+| contract:on-accent/accent-pressed | dark | `on-accent` #161714 | `accent-pressed` #B5D0E6 | 11.25 | text (4.5) | pass | token contract |
 | contract:on-success/success | light | `on-success` #FFFFFF | `success` #225E1F | 7.81 | text (4.5) | pass | token contract |
 | contract:on-success/success | dark | `on-success` #00041C | `success` #3FAE3A | 7.09 | text (4.5) | pass | token contract |
 | contract:on-danger/danger | light | `on-danger` #FFFFFF | `danger` #AE0000 | 7.50 | text (4.5) | pass | token contract |
@@ -559,14 +559,14 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | contract:tone-brick-text/surface-raised | dark | `tone-brick-text` #FEBE80 | `surface-raised` #1F211D | 9.97 | text (4.5) | pass | token contract |
 | contract:tone-brick-text/surface-sunken | light | `tone-brick-text` #602F00 | `surface-sunken` #E8E5DE | 8.77 | text (4.5) | pass | token contract |
 | contract:tone-brick-text/surface-sunken | dark | `tone-brick-text` #FEBE80 | `surface-sunken` #0E0F0D | 11.80 | text (4.5) | pass | token contract |
-| contract:focus/bg | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | token contract |
-| contract:focus/bg | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | token contract |
-| contract:focus/surface | light | `focus` #617C54 | `surface` #F8F7F4 | 4.34 | ui (3) | pass | token contract |
-| contract:focus/surface | dark | `focus` #A9C49A | `surface` #161714 | 9.47 | ui (3) | pass | token contract |
-| contract:focus/surface-raised | light | `focus` #617C54 | `surface-raised` #FFFFFF | 4.65 | ui (3) | pass | token contract |
-| contract:focus/surface-raised | dark | `focus` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | token contract |
-| contract:focus/surface-sunken | light | `focus` #617C54 | `surface-sunken` #E8E5DE | 3.69 | ui (3) | pass | token contract |
-| contract:focus/surface-sunken | dark | `focus` #A9C49A | `surface-sunken` #0E0F0D | 10.11 | ui (3) | pass | token contract |
+| contract:focus/bg | light | `focus` #567A97 | `bg` #F8F7F4 | 4.24 | ui (3) | pass | token contract |
+| contract:focus/bg | dark | `focus` #9CC0DD | `bg` #161714 | 9.43 | ui (3) | pass | token contract |
+| contract:focus/surface | light | `focus` #567A97 | `surface` #F8F7F4 | 4.24 | ui (3) | pass | token contract |
+| contract:focus/surface | dark | `focus` #9CC0DD | `surface` #161714 | 9.43 | ui (3) | pass | token contract |
+| contract:focus/surface-raised | light | `focus` #567A97 | `surface-raised` #FFFFFF | 4.54 | ui (3) | pass | token contract |
+| contract:focus/surface-raised | dark | `focus` #9CC0DD | `surface-raised` #1F211D | 8.50 | ui (3) | pass | token contract |
+| contract:focus/surface-sunken | light | `focus` #567A97 | `surface-sunken` #E8E5DE | 3.61 | ui (3) | pass | token contract |
+| contract:focus/surface-sunken | dark | `focus` #9CC0DD | `surface-sunken` #0E0F0D | 10.06 | ui (3) | pass | token contract |
 | contract:border-strong/bg | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | token contract |
 | contract:border-strong/bg | dark | `border-strong` #8E9288 | `bg` #161714 | 5.67 | ui (3) | pass | token contract |
 | contract:border-strong/surface | light | `border-strong` #6E6A62 | `surface` #F8F7F4 | 5.02 | ui (3) | pass | token contract |
@@ -629,15 +629,15 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 
 | Role | Light | Dark |
 |---|---|---|
-| `primary` | `cta` #1A1C19 | `cta` #EDEBE5 |
+| `primary` | `cta` #5A3D2B | `cta` #D6B892 |
 | `onPrimary` | `on-cta` #F8F7F4 | `on-cta` #161714 |
 | `primaryContainer` | `surface-sunken` #E8E5DE | `surface-sunken` #0E0F0D |
 | `onPrimaryContainer` | `text` #1A1C19 | `text` #EDEBE5 |
-| `inversePrimary` | `cta` (dark) #EDEBE5 | `cta` (light) #1A1C19 |
-| `secondary` | `accent` #4F6A43 | `accent` #A9C49A |
+| `inversePrimary` | `cta` (dark) #D6B892 | `cta` (light) #5A3D2B |
+| `secondary` | `accent` #3F6079 | `accent` #9CC0DD |
 | `onSecondary` | `on-accent` #F8F7F4 | `on-accent` #161714 |
 | `secondaryContainer` | `surface-sunken` #E8E5DE | `surface-sunken` #0E0F0D |
-| `onSecondaryContainer` | `accent` #4F6A43 | `accent` #A9C49A |
+| `onSecondaryContainer` | `accent` #3F6079 | `accent` #9CC0DD |
 | `tertiary` | `info` #295D8E | `info` #4BA8F0 |
 | `onTertiary` | `on-info` #FFFFFF | `on-info` #00041C |
 | `tertiaryContainer` | `surface-sunken` #E8E5DE | `surface-sunken` #0E0F0D |
@@ -652,7 +652,7 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | `onSurface` | `text` #1A1C19 | `text` #EDEBE5 |
 | `surfaceVariant` | `surface-sunken` #E8E5DE | `surface-sunken` #0E0F0D |
 | `onSurfaceVariant` | `text-muted` #5C6058 | `text-muted` #A9ADA3 |
-| `surfaceTint` | `cta` #1A1C19 | `cta` #EDEBE5 |
+| `surfaceTint` | `cta` #5A3D2B | `cta` #D6B892 |
 | `inverseSurface` | `text` #1A1C19 | `text` #EDEBE5 |
 | `inverseOnSurface` | `text-inverse` #F8F7F4 | `text-inverse` #161714 |
 | `outline` | `border-strong` #6E6A62 | `border-strong` #8E9288 |
@@ -673,8 +673,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 
 | Role | Light | Dark |
 |---|---|---|
-| `tint` | `accent` #4F6A43 | `accent` #A9C49A |
-| `prominentFill` | `cta` #1A1C19 | `cta` #EDEBE5 |
+| `tint` | `accent` #3F6079 | `accent` #9CC0DD |
+| `prominentFill` | `cta` #5A3D2B | `cta` #D6B892 |
 | `onProminent` | `on-cta` #F8F7F4 | `on-cta` #161714 |
 | `label` | `text` #1A1C19 | `text` #EDEBE5 |
 | `secondaryLabel` | `text-secondary` #3D413A | `text-secondary` #CBCDC4 |
@@ -694,14 +694,14 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 
 | Pair | Mode | Foreground | Background | Ratio | Role | AA | AAA | Control |
 |---|---|---|---|---:|---|---|---|---|
-| M3 onPrimary on primary | light | `onPrimary` #F8F7F4 | `primary` #1A1C19 | 16.01 | text | pass (4.5) | pass (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 onPrimary on primary | dark | `onPrimary` #161714 | `primary` #EDEBE5 | 15.09 | text | pass (4.5) | pass (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onPrimary on primary | light | `onPrimary` #F8F7F4 | `primary` #5A3D2B | 9.17 | text | pass (4.5) | pass (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onPrimary on primary | dark | `onPrimary` #161714 | `primary` #D6B892 | 9.53 | text | pass (4.5) | pass (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 onPrimaryContainer on primaryContainer | light | `onPrimaryContainer` #1A1C19 | `primaryContainer` #E8E5DE | 13.63 | text | pass (4.5) | pass (7) | FloatingActionButton content ([spec](https://m3.material.io/components/fab/specs)) |
 | M3 onPrimaryContainer on primaryContainer | dark | `onPrimaryContainer` #EDEBE5 | `primaryContainer` #0E0F0D | 16.11 | text | pass (4.5) | pass (7) | FloatingActionButton content ([spec](https://m3.material.io/components/fab/specs)) |
-| M3 onSecondary on secondary | light | `onSecondary` #F8F7F4 | `secondary` #4F6A43 | 5.64 | text | pass (4.5) | fail (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 onSecondary on secondary | dark | `onSecondary` #161714 | `secondary` #A9C49A | 9.47 | text | pass (4.5) | pass (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 onSecondaryContainer on secondaryContainer | light | `onSecondaryContainer` #4F6A43 | `secondaryContainer` #E8E5DE | 4.80 | text | pass (4.5) | fail (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
-| M3 onSecondaryContainer on secondaryContainer | dark | `onSecondaryContainer` #A9C49A | `secondaryContainer` #0E0F0D | 10.11 | text | pass (4.5) | pass (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 onSecondary on secondary | light | `onSecondary` #F8F7F4 | `secondary` #3F6079 | 6.20 | text | pass (4.5) | fail (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onSecondary on secondary | dark | `onSecondary` #161714 | `secondary` #9CC0DD | 9.42 | text | pass (4.5) | pass (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onSecondaryContainer on secondaryContainer | light | `onSecondaryContainer` #3F6079 | `secondaryContainer` #E8E5DE | 5.28 | text | pass (4.5) | fail (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 onSecondaryContainer on secondaryContainer | dark | `onSecondaryContainer` #9CC0DD | `secondaryContainer` #0E0F0D | 10.06 | text | pass (4.5) | pass (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
 | M3 onTertiary on tertiary | light | `onTertiary` #FFFFFF | `tertiary` #295D8E | 6.88 | text | pass (4.5) | fail (7) | role pair: info fill; no default Compose control paints it ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 onTertiary on tertiary | dark | `onTertiary` #00041C | `tertiary` #4BA8F0 | 7.88 | text | pass (4.5) | pass (7) | role pair: info fill; no default Compose control paints it ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 onTertiaryContainer on tertiaryContainer | light | `onTertiaryContainer` #295D8E | `tertiaryContainer` #E8E5DE | 5.47 | text | pass (4.5) | fail (7) | role pair: info container; no default Compose control paints it ([spec](https://m3.material.io/components/cards/specs)) |
@@ -716,20 +716,20 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | M3 onSurface on surface | dark | `onSurface` #EDEBE5 | `surface` #1F211D | 13.61 | text | pass (4.5) | pass (7) | TopAppBar title, ListItem headline ([spec](https://m3.material.io/components/lists/specs)) |
 | M3 onSurfaceVariant on surfaceVariant | light | `onSurfaceVariant` #5C6058 | `surfaceVariant` #E8E5DE | 5.10 | text | pass (4.5) | fail (7) | role pair: content on surfaceVariant ([spec](https://m3.material.io/components/cards/specs)) |
 | M3 onSurfaceVariant on surfaceVariant | dark | `onSurfaceVariant` #A9ADA3 | `surfaceVariant` #0E0F0D | 8.41 | text | pass (4.5) | pass (7) | role pair: content on surfaceVariant ([spec](https://m3.material.io/components/cards/specs)) |
-| M3 selected filter chip | light | `onSecondaryContainer` #4F6A43 | `secondaryContainer` #E8E5DE | 4.80 | text | pass (4.5) | fail (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
-| M3 selected filter chip | dark | `onSecondaryContainer` #A9C49A | `secondaryContainer` #0E0F0D | 10.11 | text | pass (4.5) | pass (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 selected filter chip | light | `onSecondaryContainer` #3F6079 | `secondaryContainer` #E8E5DE | 5.28 | text | pass (4.5) | fail (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 selected filter chip | dark | `onSecondaryContainer` #9CC0DD | `secondaryContainer` #0E0F0D | 10.06 | text | pass (4.5) | pass (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
 | M3 suggestion chip label | light | `onSurfaceVariant` #5C6058 | `background` #F8F7F4 | 5.99 | text | pass (4.5) | fail (7) | SuggestionChip label (transparent container) ([spec](https://m3.material.io/components/chips/specs)) |
 | M3 suggestion chip label | dark | `onSurfaceVariant` #A9ADA3 | `background` #161714 | 7.87 | text | pass (4.5) | pass (7) | SuggestionChip label (transparent container) ([spec](https://m3.material.io/components/chips/specs)) |
 | M3 inverseOnSurface on inverseSurface | light | `inverseOnSurface` #F8F7F4 | `inverseSurface` #1A1C19 | 16.01 | text | pass (4.5) | pass (7) | Snackbar message ([spec](https://m3.material.io/components/snackbar/specs)) |
 | M3 inverseOnSurface on inverseSurface | dark | `inverseOnSurface` #161714 | `inverseSurface` #EDEBE5 | 15.09 | text | pass (4.5) | pass (7) | Snackbar message ([spec](https://m3.material.io/components/snackbar/specs)) |
-| M3 inversePrimary on inverseSurface | light | `inversePrimary` #EDEBE5 | `inverseSurface` #1A1C19 | 14.39 | text | pass (4.5) | pass (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
-| M3 inversePrimary on inverseSurface | dark | `inversePrimary` #1A1C19 | `inverseSurface` #EDEBE5 | 14.39 | text | pass (4.5) | pass (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 inversePrimary on inverseSurface | light | `inversePrimary` #D6B892 | `inverseSurface` #1A1C19 | 9.09 | text | pass (4.5) | pass (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 inversePrimary on inverseSurface | dark | `inversePrimary` #5A3D2B | `inverseSurface` #EDEBE5 | 8.24 | text | pass (4.5) | pass (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
 | M3 dialog title | light | `onSurface` #1A1C19 | `surfaceContainerHigh` #FFFFFF | 17.15 | text | pass (4.5) | pass (7) | AlertDialog headline ([spec](https://m3.material.io/components/dialogs/specs)) |
 | M3 dialog title | dark | `onSurface` #EDEBE5 | `surfaceContainerHigh` #1F211D | 13.61 | text | pass (4.5) | pass (7) | AlertDialog headline ([spec](https://m3.material.io/components/dialogs/specs)) |
 | M3 dialog body | light | `onSurfaceVariant` #5C6058 | `surfaceContainerHigh` #FFFFFF | 6.42 | text | pass (4.5) | fail (7) | AlertDialog supporting text ([spec](https://m3.material.io/components/dialogs/specs)) |
 | M3 dialog body | dark | `onSurfaceVariant` #A9ADA3 | `surfaceContainerHigh` #1F211D | 7.10 | text | pass (4.5) | pass (7) | AlertDialog supporting text ([spec](https://m3.material.io/components/dialogs/specs)) |
-| M3 dialog action | light | `primary` #1A1C19 | `surfaceContainerHigh` #FFFFFF | 17.15 | text | pass (4.5) | pass (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
-| M3 dialog action | dark | `primary` #EDEBE5 | `surfaceContainerHigh` #1F211D | 13.61 | text | pass (4.5) | pass (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog action | light | `primary` #5A3D2B | `surfaceContainerHigh` #FFFFFF | 9.82 | text | pass (4.5) | pass (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog action | dark | `primary` #D6B892 | `surfaceContainerHigh` #1F211D | 8.60 | text | pass (4.5) | pass (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
 | M3 menu item | light | `onSurface` #1A1C19 | `surfaceContainer` #FFFFFF | 17.15 | text | pass (4.5) | pass (7) | DropdownMenu item label ([spec](https://m3.material.io/components/menus/specs)) |
 | M3 menu item | dark | `onSurface` #EDEBE5 | `surfaceContainer` #1F211D | 13.61 | text | pass (4.5) | pass (7) | DropdownMenu item label ([spec](https://m3.material.io/components/menus/specs)) |
 | M3 menu leading icon | light | `onSurfaceVariant` #5C6058 | `surfaceContainer` #FFFFFF | 6.42 | ui | pass (3) | n/a | DropdownMenu item icon ([spec](https://m3.material.io/components/menus/specs)) |
@@ -744,26 +744,26 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | M3 lowest container text | dark | `onSurface` #EDEBE5 | `surfaceContainerLowest` #0E0F0D | 16.11 | text | pass (4.5) | pass (7) | role pair: content on surfaceContainerLowest ([spec](https://m3.material.io/components/cards/specs)) |
 | M3 filled card text | light | `onSurface` #1A1C19 | `surfaceContainerHighest` #E8E5DE | 13.63 | text | pass (4.5) | pass (7) | Card (filled) content ([spec](https://m3.material.io/components/cards/specs)) |
 | M3 filled card text | dark | `onSurface` #EDEBE5 | `surfaceContainerHighest` #1F211D | 13.61 | text | pass (4.5) | pass (7) | Card (filled) content ([spec](https://m3.material.io/components/cards/specs)) |
-| M3 switch checked track on page | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
-| M3 switch checked track on page | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
-| M3 switch checked thumb | light | `onPrimary` #F8F7F4 | `primary` #1A1C19 | 16.01 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
-| M3 switch checked thumb | dark | `onPrimary` #161714 | `primary` #EDEBE5 | 15.09 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked track on page | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked track on page | dark | `primary` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked thumb | light | `onPrimary` #F8F7F4 | `primary` #5A3D2B | 9.17 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked thumb | dark | `onPrimary` #161714 | `primary` #D6B892 | 9.53 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked thumb | light | `outline` #6E6A62 | `surfaceContainerHighest` #E8E5DE | 4.27 | ui | pass (3) | n/a | Switch unchecked thumb ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked thumb | dark | `outline` #8E9288 | `surfaceContainerHighest` #1F211D | 5.11 | ui | pass (3) | n/a | Switch unchecked thumb ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked edge on page | light | `outline` #6E6A62 | `background` #F8F7F4 | 5.02 | ui | pass (3) | n/a | Switch unchecked track border ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked edge on page | dark | `outline` #8E9288 | `background` #161714 | 5.67 | ui | pass (3) | n/a | Switch unchecked track border ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked edge on surface | light | `outline` #6E6A62 | `surface` #FFFFFF | 5.38 | ui | pass (3) | n/a | Switch in a list row or sheet ([spec](https://m3.material.io/components/switch/specs)) |
 | M3 switch unchecked edge on surface | dark | `outline` #8E9288 | `surface` #1F211D | 5.11 | ui | pass (3) | n/a | Switch in a list row or sheet ([spec](https://m3.material.io/components/switch/specs)) |
-| M3 checkbox checked box | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
-| M3 checkbox checked box | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
-| M3 checkbox checkmark | light | `onPrimary` #F8F7F4 | `primary` #1A1C19 | 16.01 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
-| M3 checkbox checkmark | dark | `onPrimary` #161714 | `primary` #EDEBE5 | 15.09 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checked box | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checked box | dark | `primary` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checkmark | light | `onPrimary` #F8F7F4 | `primary` #5A3D2B | 9.17 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checkmark | dark | `onPrimary` #161714 | `primary` #D6B892 | 9.53 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
 | M3 checkbox unchecked edge | light | `onSurfaceVariant` #5C6058 | `background` #F8F7F4 | 5.99 | ui | pass (3) | n/a | Checkbox unchecked outline ([spec](https://m3.material.io/components/checkbox/specs)) |
 | M3 checkbox unchecked edge | dark | `onSurfaceVariant` #A9ADA3 | `background` #161714 | 7.87 | ui | pass (3) | n/a | Checkbox unchecked outline ([spec](https://m3.material.io/components/checkbox/specs)) |
 | M3 checkbox unchecked edge on surface | light | `onSurfaceVariant` #5C6058 | `surface` #FFFFFF | 6.42 | ui | pass (3) | n/a | Checkbox in a sheet or dialog ([spec](https://m3.material.io/components/checkbox/specs)) |
 | M3 checkbox unchecked edge on surface | dark | `onSurfaceVariant` #A9ADA3 | `surface` #1F211D | 7.10 | ui | pass (3) | n/a | Checkbox in a sheet or dialog ([spec](https://m3.material.io/components/checkbox/specs)) |
-| M3 radio selected | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
-| M3 radio selected | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 radio selected | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 radio selected | dark | `primary` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
 | M3 radio unselected | light | `onSurfaceVariant` #5C6058 | `background` #F8F7F4 | 5.99 | ui | pass (3) | n/a | RadioButton unselected ([spec](https://m3.material.io/components/radio-button/specs)) |
 | M3 radio unselected | dark | `onSurfaceVariant` #A9ADA3 | `background` #161714 | 7.87 | ui | pass (3) | n/a | RadioButton unselected ([spec](https://m3.material.io/components/radio-button/specs)) |
 | M3 segmented edge | light | `outline` #6E6A62 | `background` #F8F7F4 | 5.02 | ui | pass (3) | n/a | SegmentedButton outline ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
@@ -772,20 +772,20 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | M3 segmented idle label | dark | `onSurface` #EDEBE5 | `background` #161714 | 15.09 | text | pass (4.5) | pass (7) | SegmentedButton unselected label ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
 | M3 segmented selected face | light | `secondaryContainer` #E8E5DE | `background` #F8F7F4 | 1.17 | decorative | exempt (0) | exempt | SegmentedButton selected container; the check icon marks the selected segment; the container tint is a second cue ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
 | M3 segmented selected face | dark | `secondaryContainer` #0E0F0D | `background` #161714 | 1.06 | decorative | exempt (0) | exempt | SegmentedButton selected container; the check icon marks the selected segment; the container tint is a second cue ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
-| M3 slider active track | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
-| M3 slider active track | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
-| M3 slider active on inactive track | light | `primary` #1A1C19 | `secondaryContainer` #E8E5DE | 13.63 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
-| M3 slider active on inactive track | dark | `primary` #EDEBE5 | `secondaryContainer` #0E0F0D | 16.11 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active track | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active track | dark | `primary` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active on inactive track | light | `primary` #5A3D2B | `secondaryContainer` #E8E5DE | 7.81 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active on inactive track | dark | `primary` #D6B892 | `secondaryContainer` #0E0F0D | 10.18 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
 | M3 slider inactive track | light | `secondaryContainer` #E8E5DE | `background` #F8F7F4 | 1.17 | decorative | exempt (0) | exempt | Slider inactive track; the thumb and the active track carry the value; the inactive track is the remainder ([spec](https://m3.material.io/components/sliders/specs)) |
 | M3 slider inactive track | dark | `secondaryContainer` #0E0F0D | `background` #161714 | 1.06 | decorative | exempt (0) | exempt | Slider inactive track; the thumb and the active track carry the value; the inactive track is the remainder ([spec](https://m3.material.io/components/sliders/specs)) |
-| M3 progress indicator | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
-| M3 progress indicator | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
+| M3 progress indicator | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
+| M3 progress indicator | dark | `primary` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
 | M3 field text | light | `onSurface` #1A1C19 | `surfaceContainerHighest` #E8E5DE | 13.63 | text | pass (4.5) | pass (7) | TextField (filled) input text ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field text | dark | `onSurface` #EDEBE5 | `surfaceContainerHighest` #1F211D | 13.61 | text | pass (4.5) | pass (7) | TextField (filled) input text ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field label | light | `onSurfaceVariant` #5C6058 | `surfaceContainerHighest` #E8E5DE | 5.10 | text | pass (4.5) | fail (7) | TextField (filled) label and placeholder ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field label | dark | `onSurfaceVariant` #A9ADA3 | `surfaceContainerHighest` #1F211D | 7.10 | text | pass (4.5) | pass (7) | TextField (filled) label and placeholder ([spec](https://m3.material.io/components/text-fields/specs)) |
-| M3 field focus indicator | light | `primary` #1A1C19 | `surfaceContainerHighest` #E8E5DE | 13.63 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
-| M3 field focus indicator | dark | `primary` #EDEBE5 | `surfaceContainerHighest` #1F211D | 13.61 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field focus indicator | light | `primary` #5A3D2B | `surfaceContainerHighest` #E8E5DE | 7.81 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field focus indicator | dark | `primary` #D6B892 | `surfaceContainerHighest` #1F211D | 8.60 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field idle indicator | light | `onSurfaceVariant` #5C6058 | `surfaceContainerHighest` #E8E5DE | 5.10 | ui | pass (3) | n/a | TextField (filled) unfocused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field idle indicator | dark | `onSurfaceVariant` #A9ADA3 | `surfaceContainerHighest` #1F211D | 7.10 | ui | pass (3) | n/a | TextField (filled) unfocused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 field error text | light | `error` #AE0000 | `background` #F8F7F4 | 7.00 | text | pass (4.5) | pass (7) | TextField supporting text in error ([spec](https://m3.material.io/components/text-fields/specs)) |
@@ -794,16 +794,16 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | M3 outlined field edge | dark | `outline` #8E9288 | `background` #161714 | 5.67 | ui | pass (3) | n/a | OutlinedTextField border ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 outlined field text | light | `onSurface` #1A1C19 | `background` #F8F7F4 | 16.01 | text | pass (4.5) | pass (7) | OutlinedTextField input text ([spec](https://m3.material.io/components/text-fields/specs)) |
 | M3 outlined field text | dark | `onSurface` #EDEBE5 | `background` #161714 | 15.09 | text | pass (4.5) | pass (7) | OutlinedTextField input text ([spec](https://m3.material.io/components/text-fields/specs)) |
-| M3 text button label | light | `primary` #1A1C19 | `background` #F8F7F4 | 16.01 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 text button label | dark | `primary` #EDEBE5 | `background` #161714 | 15.09 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 text button on surface | light | `primary` #1A1C19 | `surface` #FFFFFF | 17.15 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 text button on surface | dark | `primary` #EDEBE5 | `surface` #1F211D | 13.61 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button label | light | `primary` #5A3D2B | `background` #F8F7F4 | 9.17 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button label | dark | `primary` #D6B892 | `background` #161714 | 9.53 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button on surface | light | `primary` #5A3D2B | `surface` #FFFFFF | 9.82 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button on surface | dark | `primary` #D6B892 | `surface` #1F211D | 8.60 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 outlined button edge | light | `outlineVariant` #DCD8CF | `background` #F8F7F4 | 1.32 | decorative | exempt (0) | exempt | OutlinedButton border (ButtonDefaults.outlinedButtonBorder reads outlineVariant); SC 1.4.11 does not require a boundary on a button its text label identifies; the label is measured as text-button rows ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 outlined button edge | dark | `outlineVariant` #343730 | `background` #161714 | 1.48 | decorative | exempt (0) | exempt | OutlinedButton border (ButtonDefaults.outlinedButtonBorder reads outlineVariant); SC 1.4.11 does not require a boundary on a button its text label identifies; the label is measured as text-button rows ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 divider | light | `outlineVariant` #DCD8CF | `background` #F8F7F4 | 1.32 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
 | M3 divider | dark | `outlineVariant` #343730 | `background` #161714 | 1.48 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
-| M3 surface tint | light | `surfaceTint` #1A1C19 | `surface` #FFFFFF | 17.15 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
-| M3 surface tint | dark | `surfaceTint` #EDEBE5 | `surface` #1F211D | 13.61 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
+| M3 surface tint | light | `surfaceTint` #5A3D2B | `surface` #FFFFFF | 9.82 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
+| M3 surface tint | dark | `surfaceTint` #D6B892 | `surface` #1F211D | 8.60 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
 | M3 bright surface text | light | `onSurface` #1A1C19 | `surfaceBright` #FFFFFF | 17.15 | text | pass (4.5) | pass (7) | content on surfaceBright ([spec](https://m3.material.io/components/cards/specs)) |
 | M3 bright surface text | dark | `onSurface` #EDEBE5 | `surfaceBright` #1F211D | 13.61 | text | pass (4.5) | pass (7) | content on surfaceBright ([spec](https://m3.material.io/components/cards/specs)) |
 | M3 dim surface text | light | `onSurface` #1A1C19 | `surfaceDim` #E8E5DE | 13.63 | text | pass (4.5) | pass (7) | content on surfaceDim ([spec](https://m3.material.io/components/cards/specs)) |
@@ -833,22 +833,22 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | SwiftUI tertiaryLabel on secondary | dark | `tertiaryLabel` #A9ADA3 | `secondaryBackground` #1F211D | 7.10 | text | pass (4.5) | pass (7) | footnote in a sheet (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
 | SwiftUI tertiaryLabel on tertiary | light | `tertiaryLabel` #5C6058 | `tertiaryBackground` #E8E5DE | 5.10 | text | pass (4.5) | fail (7) | footnote in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
 | SwiftUI tertiaryLabel on tertiary | dark | `tertiaryLabel` #A9ADA3 | `tertiaryBackground` #0E0F0D | 8.41 | text | pass (4.5) | pass (7) | footnote in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint text on background | light | `tint` #4F6A43 | `background` #F8F7F4 | 5.64 | text | pass (4.5) | fail (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint text on background | dark | `tint` #A9C49A | `background` #161714 | 9.47 | text | pass (4.5) | pass (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint text on secondary | light | `tint` #4F6A43 | `secondaryBackground` #FFFFFF | 6.04 | text | pass (4.5) | fail (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint text on secondary | dark | `tint` #A9C49A | `secondaryBackground` #1F211D | 8.54 | text | pass (4.5) | pass (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint on selected rail well | light | `tint` #4F6A43 | `secondaryBackground + tint at 16%` #E3E7E1 | 4.83 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI tint on selected rail well | dark | `tint` #A9C49A | `secondaryBackground + tint at 16%` #353B31 | 6.05 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Toggle on track | light | `tint` #4F6A43 | `background` #F8F7F4 | 5.64 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Toggle on track | dark | `tint` #A9C49A | `background` #161714 | 9.47 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Toggle on track in a sheet | light | `tint` #4F6A43 | `secondaryBackground` #FFFFFF | 6.04 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Toggle on track in a sheet | dark | `tint` #A9C49A | `secondaryBackground` #1F211D | 8.54 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Slider minimum track | light | `tint` #4F6A43 | `background` #F8F7F4 | 5.64 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI Slider minimum track | dark | `tint` #A9C49A | `background` #161714 | 9.47 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI prominent button label | light | `onProminent` #F8F7F4 | `prominentFill` #1A1C19 | 16.01 | text | pass (4.5) | pass (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI prominent button label | dark | `onProminent` #161714 | `prominentFill` #EDEBE5 | 15.09 | text | pass (4.5) | pass (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI prominent button face | light | `prominentFill` #1A1C19 | `background` #F8F7F4 | 16.01 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
-| SwiftUI prominent button face | dark | `prominentFill` #EDEBE5 | `background` #161714 | 15.09 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on background | light | `tint` #3F6079 | `background` #F8F7F4 | 6.20 | text | pass (4.5) | fail (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on background | dark | `tint` #9CC0DD | `background` #161714 | 9.42 | text | pass (4.5) | pass (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on secondary | light | `tint` #3F6079 | `secondaryBackground` #FFFFFF | 6.64 | text | pass (4.5) | fail (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on secondary | dark | `tint` #9CC0DD | `secondaryBackground` #1F211D | 8.50 | text | pass (4.5) | pass (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint on selected rail well | light | `tint` #3F6079 | `secondaryBackground + tint at 16%` #E0E6EA | 5.26 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint on selected rail well | dark | `tint` #9CC0DD | `secondaryBackground + tint at 16%` #333A3C | 6.04 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track | light | `tint` #3F6079 | `background` #F8F7F4 | 6.20 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track | dark | `tint` #9CC0DD | `background` #161714 | 9.42 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track in a sheet | light | `tint` #3F6079 | `secondaryBackground` #FFFFFF | 6.64 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track in a sheet | dark | `tint` #9CC0DD | `secondaryBackground` #1F211D | 8.50 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Slider minimum track | light | `tint` #3F6079 | `background` #F8F7F4 | 6.20 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Slider minimum track | dark | `tint` #9CC0DD | `background` #161714 | 9.42 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button label | light | `onProminent` #F8F7F4 | `prominentFill` #5A3D2B | 9.17 | text | pass (4.5) | pass (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button label | dark | `onProminent` #161714 | `prominentFill` #D6B892 | 9.53 | text | pass (4.5) | pass (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button face | light | `prominentFill` #5A3D2B | `background` #F8F7F4 | 9.17 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button face | dark | `prominentFill` #D6B892 | `background` #161714 | 9.53 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
 | SwiftUI destructive on background | light | `destructive` #AE0000 | `background` #F8F7F4 | 7.00 | text | pass (4.5) | pass (7) | Button(role: .destructive), error text (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
 | SwiftUI destructive on background | dark | `destructive` #FC8080 | `background` #161714 | 7.31 | text | pass (4.5) | pass (7) | Button(role: .destructive), error text (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
 | SwiftUI destructive on secondary | light | `destructive` #AE0000 | `secondaryBackground` #FFFFFF | 7.50 | text | pass (4.5) | pass (7) | destructive action in a sheet or confirmation dialog (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |

@@ -1,10 +1,9 @@
 'use client';
 import { lazy, Suspense } from 'react';
-import { tv } from 'tailwind-variants';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
-import { useSearchField, type SearchFieldProps } from './search-bar-field';
-import { DEFAULT_SEARCH_BAR, SemanticSearchBarFrame } from './SemanticSearchBar';
+import type { SearchFieldProps } from './search-bar-field';
+import { SemanticSearchBar } from './SemanticSearchBar';
 
 // The labs face brings the neon recipe and the tone tables; it loads only
 // when a caller asks for `variant="neon"`.
@@ -25,25 +24,11 @@ export interface SearchBarProps extends SearchFieldProps {
   preset?: Preset;
 }
 
-// The kit's search field: the field face from control-look.ts with the
-// magnifier inside its leading edge and a 44px clear button inside the
-// trailing edge. Caller classes merge against these defaults; fixed layouts
-// that never pass a class use SemanticSearchBar and skip the merge engine.
-const searchBar = /*#__PURE__*/ tv({ slots: DEFAULT_SEARCH_BAR });
-
-function KitSearchBar({ className, ...field }: SearchBarProps) {
-  const render = useSearchField(field);
-  const s = searchBar();
-  return <SemanticSearchBarFrame root={s.root({ className })} glyph={s.glyph()} input={s.input()} clear={s.clear()} field={render} />;
-}
-
 export function SearchBar(props: SearchBarProps) {
-  if (props.variant === 'neon') {
-    return (
-      <Suspense fallback={null}>
-        <SearchBarExtended {...props} />
-      </Suspense>
-    );
-  }
-  return <KitSearchBar {...props} />;
+  if (props.variant !== 'neon' && !props.className) return <SemanticSearchBar {...props} />;
+  return (
+    <Suspense fallback={<SemanticSearchBar {...props} />}>
+      <SearchBarExtended {...props} />
+    </Suspense>
+  );
 }
