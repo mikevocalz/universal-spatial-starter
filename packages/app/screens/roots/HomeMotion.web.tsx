@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
 import { View } from '@acme/ui/tw';
-import { homeChapterToneAt, type HomeChapterTone } from './home-chapter-tone';
+import { homeChapterReadingLine, homeChapterToneAt, type HomeChapterTone } from './home-chapter-tone';
 
 type Runtime = typeof import('./home-motion-kinetrell.web');
 type Playing = { revert(): void };
@@ -139,11 +139,15 @@ export function HomeChapterBackdrop({ children }: { children: ReactNode }) {
 
     function sync(animate: boolean) {
       if (!node) return;
+      const scroller = document.scrollingElement;
+      const remainingScroll = scroller && scroller.scrollHeight > scroller.clientHeight
+        ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+        : Number.POSITIVE_INFINITY;
       const next = homeChapterToneAt(
         chapters.length,
         (index) => chapters[index]!.getBoundingClientRect().top,
         (index) => chapters[index]?.dataset.atelierChapter,
-        window.innerHeight * 0.52,
+        homeChapterReadingLine(window.innerHeight, remainingScroll),
       );
       if (next === tone) return;
       const from = getComputedStyle(node).backgroundColor;

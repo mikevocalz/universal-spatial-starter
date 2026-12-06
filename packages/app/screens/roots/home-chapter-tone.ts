@@ -1,5 +1,11 @@
 export type HomeChapterTone = 'paper' | 'linen' | 'walnut';
 
+export function homeChapterReadingLine(viewportHeight: number, remainingScroll: number) {
+  // Let the reading line reach the bottom of the viewport as the page runs
+  // out of scroll room, so a short last chapter can still change the tone.
+  return Math.max(viewportHeight * 0.52, viewportHeight - Math.max(0, remainingScroll));
+}
+
 export function homeChapterToneAt(
   count: number,
   topAt: (index: number) => number,
