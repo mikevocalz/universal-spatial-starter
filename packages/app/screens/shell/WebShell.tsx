@@ -113,14 +113,14 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       {/* The solid button look from the kit's look constants; LinkButton would bring its labs corner-cut face into every route. */}
       <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
       <Header className={`atelier-masthead sticky top-0 z-30 border-b border-border bg-surface-sunken ${compact ? 'is-compact' : ''}`}>
-        <View className={`atelier-masthead-row ${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
+        <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
           <View className="flex-row items-center gap-2">
             <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
               <Menu size={22} strokeWidth={1.6} aria-hidden />
             </Pressable>
             <View className="items-start gap-1.5">
               <Brand />
-              <Text className="atelier-strapline hidden font-sans text-xs font-medium text-text-muted md:block">{navigationCopy.strapline}</Text>
+              <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
             </View>
           </View>
           <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
