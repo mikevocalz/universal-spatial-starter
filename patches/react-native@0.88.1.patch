@@ -169,7 +169,7 @@ diff --git a/scripts/spm/spm-utils.js b/scripts/spm/spm-utils.js
 index fc53136..cbbb2a3 100644
 --- a/scripts/spm/spm-utils.js
 +++ b/scripts/spm/spm-utils.js
-@@ -587,6 +587,21 @@ function buildPerAppHeaderTree(
+@@ -587,6 +587,24 @@ function buildPerAppHeaderTree(
      path.join(appRoot, 'build', 'generated', 'ios', 'ReactCodegen'),
    );
 
@@ -181,6 +181,9 @@ index fc53136..cbbb2a3 100644
 +    // Leave its symlink available without claiming it in a competing map.
 +    .filter(name => name !== 'ReactAppDependencyProvider/RCTAppDependencyProvider.h')
 +    .filter(name => name !== 'RCTAppDependencyProvider.h')
++    // Screens supplies its own umbrella via forwarding headers. A second
++    // claim here hides those headers from Expo Router's Swift Clang import.
++    .filter(name => !name.startsWith('RNScreens' + path.sep))
 +    .sort()
 +    .map(name => '  textual header ' + JSON.stringify(name));
 +  fs.writeFileSync(
