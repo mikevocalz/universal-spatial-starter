@@ -21,6 +21,7 @@ export interface Link {
 }
 
 export interface ApprovedModel {
+  readonly boundsMm?: { width: number; height: number; depth: number };
   readonly id: string;
   readonly title: string;
   readonly url: string;
@@ -144,7 +145,10 @@ export function approvedModel(model: unknown): ApprovedModel | null {
   if (!isDoc(model) || model.status !== 'approved') return null;
   const url = text(model.url);
   if (!/^https:\/\//.test(url)) return null;
+  const bounds = isDoc(model.boundsMm) ? model.boundsMm : {};
+  const width = num(bounds.width, 0), height = num(bounds.height, 0), depth = num(bounds.depth, 0);
   return {
+    ...(width > 0 && height > 0 && depth > 0 ? { boundsMm: { width, height, depth } } : {}),
     id: idText(model.id),
     title: text(model.title),
     url,
