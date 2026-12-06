@@ -94,19 +94,18 @@ html { scroll-padding-top: 4rem; }
   .atelier-masthead .atelier-masthead-row { transition: none; }
 }
 
-/* Keep the entire catalog strip in one row, including on a narrow phone.
-   The native-web button host otherwise applies display:flex to hidden controls. */
-.atelier-catalog-tools { display: flex; flex-flow: row nowrap; }
-.atelier-catalog-field { min-width: 0; }
-.atelier-catalog-field input { min-width: 0; }
-@media (max-width: 767px) {
-  .atelier-catalog-tools .atelier-density-choice.is-selected,
-  .atelier-catalog-tools .atelier-catalog-reset:not(.is-active),
-  .atelier-catalog-tools .atelier-reset-label { display: none; }
-  .atelier-catalog-tools .atelier-catalog-reset.is-active { width: 36px; flex-shrink: 0; }
-  .atelier-catalog-field input { padding-left: 2rem; padding-right: .25rem; }
-  .atelier-catalog-field [aria-label="Clear search"] { display: none; }
-}
-@media (min-width: 768px) {
-  .atelier-catalog-tools .atelier-reset-glyph { display: none; }
+/* Important utilities in this project override RNW. Use the earlier base
+   layer for the narrow toolbar's exceptions to shared button/input utilities. */
+@layer base {
+  @media (max-width: 767px) {
+    .atelier-catalog-tools .atelier-density-choice.is-selected,
+    .atelier-catalog-tools .atelier-catalog-reset:not(.is-active),
+    .atelier-catalog-tools .atelier-reset-label,
+    .atelier-catalog-field [aria-label="Clear search"] { display: none !important; }
+    .atelier-catalog-tools .atelier-catalog-reset.is-active { width: 36px; flex-shrink: 0; }
+    .atelier-catalog-field input { min-width: 0; padding-left: 2.25rem !important; padding-right: .25rem !important; }
+  }
+  @media (min-width: 768px) {
+    .atelier-catalog-tools .atelier-reset-glyph { display: none !important; }
+  }
 }
