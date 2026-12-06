@@ -2,14 +2,17 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
+import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
+import { Button } from '@acme/ui/Button';
 import { SearchBar } from '@acme/ui/SearchBar';
 import type { ProductDetail } from '../../storefront/product-detail';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
-import { H1, P, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
-import { CatalogCategoryChips, CatalogFeedback } from './catalog-feedback-entry';
+import { CatalogFeedback } from './catalog-feedback-entry';
 
+const FilterDialog = lazy(() => import('@acme/ui/ResponsiveDialog').then(m => ({ default: m.ResponsiveDialog })));
 const loadGrid = () => import('./CatalogGrid');
 const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
 
@@ -20,14 +23,25 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 ];
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly mode?: CatalogSearchMode | undefined; readonly status: 'loading' | 'ready' | 'error' };
-type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
+type PageState = { readonly total?: number | undefined; readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly mode?: CatalogSearchMode | undefined; readonly status: 'loading' | 'ready' | 'error' };
+type CatalogState = { spacious: boolean; filtersOpen: boolean; draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
-export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { title?: string; defaultOrder?: CatalogOrder | 'relevance' }) {
+function orderForQuery(query: string, previous: Filters, browseOrder: CatalogOrder): CatalogSearchOrder {
+  if (!query && previous.order === 'relevance') return browseOrder;
+  if (query && !previous.query && previous.order === browseOrder) return 'relevance';
+  return previous.order;
+}
+
+export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
+
+export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
+  const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: { ...INITIAL_FILTERS, order: browseOrder }, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
+  const spacious = useStore(store, s => s.spacious);
+  const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
   const page = useStore(store, (s) => s.page);
@@ -40,12 +54,13 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     // Start the list's module with the first request instead of after it.
     void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
+    if (initial) return;
     void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories()).then(
       (next) => { if (current) store.setState({ categories: next }); },
       () => { /* Category availability cannot hide the catalog. */ },
     );
     return () => { current = false; };
-  }, [store]);
+  }, [initial, store]);
 
   useEffect(() => {
     let current = true;
@@ -54,7 +69,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
       catalogPage({ ...request.filters, offset }, surface),
     ).then(
-      ({ products, nextOffset, mode }) => {
+      ({ products, nextOffset, mode, total }) => {
         if (current && store.getState().request === request && mode && offset === 0) {
           void import('@acme/analytics/client').then(({ analytics }) => {
             if (current && store.getState().request === request) {
@@ -64,7 +79,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
         }
         if (current && store.getState().request === request) store.setState(({ page: previous }) => {
           const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.content.handle, product]));
-          return { page: { products: [...entries.values()], nextOffset, mode, status: 'ready' } };
+          return { page: { products: [...entries.values()], nextOffset, mode, total, status: 'ready' } };
         });
       },
       () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
@@ -81,7 +96,10 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
   const search = () => {
     const query = draft.trim();
     if (query.length === 1) return;
-    if (query !== filters.query || page.status === 'error') apply({ query, ...(query && !filters.query ? { order: 'relevance' } : {}) });
+    if (query !== filters.query || page.status === 'error') {
+      onResultsQueryChange?.(query);
+      apply({ query, order: orderForQuery(query, filters, browseOrder) });
+    }
   };
   const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS] : SORTS;
   // Search-as-you-type uses the same URL-safe input, filter controls and result
@@ -91,56 +109,107 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     if (query.length === 1 || query === filters.query) return;
     const timer = setTimeout(() => {
       const next = store.getState().request.filters;
-      if (next.query !== query) store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, ...(query && !next.query ? { order: 'relevance' } : {}) }, offset: 0 } });
+      if (next.query !== query) {
+        onResultsQueryChange?.(query);
+        store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, order: orderForQuery(query, next, browseOrder) }, offset: 0 } });
+      }
     }, 360);
     return () => clearTimeout(timer);
-  }, [draft, filters.query, store]);
+  }, [draft, filters.query, browseOrder, onResultsQueryChange, store]);
 
+  const field = <SearchBar
+    aria-label={catalogCopy.searchLabel}
+    placeholder={discovery || resultsQuery ? catalogCopy.searchLabel : 'Search'}
+    value={draft}
+    maxLength={120}
+    onChangeText={next => {
+      store.setState({ draft: next.slice(0, 120) });
+      if (next.trim().length < 2 && filters.query) {
+        onResultsQueryChange?.('');
+        apply({ query: '', order: orderForQuery('', filters, browseOrder) });
+      }
+    }}
+    onSubmit={search}
+  />;
+  const clearFilters = () => apply({ categoryId: '' });
+  const clearSearchAndFilters = () => {
+    onResultsQueryChange?.('');
+    store.setState({ draft: '' });
+    apply({ query: '', categoryId: '', order: browseOrder });
+  };
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
-      <SearchBar
-        aria-label={catalogCopy.searchLabel}
-        placeholder={catalogCopy.searchLabel}
-        value={draft}
-        maxLength={120}
-        onChangeText={(next) => {
-          store.setState({ draft: next.slice(0, 120) });
-          if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
-        }}
-        onSubmit={search}
-      />
-      <View className="gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
-        {categories.length > 0 ? (
-          <Suspense fallback={null}>
-            <CatalogCategoryChips categories={categories} selected={filters.categoryId} onSelect={(categoryId) => apply({ categoryId })} />
-          </Suspense>
-        ) : null}
-        <View className="w-full max-w-44 lg:shrink-0">
-          <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
-            options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
-            onValueChange={(value) => {
-              const sort = sortOptions.find(({ id }) => id === value);
-              if (sort && sort.id !== filters.order) apply({ order: sort.id });
-            }}
-          />
+      {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{resultsQuery !== undefined ? (filters.query ? 'Search results for “' + filters.query + '”' : 'Search results') : title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
+      {discovery ? <View className="w-full max-w-3xl">{field}</View> : null}
+      {discovery ? (
+        <View className="gap-6 border-t border-border pt-5 md:flex-row md:items-start md:gap-12">
+          {categories.length > 0 ? <View className="gap-2 md:w-56">
+            <H2 className="my-0 font-display text-base font-semibold text-text">Browse by category</H2>
+            <View className="flex-row flex-wrap gap-x-4 md:flex-col">
+            {categories.map(category => <Pressable key={category.id} role="button" aria-pressed={filters.categoryId === category.id}
+              onPress={() => apply({ categoryId: filters.categoryId === category.id ? '' : category.id })}
+              className="min-h-11 flex-row items-center justify-between gap-3 border-b border-border">
+              <Text className={filters.categoryId === category.id ? "font-semibold text-accent" : "text-text"}>{category.name}</Text>
+              <ArrowRight size={16} className="text-text-muted" aria-hidden />
+            </Pressable>)}
+            </View>
+          </View> : null}
+          <View className="min-w-0 flex-1 gap-4">
+            <H2 accessibilityLiveRegion="polite" className="my-0 font-display text-xl font-semibold text-text">
+              {filters.query ? `Results for “${filters.query}”` : filters.categoryId ? categories.find(c => c.id === filters.categoryId)?.name : 'Pieces to explore'}
+            </H2>
+            {page.products.length > 0 ? <Suspense fallback={null}><CatalogGrid products={filtered ? page.products : page.products.slice(0, 4)} discovery /></Suspense> : null}
+          </View>
         </View>
-      </View>
-      {page.products.length > 0 ? (
-        <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
-      ) : null}
+      ) : (
+        <>
+          <View role="group" aria-label="Catalog tools" className="atelier-catalog-tools w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
+            <View className={`atelier-catalog-field min-w-0 flex-1 md:max-w-sm ${draft ? 'has-query' : ''}`}>{field}</View>
+            <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
+              <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
+            </Pressable>
+            <Pressable role="button" aria-label="Clear filters" disabled={!filters.categoryId} onPress={clearFilters} className={`atelier-catalog-reset ${filters.categoryId ? 'is-active' : ''} h-11 items-center justify-center`}>
+              <View className="atelier-reset-glyph md:hidden"><X size={16} aria-hidden className="text-text"/></View>
+              <Text className={`atelier-reset-label ${filters.categoryId ? 'text-text underline' : 'text-text-muted'}`}>Clear filters</Text>
+            </Pressable>
+            <View className="min-w-7 shrink-0 items-center md:ml-auto">
+              <Text accessibilityLiveRegion="polite" aria-label={page.total !== undefined ? page.total + ' results' : undefined} className="font-sans text-xs tabular-nums text-text-muted md:text-sm">{page.status === 'loading' ? '…' : page.total ?? page.products.length}<Text className="hidden md:inline"> results</Text></Text>
+            </View>
+            <View aria-label="Grid view" role="group" className="shrink-0 flex-row items-center">
+              {[false, true].map(large => {
+                const Icon = large ? Columns2 : LayoutGrid;
+                return <Pressable key={String(large)} role="button" aria-label={large ? 'Large grid' : 'Compact grid'} aria-pressed={spacious === large} onPress={() => store.setState({ spacious: large })} className={`atelier-density-choice ${spacious === large ? 'is-selected hidden md:flex bg-surface-raised' : 'flex'} h-11 w-11 items-center justify-center rounded-control`}>
+                  <Icon size={20} className="text-text" aria-hidden />
+                </Pressable>;
+              })}
+            </View>
+            <View className="shrink-0"><FixedSemanticSelect compact label={catalogCopy.sortLabel} value={filters.order}
+              options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
+              onValueChange={value => { const option = sortOptions.find(item => item.id === value); if (option) apply({ order: option.id }); }} /></View>
+          </View>
+          {filtersOpen ? <Suspense fallback={null}><FilterDialog open title="Filter furniture" onClose={() => store.setState({ filtersOpen: false })}>
+            <View className="gap-4">
+              {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">Loading categories…</Text> : null}
+              <FixedSemanticSelect label="Category" value={filters.categoryId} options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} onValueChange={categoryId => apply({ categoryId })} />
+              {filters.categoryId ? <Button variant="outline" title="Clear filters" onPress={clearFilters} /> : null}
+              <Button title="Show results" onPress={() => store.setState({ filtersOpen: false })} />
+            </View>
+          </FilterDialog></Suspense> : null}
+          {page.products.length > 0 ? <Suspense fallback={null}><CatalogGrid products={page.products} spacious={spacious} /></Suspense> : null}
+        </>
+      )}
       {shortQuery ? <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.minimumQuery}</P> : null}
       {page.status === 'ready' && page.mode === 'postgres' ? (
         <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.basicSearch}</P>
       ) : null}
-      {page.status === 'ready' && filters.query && page.products.length > 0 ? (
+      {discovery && page.status === 'ready' && filters.query && page.products.length > 0 ? (
         <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.resultCount(page.products.length)}</P>
       ) : null}
       {page.status === 'loading' ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.loading}</P> : null}
-      {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || page.nextOffset !== null)) ? (
+      {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || (page.nextOffset !== null && (!discovery || filtered)))) ? (
         <Suspense fallback={null}>
           <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
-            onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); }}
+            onClear={clearSearchAndFilters}
             onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
         </Suspense>
       ) : null}

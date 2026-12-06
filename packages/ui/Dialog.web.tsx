@@ -69,7 +69,7 @@ function OpenDialog({
     return () => {
       unlock();
       if (el.open) el.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 

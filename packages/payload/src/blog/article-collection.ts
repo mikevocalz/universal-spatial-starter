@@ -1,3 +1,5 @@
+import { readRevalidateEnv } from '../env.ts';
+import { revalidateProductHooks } from '../storefront/revalidate.ts';
 import type { CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, isAdmin, nobody, hasRole, CONTENT_EDITORS } from '../access/helpers.ts';
 import { kebabSlug } from '../fields/slug.ts';
@@ -8,6 +10,8 @@ import { approveJournalRevision, journalPublishGate } from './editorial.ts';
 // Journal stories. Editors save drafts; a publisher approves one revision and
 // can publish only that revision (editorial.ts). Any later edit needs a new
 // approval. The storefront reads published snapshots through public-query.ts.
+const revalidate = revalidateProductHooks(() => readRevalidateEnv(process.env), fetch, 'journal');
+
 export const JournalPosts: CollectionConfig = {
   slug: 'blog-posts',
   labels: { singular: 'Journal story', plural: 'Journal stories' },
@@ -52,5 +56,5 @@ export const JournalPosts: CollectionConfig = {
       admin:{ description:'Close comments on this story. Existing comments stay visible.' } },
   ],
   endpoints: [approveJournalRevision, journalAssistEndpoint],
-  hooks: { beforeChange: [journalPublishGate] },
+  hooks: { beforeChange: [journalPublishGate], afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
 };

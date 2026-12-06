@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./storefront/published": "./src/storefront/published.ts",
     "./config": "./src/payload.config.ts",
     "./access": "./src/access/helpers.ts",
     "./roles": "./src/access/roles.ts",

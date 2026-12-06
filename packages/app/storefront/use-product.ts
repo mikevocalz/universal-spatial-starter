@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { fetchProductDocument, type Load } from '../content/load';
 import { contentOrigin } from '../content/origin';
 import { commerceConfig } from './commerce-env';

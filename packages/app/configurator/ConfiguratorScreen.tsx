@@ -15,6 +15,7 @@ import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
+import { authoredFinish } from './authored-finish';
 import { useRoomModel } from '../ar/use-room-model';
 import { XrViewLink } from '../screens/XrViewLink';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
@@ -93,8 +94,11 @@ function Configurator({ detail, product, requested }: { detail: ProductDetail; p
 
   // Mapping rows name Medusa option value ids (`optval_…`) or, before M6, the value itself; both match.
   const options = useMemo(() => variantOptionsFor(variant), [variant]);
-  const slots = useMemo<SlotTexture[]>(() => slotTexturesForVariant(product.materialMappings, options, tileUrl), [product.materialMappings, options]);
-  const pickedHasTile = mappingsForVariant(product.materialMappings, options).some((m) => tileUrl(m) !== null);
+  const activeMappings = useMemo(() => mappingsForVariant(product.materialMappings, options), [product.materialMappings, options]);
+  const slots = useMemo<SlotTexture[]>(() => slotTexturesForVariant(product.materialMappings, options, tileUrl).map(binding => ({
+    ...binding, tint: authoredFinish(product.model.url, activeMappings.find(row => row.slot === binding.slot)),
+  })), [activeMappings, product.model.url, product.materialMappings, options]);
+  const pickedHasTile = activeMappings.some(mapping => tileUrl(mapping) !== null);
 
   const morph = finishMorphTarget(product.model.materialSlots, chosen);
   const params = useMemo<ConfiguratorParams>(

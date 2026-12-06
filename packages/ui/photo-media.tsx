@@ -8,6 +8,7 @@ export interface PhotoSource {
   readonly src: number | string | { readonly src: string; readonly width: number; readonly height: number };
   /** A tiny data URL, shown blurred until the photo decodes. */
   readonly placeholder: string;
+  readonly unoptimized?: boolean;
 }
 
 export interface PhotoProps {
@@ -34,6 +35,7 @@ export function PhotoMedia({ image, alt, sizes, priority }: Pick<PhotoProps, 'im
       // solito types `src` from next/image; on native its expo-image path takes the
       // Metro asset id (a number) as is (solito/build/image/expo/image.native.js).
       src={image.src as ComponentProps<typeof SolitoImage>['src']}
+      {...(image.unoptimized ? { unoptimized: true } : {})}
       alt={alt}
       fill
       sizes={sizes}

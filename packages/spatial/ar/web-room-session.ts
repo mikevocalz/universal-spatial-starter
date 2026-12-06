@@ -5,6 +5,7 @@ import {
 import { planeHitResult } from '@reactvision/react-viro/dist/components/Web/viroHitTest';
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
+import { viroReadableGlb } from '../glbDequantize';
 import { projectOntoPlane } from './room-placement';
 
 export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void) {
@@ -74,13 +75,18 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     },
   });
 
+  let cameraReady = false;
+  let sourceUrl: string | undefined;
+  let loading = false;
   async function loadPiece() {
+    if (!cameraReady || !sourceUrl || loading || cancel.signal.aborted) return;
+    loading = true;
     try {
-      const response = await fetch(model.url, { signal: cancel.signal });
+      const response = await fetch(sourceUrl, { signal: cancel.signal });
       if (!response.ok) throw new Error('Model unavailable');
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (cancel.signal.aborted) return;
-      loaded = await renderer.loadModel(piece, bytes, ViroModelFormat.GLB);
+      loaded = await renderer.loadModel(piece, viroReadableGlb(bytes), ViroModelFormat.GLB);
       if (cancel.signal.aborted) return;
       if (!loaded) throw new Error('Model unavailable');
       if (model.morph) scene.setMorphTargetWeight(piece, model.morph, 1);
@@ -89,9 +95,14 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     if (!cancel.signal.aborted) showHint();
   }
   return {
+    setModelUrl(url: string) {
+      sourceUrl = url;
+      void loadPiece();
+    },
     async start() {
       await session.start();
       if (cancel.signal.aborted) { session.stop(); return; }
+      cameraReady = true;
       void loadPiece();
       showHint();
     },

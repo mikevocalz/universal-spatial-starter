@@ -13,12 +13,15 @@ import type { ThreeFrame, ThreeSetup } from '@acme/ui/three';
 import type * as ThreeWebGpu from 'three/webgpu';
 import type { LightRig } from '../lighting/model';
 
+import type { BaseColor } from './authored-finish';
+
 export type ConfiguratorStatus = 'loading' | 'ready' | 'failed';
 
 /** One model material to retexture, and the tile to use; `url: null` puts the model's own texture back. */
 export interface SlotTexture {
   readonly slot: string;
   readonly url: string | null;
+  readonly tint?: BaseColor | undefined;
 }
 
 export interface ConfiguratorParams {
@@ -48,7 +51,7 @@ const SUN_KEY = 2.8;
 const LAMP_FILL = 1.6;
 const PITCH_MAX = 0.9;
 
-type Material = ThreeWebGpu.Material & { map?: ThreeWebGpu.Texture | null; name: string };
+type Material = ThreeWebGpu.Material & { map?: ThreeWebGpu.Texture | null; color?: ThreeWebGpu.Color; name: string };
 
 /**
  * Decodes a tile into an ImageBitmap. In a browser `createImageBitmap` takes
@@ -89,6 +92,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   /** Materials by name, and each one's own texture so a slot can go back to it. */
   const slots = new Map<string, Material[]>();
   const ownMaps = new Map<Material, ThreeWebGpu.Texture | null>();
+  const ownColors = new Map<Material, ThreeWebGpu.Color>();
   const tiles = new Map<string, Promise<ThreeWebGpu.Texture>>();
   const finishMeshes: { weights: number[]; index: number; target: string }[] = [];
   const applyFinish = (selected: string | undefined) => {
@@ -154,12 +158,17 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   };
 
   const retexture = (wanted: readonly SlotTexture[]) => {
-    const signature = wanted.map((s) => `${s.slot}=${s.url ?? ''}`).join('|');
+    const signature = wanted.map((s) => `${s.slot}=${s.tint?.join(',') ?? s.url ?? ''}`).join('|');
     if (signature === applied || slots.size === 0) return;
     applied = signature;
-    for (const { slot, url } of wanted) {
+    for (const { slot, url, tint } of wanted) {
       const materials = slots.get(slot) ?? [];
-      if (url === null) {
+      for (const material of materials) {
+        const original = ownColors.get(material);
+        if (tint) material.color?.setRGB(...tint);
+        else if (original) material.color?.copy(original);
+      }
+      if (tint || url === null) {
         for (const material of materials) {
           material.map = ownMaps.get(material) ?? null;
           material.needsUpdate = true;
@@ -203,6 +212,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
         }
         for (const material of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as Material[]) {
           if (!material.name) continue;
+          if (material.color && !ownColors.has(material)) ownColors.set(material, material.color.clone());
           if (!ownMaps.has(material)) ownMaps.set(material, material.map ?? null);
           const list = slots.get(material.name) ?? [];
           if (!list.includes(material)) list.push(material);

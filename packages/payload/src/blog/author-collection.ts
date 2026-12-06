@@ -1,3 +1,5 @@
+import { readRevalidateEnv } from '../env.ts';
+import { revalidateProductHooks } from '../storefront/revalidate.ts';
 import type { CollectionConfig } from 'payload';
 import { isAdmin, hasRole, CONTENT_EDITORS, nobody } from '../access/helpers.ts';
 import { kebabSlug } from '../fields/slug.ts';
@@ -5,6 +7,8 @@ import { kebabSlug } from '../fields/slug.ts';
 // Kept out of payload.config until the corresponding migrations are verified.
 // Raw endpoints never expose this collection to customers; the storefront is
 // served a published, allowlisted DTO instead.
+const revalidate = revalidateProductHooks(() => readRevalidateEnv(process.env), fetch, 'journal');
+
 export const JournalAuthors: CollectionConfig = {
   slug: 'blog-authors',
   labels: { singular: 'Journal author', plural: 'Journal authors' },
@@ -22,6 +26,7 @@ export const JournalAuthors: CollectionConfig = {
     update: isAdmin,
     delete: nobody, // Unpublish attribution rather than sever article references.
   },
+  hooks: { afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
   fields: [
     { name: 'displayName', type: 'text', required: true, maxLength: 120,
       admin: { components: { Field: './admin/SemanticTextField.tsx#SemanticTextField' } } },

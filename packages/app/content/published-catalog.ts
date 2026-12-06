@@ -1,6 +1,6 @@
 import type { CatalogFilters, CatalogOrder } from '@acme/commerce/storefront/client';
 
-const PAGE_SIZE = 12;
+export const PAGE_SIZE = 12;
 const SORT: Record<CatalogOrder, string> = { newest: '-createdAt,-id', 'name-asc': 'title,id', 'name-desc': '-title,id' };
 
 async function publishedPage(origin: string, params: URLSearchParams, fetcher: typeof fetch) {
@@ -12,7 +12,7 @@ async function publishedPage(origin: string, params: URLSearchParams, fetcher: t
   if (!Array.isArray(body?.docs) || typeof body.hasNextPage !== 'boolean' || (body.hasNextPage && !body.docs.length)) {
     throw new Error('Invalid catalog response');
   }
-  return body as { docs: Record<string, unknown>[]; hasNextPage: boolean };
+  return body as { docs: Record<string, unknown>[]; hasNextPage: boolean; totalDocs?: number };
 }
 
 export async function publishedProducts(origin: string, { offset = 0, query, categoryId, order = 'newest' }: CatalogFilters, fetcher = fetch) {
@@ -23,8 +23,8 @@ export async function publishedProducts(origin: string, { offset = 0, query, cat
   if (term) {
     for (const [index, field] of ['title', 'handle', 'collection'].entries()) params.set(`where[or][${index}][${field}][like]`, term);
   }
-  const { docs, hasNextPage } = await publishedPage(origin, params, fetcher);
-  return { docs, nextOffset: hasNextPage ? offset + PAGE_SIZE : null };
+  const { docs, hasNextPage, totalDocs } = await publishedPage(origin, params, fetcher);
+  return { docs, ...(typeof totalDocs === 'number' ? { total: totalDocs } : {}), nextOffset: hasNextPage ? offset + PAGE_SIZE : null };
 }
 
 export async function publishedCategories(origin: string, fetcher = fetch) {

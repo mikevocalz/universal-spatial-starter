@@ -41,3 +41,14 @@ it.each([
   expect(field().props.value).toBe('');
   expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest', offset: 0 }, 'app');
 });
+
+it('removes the previous query when an edit leaves one letter', async () => {
+  await renderScreen(<CatalogSection />);
+  const field = screen.getByLabelText('Search furniture');
+  await act(async () => { await fireEvent.changeText(field, 'chair'); });
+  await act(async () => { await fireEvent(field, 'submitEditing'); });
+  await act(async () => { await fireEvent.changeText(field, 'c'); });
+  expect(field.props.value).toBe('c');
+  expect(screen.getByText('Enter at least two characters to search.')).toBeOnTheScreen();
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest', offset: 0 }, 'app');
+});

@@ -27,13 +27,44 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
   const selected = options.find((option) => option.value === value);
   const id = useId();
   const host = useRef<HTMLElement>(null);
+  const popup = useRef<HTMLElement>(null);
   const web = Platform.OS === 'web';
 
   useEffect(() => {
     if (!web || !open || !host.current) return;
     const root = host.current;
+    const panel = popup.current;
+    const trigger = root.querySelector<HTMLElement>('[role="combobox"]');
+    if (!trigger || !panel) return;
+    if (typeof panel.showPopover === 'function') {
+      panel.setAttribute('popover', 'manual');
+      panel.showPopover();
+    }
+    const position = () => {
+      const rect = trigger.getBoundingClientRect();
+      const below = window.innerHeight - rect.bottom - 8;
+      const above = rect.top - 8;
+      const up = below < 224 && above > below;
+      Object.assign(panel.style, {
+        position: 'fixed', margin: '0', left: rect.left + 'px', right: 'auto', width: rect.width + 'px',
+        top: up ? 'auto' : (rect.bottom + 4) + 'px',
+        bottom: up ? (window.innerHeight - rect.top + 4) + 'px' : 'auto',
+        maxHeight: Math.max(0, Math.min(288, (up ? above : below) - 4)) + 'px',
+      });
+    };
+    position();
+    window.addEventListener('scroll', position, true);
+    window.addEventListener('resize', position);
+    const focusOption = (row?: HTMLElement) => {
+      if (!row) return;
+      row.focus({ preventScroll: true });
+      const option = row.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      if (option.top < bounds.top) panel.scrollTop += option.top - bounds.top;
+      else if (option.bottom > bounds.bottom) panel.scrollTop += option.bottom - bounds.bottom;
+    };
     const rows = () => Array.from(root.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])'));
-    (rows().find((row) => row.getAttribute('aria-selected') === 'true') ?? rows()[0])?.focus();
+    focusOption(rows().find((row) => row.getAttribute('aria-selected') === 'true') ?? rows()[0]);
     const dismiss = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.contains(event.target)) setOpen(false);
     };
@@ -42,7 +73,7 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
       if (event.key === 'Escape') {
         event.preventDefault();
         setOpen(false);
-        host.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+        host.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true });
       } else if (event.key === 'Tab') {
         setOpen(false);
       } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
@@ -52,12 +83,14 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
         const current = items.indexOf(document.activeElement as HTMLElement);
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
           : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-        items[next]?.focus();
+        focusOption(items[next]);
       }
     };
     document.addEventListener('pointerdown', dismiss);
     document.addEventListener('keydown', handleKeys);
     return () => {
+      window.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', position);
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('keydown', handleKeys);
     };
@@ -67,7 +100,7 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
     if (option.disabled) return;
     onValueChange?.(option.value);
     setOpen(false);
-    if (web) host.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+    if (web) host.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true });
   };
 
   const rows = (
@@ -99,7 +132,7 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
         </Pressable>
         <SelectIndicator disabled={disabled} />
       </View>
-      {open && web ? <View className="max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
+      {open && web ? <View ref={popup as Ref<never>} style={{ position: 'absolute' }} className="z-50 overflow-y-auto overscroll-contain rounded-control border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
       {open && !web ? (
         <Suspense fallback={null}>
           <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>

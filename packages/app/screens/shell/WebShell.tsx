@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, lazy, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { Heart, Menu, Search, ShoppingBag, User, X } from '@acme/ui/icons';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
+import { Svg, SvgPath } from '@acme/ui/html/elements';
 import { Footer, Header, H2, Main, Nav, P, Pressable, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import { atelierAdminHref } from '../../admin/destination';
@@ -22,6 +23,7 @@ const focus = FOCUS_RING;
 const iconControl = `${CONTROL_BASE} ${CONTROL_SQUARE.md} ${LOOK_FACE.ghost.face}`;
 const menuId = 'atelier-website-menu';
 const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: ShoppingBag };
+const SearchPanel = lazy(() => import('../commerce/WebsiteSearch').then(m => ({ default: m.WebsiteSearchDialog })));
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
 const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
 const WebAdminEntry = lazy(() => import('../../admin/WebAdminEntry'));
@@ -40,7 +42,10 @@ function markConsentDock(node: unknown) {
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link href="/home" aria-label={navigationCopy.brandLink} className={focus}>
-      <Text className={`font-display font-bold leading-none tracking-wider text-text ${footer ? 'text-4xl md:text-6xl' : 'text-2xl md:text-3xl'}`}>{navigationCopy.brand}</Text>
+      {footer ? <Text className="font-display font-bold leading-none tracking-wider text-text text-4xl md:text-6xl">{navigationCopy.brand}</Text> :
+        <Svg aria-hidden="true" width={138} height={24} viewBox="0 0 5838 1000" className="block text-text md:h-[30px] md:w-[173px]" fill="currentColor">
+          <SvgPath d="M21 800 362 113H556L897 800H709L649 676H258L198 800ZM321 543H586L513 386Q509 376 500 356Q491 336 483 315Q474 294 467 277Q460 260 458 256H450Q442 276 431 301Q420 326 411 349Q401 373 394 387ZM1296 800V259H993V113H1770V259H1468V800ZM1938 800V113H2642V249H2111V384H2580V518H2111V663H2650V800ZM2853 800V113H3026V654H3464V800ZM3633 800V113H3806V800ZM4040 800V113H4744V249H4213V384H4682V518H4213V663H4752V800ZM4955 800V113H5510Q5584 113 5632 143Q5679 173 5703 222Q5727 271 5727 331Q5727 393 5695 447Q5664 500 5600 531L5743 800H5549L5428 562H5128V800ZM5128 426H5459Q5501 426 5525 400Q5550 375 5550 335Q5550 307 5539 288Q5528 269 5508 259Q5488 249 5459 249H5128Z" />
+        </Svg>}
     </Link>
   );
 }
@@ -94,7 +99,10 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   const compact = useSyncExternalStore(subscribeScroll, pastMasthead, atTop);
   const count = useBagCount();
-  const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean }>(() => ({ menu: false, menuLoaded: false }));
+  const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean; search: boolean }>(() => ({ menu: false, menuLoaded: false, search: false }));
+  const searchOpen = useStore(drawer, s => s.search);
+  const closeSearch = useCallback(() => drawer.setState({ search: false }), [drawer]);
+  useEffect(() => { closeSearch(); }, [pathname, closeSearch]);
   const menu = useStore(drawer, (s) => s.menu);
   const menuLoaded = useStore(drawer, (s) => s.menuLoaded);
   const setMenu = (open: boolean) => drawer.setState({ menu: open });
@@ -113,26 +121,29 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
       {/* The solid button look from the kit's look constants; LinkButton would bring its labs corner-cut face into every route. */}
       <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
-      <Header className={`atelier-masthead sticky top-0 z-30 border-b border-border bg-surface-sunken ${compact ? 'is-compact' : ''}`}>
-        <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
-          <View className="flex-row items-center gap-2">
-            <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
-              <Menu size={22} strokeWidth={1.6} aria-hidden />
-            </Pressable>
-            <View className="items-start gap-1.5">
-              <Brand />
-              <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
+      <Header className={`atelier-masthead pointer-events-none sticky top-0 z-30 h-[81px] shrink-0 md:h-[97px] ${compact ? 'is-compact' : ''}`}>
+        <View className="pointer-events-auto border-b border-border bg-surface-sunken">
+          <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
+            <View className="flex-row items-center gap-2">
+              <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
+                <Menu size={22} strokeWidth={1.6} aria-hidden />
+              </Pressable>
+              <View className="items-start gap-1.5">
+                <Brand />
+                <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
+              </View>
             </View>
+            <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
+              {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
+            </Nav>
+            <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
+              {model.utilities.map((entry) => entry.id === 'search' ? <Pressable key={entry.id} role="button" aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen} onPress={() => drawer.setState({ search: true })} className={iconControl}><Search size={21} strokeWidth={1.6} aria-hidden /></Pressable> : <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
+              {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
+            </Nav>
           </View>
-          <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
-            {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
-          </Nav>
-          <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
-            {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
-            {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
-          </Nav>
         </View>
       </Header>
+      {searchOpen ? <Suspense fallback={null}><SearchPanel onClose={closeSearch} brand={<Brand />} utilities={model.utilities.filter(entry => entry.id !== 'search').map(entry => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}/></Suspense> : null}
       <Main id="main" tabIndex={-1} className="min-h-[calc(100svh-5rem)] w-full grow outline-none md:min-h-[calc(100svh-6rem)]">{children}</Main>
       {/* Keep the lazy consent dock out of the route and start it only after this shell hydrates. */}
       <View id="consent-dock" ref={markConsentDock} className="shrink-0" />

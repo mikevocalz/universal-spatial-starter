@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import type { Load } from './load';
 
 /**

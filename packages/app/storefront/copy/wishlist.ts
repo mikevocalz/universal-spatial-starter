@@ -13,6 +13,7 @@ export const wishlistCopy = {
   loading: 'Loading your wishlist',
   loadFailedHeading: 'Your wishlist did not load',
   loadFailedBody: 'Check your connection and try again.',
+  changeFailed: 'Your wishlist could not be updated. Try again.',
   retry: 'Try again',
   emptyHeading: 'Nothing saved yet',
   emptyBody: 'Save a piece from its page to find it here.',

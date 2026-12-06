@@ -61,7 +61,7 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
     return () => {
       unlock();
       if (el.open) el.close();
-      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus();
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
     };
   }, [mounted]);
 
@@ -91,7 +91,7 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
   // The opener was saved in the layout effect, which always runs before this
   // passive one, so moving focus here cannot overwrite it.
   useEffect(() => {
-    if (open && mounted) panel.current?.focus();
+    if (open && mounted) panel.current?.focus({ preventScroll: true });
   }, [open, mounted]);
 
   if (!mounted) return null;

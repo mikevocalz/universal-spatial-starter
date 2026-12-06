@@ -16,6 +16,7 @@ export const PRODUCTS_TAG = 'products';
 /** The parts of a product document the tags depend on. */
 export interface ProductState {
   handle?: unknown;
+  slug?: unknown;
   _status?: unknown;
 }
 
@@ -102,6 +103,7 @@ export const settledRevalidations = async (): Promise<void> => {
 export function revalidateProductHooks(
   readEnv: () => RevalidateEnv | undefined,
   fetchImpl: typeof fetch = fetch,
+  collection: 'products' | 'pages' | 'journal' | 'media' = 'products',
 ): { afterChange: CollectionAfterChangeHook; afterDelete: CollectionAfterDeleteHook } {
   const schedule = (req: PayloadRequest, tags: string[] | undefined): void => {
     if (tags === undefined || req.context.disableRevalidate === true) return;
@@ -121,11 +123,18 @@ export function revalidateProductHooks(
   };
   return {
     afterChange: ({ doc, previousDoc, req }) => {
-      schedule(req, tagsForChange(doc as ProductState, previousDoc as ProductState | undefined));
+      if (collection === 'media' && previousDoc?.id) schedule(req, [PRODUCTS_TAG, 'page:home']);
+      const published = isPublished(doc) || isPublished(previousDoc);
+      if (collection === 'products') schedule(req, tagsForChange(doc, previousDoc));
+      if (collection === 'journal' && published) schedule(req, ['journal:index']);
+      if (collection === 'pages' && published && (doc.slug === 'home' || previousDoc?.slug === 'home')) schedule(req, ['page:home']);
       return doc;
     },
     afterDelete: ({ doc, req }) => {
-      schedule(req, tagsForDelete(doc as ProductState));
+      if (collection === 'media') schedule(req, [PRODUCTS_TAG, 'page:home']);
+      if (collection === 'products') schedule(req, tagsForDelete(doc));
+      if (collection === 'journal') schedule(req, ['journal:index']);
+      if (collection === 'pages' && doc.slug === 'home') schedule(req, ['page:home']);
       return doc;
     },
   };

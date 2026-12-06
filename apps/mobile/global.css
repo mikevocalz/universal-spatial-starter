@@ -11,5 +11,8 @@
 
 /* Keep web-only UI and separate Storybook/test builds out of the native scan. */
 @source not '../../packages/{ui,app}/**/*.web.{ts,tsx}';
+@source not '../../packages/app/screens/commerce/{WebsiteSearch,SearchMatches}.tsx';
+@source not '../../packages/app/screens/shell/{WebShell,WebsiteSmoothScroll}.tsx';
+@source not '../../packages/app/screens/labs/directions/**';
 @source not '../../packages/{ui,app,spatial,camera}/**/*.{stories,test,spec}.{ts,tsx}';
 @source not '../../packages/{ui,app,spatial,camera}/**/{__tests__,__fixtures__,__native_tests__}/**';
