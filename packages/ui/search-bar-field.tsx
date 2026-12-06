@@ -6,11 +6,13 @@ import { useInstanceStore, useStore } from './use-instance-store';
 import { Pressable } from './tw';
 import { X } from './icons';
 import { Input } from './html';
+import type { InputHandle } from './html/dom';
 
 export interface SearchFieldProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
+  maxLength?: number;
   onSubmit?: () => void;
   /**
    * Debounce upstream onChangeText by this many ms.
@@ -24,7 +26,7 @@ export interface SearchFieldProps {
 }
 
 export function useSearchField({
-  value, onChangeText, placeholder, onSubmit, debounceMs, onFocus, onBlur, 'aria-label': ariaLabel = 'Search',
+  value, onChangeText, placeholder, maxLength, onSubmit, debounceMs, onFocus, onBlur, 'aria-label': ariaLabel = 'Search',
 }: SearchFieldProps) {
   // Instant local echo (zustand — repo rule) with debounced upstream delivery.
   const echo = useInstanceStore<{ text: string; external: string }>(() => ({
@@ -45,6 +47,7 @@ export function useSearchField({
   }, [value, debounceMs, debounced, echo]);
   useEffect(() => () => debounced.cancel(), [debounceMs, debounced]);
 
+  const inputRef = useRef<InputHandle>(null);
   const shownValue = debounceMs ? text : value;
   const handleChange = (next: string) => {
     if (debounceMs) {
@@ -61,20 +64,25 @@ export function useSearchField({
     debounced.cancel();
     if (debounceMs) echo.setState({ text: '', external: '' });
     onChangeText('');
+    inputRef.current?.focus();
   };
 
   const field = (inputClass: string, clearClass: string, clearIconClass: string) => (
     <>
       <Input
+        ref={inputRef}
         role="searchbox"
         aria-label={ariaLabel}
         value={shownValue}
         onChangeText={handleChange}
         placeholder={placeholder}
+        maxLength={maxLength}
         onSubmitEditing={onSubmit}
         onFocus={onFocus}
         onBlur={onBlur}
         returnKeyType="search"
+        autoCapitalize="none"
+        autoCorrect={false}
         className={inputClass}
       />
       {shownValue ? (

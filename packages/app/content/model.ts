@@ -3,6 +3,7 @@
 // module decides what each surface shows and imports no React, no images and
 // nothing from Payload (the REST JSON and the Local API return one shape).
 import { bentoProblems, bentoSpecFromRows, type BentoModuleSpec, type BentoRegisterId } from '@acme/ui/bento/rules';
+import { isStarterCatalogPhoto } from '../storefront/starter-catalog-photos.ts';
 import { isImageKey, type ImageKey } from '@acme/assets/images/keys';
 
 /** Where a section draws. The app never sees a web-only block. */
@@ -119,8 +120,11 @@ export function imageRef(media: unknown): ImageRef | null {
   if (!isDoc(media)) return null;
   const alt = text(media.alt);
   if (isImageKey(media.starterAsset)) return { kind: 'bundled', key: media.starterAsset, alt };
-  const url = text(media.url);
-  if (!/^https:\/\//.test(url)) return null;
+  const source = text(media.url);
+  const filename = text(media.filename);
+  const catalogFile = source === `/payload-api/media/file/${filename}` && isStarterCatalogPhoto(filename);
+  const url = catalogFile ? `/api/catalog-photos/${filename}` : source;
+  if (!catalogFile && !/^https:\/\//.test(url)) return null;
   const width = num(media.width, 0);
   const height = num(media.height, 0);
   return width > 0 && height > 0 ? { kind: 'remote', url, alt, width, height } : { kind: 'remote', url, alt };
