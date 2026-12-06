@@ -4,6 +4,7 @@ import { useInstanceStore, useStore } from '@acme/ui';
 import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
+import { useRoomModel } from './use-room-model';
 import { arCopy } from '../copy/ar';
 import { finishMorphTarget, type ProductView } from '../content/model';
 import { LoadFailed } from '../content/load-failed';
@@ -115,6 +116,7 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
   // Read once: the piece placed keeps the fabric it arrived in for the session.
   const variant = useInstanceStore(() => ({ v: chosenVariant(detail, material) })).getState().v;
   useEffect(() => rememberChoice(product.handle, variant), [product.handle, variant]);
+  const room = useRoomModel(detail, variant, phase === 'running');
   // A resumed session starts clean: the old anchors died with the camera.
   useEffect(() => {
     if (phase !== 'running') return;
@@ -145,9 +147,11 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
       />
     );
   }
+  if (room.failed) return <LoadFailed onRetry={room.retry} />;
+  if (!room.url) return <PageSkeleton />;
   return (
     <View className="flex-1 bg-surface-sunken">
-      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: morph ? { ...product.model, morph } : product.model, surface: product.arPlacement, store }} />
+      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: { ...product.model, url: room.url, morph }, surface: product.arPlacement, store }} />
       <Controls product={product} variant={variant} materialName={variantLabel(detail, variant)} store={store} stage={stage} ask={ask} />
     </View>
   );

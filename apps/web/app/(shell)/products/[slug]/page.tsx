@@ -7,7 +7,7 @@ import { ProductScreen } from '@acme/app/screens/roots/ProductScreen';
 import { productDetail, type ProductDetail } from '@acme/app/storefront/product-detail';
 import { isProductHandle } from '../../../../lib/revalidate.ts';
 
-type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ variant?: string; material?: string }> };
+type Params = { params: Promise<{ slug: string }> };
 
 // The root layout requires static output (ensureStatic = 'navigation'), which
 // needs at least one parameter set: the seed catalog's handles. A handle
@@ -49,18 +49,16 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   }
 }
 
-export default function Page({ params, searchParams }: Params) {
-  return <Suspense fallback={<P role="status" className="px-4 py-8 text-text-muted">Loading product…</P>}><ProductRoute params={params} searchParams={searchParams} /></Suspense>;
+export default function Page({ params }: Params) {
+  return <Suspense fallback={<P role="status" className="px-4 py-8 text-text-muted">Loading product…</P>}><ProductRoute params={params} /></Suspense>;
 }
 
-async function ProductRoute({ params, searchParams }: Params) {
-  const query = await searchParams;
-  const requested = typeof query.variant === 'string' ? query.variant : typeof query.material === 'string' ? query.material : undefined;
+async function ProductRoute({ params }: Params) {
   const { slug } = await params;
   // A path that cannot be a handle never reaches Medusa or the cache.
   const initial = isProductHandle(slug) ? await cachedProduct(slug) : { state: 'missing' as const };
   // Keyed so moving between two products starts a fresh read.
-  return <ProductScreen requested={requested} key={slug} handle={slug} initial={initial} />;
+  return <ProductScreen key={slug} handle={slug} initial={initial} />;
 }
 
 export async function generateMetadata({ params }: Params) {

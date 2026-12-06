@@ -53,7 +53,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   version: '0.1.0',
   orientation: 'default',
   icon: './assets/images/icon.png',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: (process.env.BUSINESS_INDUSTRY?.trim() || 'furniture') === 'furniture' ? 'dark' : 'automatic',
   ios: {
     bundleIdentifier: 'dev.spatialstarter.app',
     supportsTablet: true,

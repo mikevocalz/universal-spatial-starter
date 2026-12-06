@@ -1,4 +1,5 @@
 'use client';
+import { useRouteFinish } from '../storefront/route-finish';
 import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
 // eslint-disable-next-line no-restricted-imports
@@ -222,12 +223,13 @@ function NoModel({ product }: { product: ProductView }) {
 /** `/products/[slug]/configure`: the approved model, retextured by the material the customer picks. */
 export function ConfiguratorScreen({ handle, requested }: { handle: string; requested?: string }) {
   // Medusa's product carries the variants and the Payload content, mappings included (M6).
+  const routeFinish = useRouteFinish(requested);
   const { load, retry } = useProduct(handle);
   let body;
   if (load.state === 'ready') {
     const detail = load.value;
     const product = detail.content;
-    body = product.model ? <Configurator key={handle + (requested ?? '')} requested={requested} detail={detail} product={{ ...product, model: product.model }} /> : <NoModel product={product} />;
+    body = product.model ? <Configurator key={handle + (routeFinish ?? '')} requested={routeFinish} detail={detail} product={{ ...product, model: product.model }} /> : <NoModel product={product} />;
   } else if (load.state === 'missing') body = <ProductMissing />;
   else if (load.state === 'error') body = <LoadFailed onRetry={retry} />;
   else body = <PageSkeleton />;

@@ -1,4 +1,5 @@
 'use client';
+import { useRouteFinish } from '../../storefront/route-finish';
 import { lazy, Suspense, use, useEffect, useId, useMemo } from 'react';
 import { Platform } from 'react-native';
 import { Button } from '@acme/ui/Button';
@@ -365,8 +366,9 @@ function ProductOptionSelect({ option, value, onChange }: { option: OptionView; 
 }
 
 export function ProductScreen({ handle, initial, requested }: { handle: string; requested?: string; initial?: Load<ProductDetail> }) {
+  const routeFinish = useRouteFinish(requested);
   const { load, retry } = useProduct(handle, initial);
-  if (load.state === 'ready') return <ProductBody key={handle + (requested ?? '')} requested={requested} detail={load.value} />;
+  if (load.state === 'ready') return <ProductBody key={handle + (routeFinish ?? '')} requested={routeFinish} detail={load.value} />;
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
