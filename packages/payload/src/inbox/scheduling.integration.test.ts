@@ -227,12 +227,13 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     assert.equal(new Set(outbox.map(event => event.occurrenceKey)).size, outbox.length);
   });
 
-  it('requires the calendar move endpoint for schedule changes, including for an admin', async () => {
+  it('requires the calendar move endpoint for a different day and duration, including for an admin', async () => {
     const [staff, admin, customer] = await Promise.all([person('designer'), person('admin'), person('customer')]);
     const bookedSlot = await booked(staff, customer, later(24));
     const openSlot = await read(await offer(staff, later(25)));
     const user = { ...admin, collection: 'users' } as never;
-    const startsAt = later(27).toISOString(), endsAt = new Date(Date.parse(startsAt) + 30 * 60_000).toISOString();
+    const startsAt = later(24 + 27).toISOString(), endsAt = new Date(Date.parse(startsAt) + 45 * 60_000).toISOString();
+    assert.notEqual(startsAt.slice(0, 10), bookedSlot.startsAt.slice(0, 10));
     for (const slot of [bookedSlot, openSlot]) {
       await assert.rejects(
         payload.update({ collection: 'consultation-slots', id: slot.id, data: { startsAt, endsAt }, user, overrideAccess: false }),
@@ -244,7 +245,9 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     assert.equal(note.revision, bookedSlot.revision + 1);
     const saved = await move(bookedSlot.id, admin, { startsAt, endsAt, expectedRevision: note.revision });
     assert.equal(saved.status, 200, await saved.text());
-    assert.equal((await read(bookedSlot.id)).startsAt, startsAt);
+    assert.deepEqual(await read(bookedSlot.id).then(slot => [slot.startsAt, slot.endsAt, slot.revision]),
+      [startsAt, endsAt, note.revision + 1]);
+    assert.equal((await move(bookedSlot.id, admin, { startsAt, endsAt, expectedRevision: note.revision })).status, 409);
     assert.deepEqual((await events(bookedSlot.id)).map(event => event.type), ['appointment.booked', 'appointment.moved']);
   });
 

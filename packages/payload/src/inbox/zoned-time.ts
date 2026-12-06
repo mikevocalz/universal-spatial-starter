@@ -91,13 +91,13 @@ export function addCalendarDays(day: string, days: number): string {
   return at.toISOString().slice(0, 10);
 }
 
-/** A day-view move cannot select a repeated clock reading or split the slot
- * across calendar days. Keep the booked duration in elapsed UTC minutes. */
-export function calendarMoveRange(day: string, time: string, timeZone: string, durationMinutes: number) {
+/** Keep elapsed duration. Drags stay within the displayed day; an explicit
+ * reschedule may end after midnight. Neither guesses a repeated start time. */
+export function calendarMoveRange(day: string, time: string, timeZone: string, durationMinutes: number, allowOvernight = false) {
   if (!Number.isInteger(durationMinutes) || durationMinutes < 1) return { kind: 'invalid' } as const;
   const start = zonedInstants(day, time, timeZone);
   if (start.kind !== 'single') return start;
   const end = new Date(start.instant.getTime() + durationMinutes * 60_000);
-  if (wallClock(new Date(end.getTime() - 1), timeZone).day !== day) return { kind: 'overrun' } as const;
+  if (!allowOvernight && wallClock(new Date(end.getTime() - 1), timeZone).day !== day) return { kind: 'overrun' } as const;
   return { kind: 'single', start: start.instant, end } as const;
 }
