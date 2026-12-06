@@ -30,7 +30,7 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL;
   const publishableKey = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
   if (!publishableKey && process.env.DATABASE_URL) {
-    cacheLife({ stale: 0, revalidate: 60, expire: 300 });
+    cacheLife('hours');
     try {
       const { publishedDocument } = await import('@acme/payload/storefront/published');
       const doc = await publishedDocument('products', handle);

@@ -6,7 +6,7 @@ import { catalogProductDetail } from '@acme/app/storefront/product-detail';
 
 async function publishedHome() {
   'use cache';
-  cacheLife({ stale: 0, revalidate: 60, expire: 300 });
+  cacheLife('hours');
   cacheTag('products', 'page:home');
   if (!process.env.DATABASE_URL || process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY) return undefined;
   try {

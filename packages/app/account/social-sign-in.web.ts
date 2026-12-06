@@ -2,9 +2,10 @@
 import { auth } from './auth-client.web';
 import type { SocialSignInOptions, SocialSignInOutcome, SocialSignInProvider } from './social-sign-in.types';
 
-/** Web offers both providers through Better Auth's redirect flow. */
-export function isSocialProviderSupported(_provider: SocialSignInProvider): boolean {
-  return true;
+/** Offer only the redirect flows the web server has credentials for. */
+export function isSocialProviderSupported(provider: SocialSignInProvider): boolean {
+  return provider === 'apple' ? process.env.NEXT_PUBLIC_AUTH_APPLE_ENABLED === 'true'
+    : process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === 'true';
 }
 
 /**
