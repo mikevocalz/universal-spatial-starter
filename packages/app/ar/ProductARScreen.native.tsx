@@ -22,7 +22,7 @@ type Notice = { readonly tone: 'ok' | 'problem'; readonly text: string } | null;
  * page's default.
  */
 function chosenVariant(detail: ProductDetail, requested: string | undefined): VariantView | null {
-  const named = requested ? detail.variants.find((v) => v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested)) : undefined;
+  const named = requested ? detail.variants.find((v) => v.id === requested || v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested)) : undefined;
   return named ?? variantFor(detail, initialChoice(detail));
 }
 

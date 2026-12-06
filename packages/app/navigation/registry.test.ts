@@ -52,7 +52,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'pos';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'pos';
     const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }

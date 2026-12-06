@@ -13,7 +13,8 @@ import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { SpatialWorkspaceContext } from '../shell/spatial-workspace-context';
-import { ModelStage } from '../../content/ModelStage';
+import { useBusinessModule } from '../../business/modules-context';
+import { initialChoice } from '../../storefront/picked-variant';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
 import type { ImageRef } from '../../content/model';
@@ -27,7 +28,7 @@ import { bagStore, useBag } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { formatDimensions } from '../../storefront/dimensions';
 import { formatMoney } from '../../storefront/money';
-import { defaultChoice, galleryForChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
+import { galleryForChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
 import { useProduct } from '../../storefront/use-product';
 
 // The Better Auth client and the wishlist store (about 40 kB gzip) load after
@@ -47,9 +48,16 @@ const reading = 'font-sans text-text';
  * sends a variant id and a quantity of one; the price shown is Medusa's
  * price for the chosen variant.
  */
-function ProductBody({ detail }: { detail: ProductDetail }) {
+function ConfigureLink({ detail, chosen }: { detail: ProductDetail; chosen: Readonly<Record<string, string>> }) {
+  const enabled = useBusinessModule('configurator');
+  const variant = variantFor(detail, chosen);
+  const query = variant ? `?variant=${encodeURIComponent(variant.id)}` : '';
+  return enabled ? <LinkButton variant="outline" href={`/products/${detail.content.handle}/configure${query}`} title="Configure" /> : null;
+}
+
+function ProductBody({ detail, requested }: { detail: ProductDetail; requested?: string }) {
   const product = detail.content;
-  const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
+  const buy = useInstanceStore<BuyState>(() => ({ chosen: initialChoice(detail, requested), added: false }));
   const chosen = useStore(buy, (state) => state.chosen);
   const gallery = galleryForChoice(detail, chosen);
   const [lead, ...rest] = gallery.images;
@@ -99,10 +107,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
             </View>
           ) : <P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P>}
           {product.model ? (
-            <Section aria-labelledby="product-model" className="gap-3">
-              <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ModelStage model={product.model} title={product.title} selected={chosen} />
-            </Section>
+            <ConfigureLink detail={detail} chosen={chosen} />
           ) : null}
           {rest.map((image, i) => (
             <Photo key={i} image={photoSource(image)} alt={image.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" />
@@ -229,10 +234,7 @@ function WebProductBody({ detail, store, swatch }: {
         </Section>
       ) : null}
       {!detail.catalogOnly ? <StickyBuyBar detail={detail} store={store} /> : null}
-      {product.model ? <Section aria-labelledby="product-model" className="gap-3">
-        <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
-        <ModelStage model={product.model} title={product.title} selected={chosen} />
-      </Section> : null}
+      {product.model ? <ConfigureLink detail={detail} chosen={chosen} /> : null}
       <SectionList sections={product.sections} />
     </View>
   );
@@ -362,9 +364,9 @@ function ProductOptionSelect({ option, value, onChange }: { option: OptionView; 
   );
 }
 
-export function ProductScreen({ handle, initial }: { handle: string; initial?: Load<ProductDetail> }) {
+export function ProductScreen({ handle, initial, requested }: { handle: string; requested?: string; initial?: Load<ProductDetail> }) {
   const { load, retry } = useProduct(handle, initial);
-  if (load.state === 'ready') return <ProductBody key={handle} detail={load.value} />;
+  if (load.state === 'ready') return <ProductBody key={handle + (requested ?? '')} requested={requested} detail={load.value} />;
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}

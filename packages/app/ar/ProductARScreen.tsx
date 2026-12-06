@@ -1,26 +1,38 @@
 'use client';
-import { Link } from 'solito/link';
-import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { lazy, Suspense, useMemo } from 'react';
+import { H1, P, View } from '@acme/ui/tw';
+import { LinkButton } from '@acme/ui/LinkButton';
 import { arCopy } from '../copy/ar';
+import { finishMorphTarget } from '../content/model';
+import { LoadFailed } from '../content/load-failed';
+import { PageSkeleton, ProductMissing } from '../content/states';
+import { initialChoice, variantLabel } from '../storefront/picked-variant';
+import { variantFor } from '../storefront/product-detail';
+import { formatDimensions } from '../storefront/dimensions';
+import { useProduct } from '../storefront/use-product';
 
-const action =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const Room = lazy(() => import('@acme/spatial/product-room').then((m) => ({ default: m.ProductRoom })));
 
-/**
- * AR placement runs in the phone app only (the route is registered for
- * `mobile`). A build without the native screen lands here and goes back to
- * the piece, where the 3D model and the configurator are.
- */
-export function ProductARScreen({ handle }: { handle: string; material?: string }) {
+export function ProductARScreen({ handle, material }: { handle: string; material?: string }) {
+  const { load, retry } = useProduct(handle);
+  const detail = load.state === 'ready' ? load.value : null;
+  const variant = detail ? variantFor(detail, initialChoice(detail, material)) : null;
+  const source = detail?.content.model;
+  const model = useMemo(() => source ? { ...source, morph: finishMorphTarget(source.materialSlots, variant?.options) } : null, [source, variant]);
+  if (load.state === 'missing') return <ProductMissing />;
+  if (load.state === 'error') return <LoadFailed onRetry={retry} />;
+  if (!detail) return <PageSkeleton />;
+  const product = detail.content;
+  const finish = variantLabel(detail, variant);
   return (
-    <Section aria-labelledby="ar-unsupported" className="w-full max-w-content-measure gap-4 self-center px-4 pt-12">
-      <H2 id="ar-unsupported" className="my-0 font-display text-2xl font-semibold text-text">{arCopy.unsupportedHeading}</H2>
-      <P className="my-0 font-sans text-lg text-text-muted">{arCopy.unsupportedBody}</P>
-      <Link href={`/products/${handle}`}>
-        <View className={action}>
-          <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.backToProduct}</Text>
-        </View>
-      </Link>
-    </Section>
+    <View className="mx-auto w-full max-w-content-wide gap-4 px-4 py-8 md:px-10">
+      <LinkButton variant="link" href={`/products/${handle}/configure${variant ? `?variant=${encodeURIComponent(variant.id)}` : ''}`} title="Back to Configure" />
+      <H1 className="my-0 font-display text-3xl font-bold text-text">XR View · {product.title}</H1>
+      {finish ? <P className="my-0 font-sans text-text-muted">{finish}{product.dimensionsMm ? ` · ${formatDimensions(product.dimensionsMm)}` : ''}</P> : null}
+      {model ? <>
+        <P className="my-0 font-sans text-base text-text">{product.arPlacement === 'wall' ? arCopy.placeWall : arCopy.placeFloor}.</P>
+        <Suspense fallback={<PageSkeleton />}><Room model={model} surface={product.arPlacement} /></Suspense>
+      </> : <P className="font-sans text-text">{arCopy.noModelHeading}</P>}
+    </View>
   );
 }

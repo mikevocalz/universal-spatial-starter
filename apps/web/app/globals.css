@@ -85,3 +85,11 @@
     opacity: 0;
   }
 }
+
+.atelier-masthead .atelier-masthead-row { transition: min-height 180ms ease-out; }
+.atelier-masthead.is-compact .atelier-masthead-row { min-height: 3.5rem; }
+.atelier-masthead.is-compact .atelier-strapline { display: none; }
+html { scroll-padding-top: 4rem; }
+@media (prefers-reduced-motion: reduce) {
+  .atelier-masthead .atelier-masthead-row { transition: none; }
+}

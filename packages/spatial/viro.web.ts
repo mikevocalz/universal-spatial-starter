@@ -1,4 +1,6 @@
 export { Viro3DObject } from '@reactvision/react-viro/dist/components/Viro3DObject.web';
+export { ViroARScene } from '@reactvision/react-viro/dist/components/AR/ViroARScene.web';
+export { ViroARPlaneSelector } from '@reactvision/react-viro/dist/components/AR/ViroARPlaneSelector';
 export { Viro3DSceneNavigator } from '@reactvision/react-viro/dist/components/Viro3DSceneNavigator.web';
 export { ViroAmbientLight } from '@reactvision/react-viro/dist/components/ViroAmbientLight.web';
 export { ViroBox } from '@reactvision/react-viro/dist/components/ViroBox.web';

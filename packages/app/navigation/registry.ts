@@ -158,7 +158,7 @@ export const NAV_REGISTRY = [
   { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH, module: 'configurator' },
-  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'], module: 'ar' },
+  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'XR View', apps: BOTH, module: 'ar' },
   { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'live', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
   { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'live', surfaces: ['stack'], label: 'Order placed', apps: BOTH },
   { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'live', surfaces: ['stack'], label: 'Order details', apps: BOTH, auth: 'signed-in' },

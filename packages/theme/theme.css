@@ -290,7 +290,7 @@
   --radius-sheet: 0.625rem;
   --radius-soft: 0.625rem;
   --radius-full: 9999px;
-  --radius-control: 0.5rem;
+  --radius-control: 0.25rem;
   --radius-media: 0.625rem;
   --radius-surface: 0.625rem;
   --shadow-card: 0 0 22px -8px var(--color-glow);

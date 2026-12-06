@@ -564,7 +564,7 @@ export const radius = {
  */
 export const radiusRoles = {
   /** Button, IconButton, TextField, Textarea, Select, SearchBar, SegmentedControl, Menu item, Badge, chip */
-  control: radius.md,
+  control: radius.sm,
   /** Image, Photo, Card, EditorialCard, product tile, DataTable shell, Toast */
   media: radius.lg,
   /** Dialog, Modal, BottomSheet top corners, Bento tile, hero media, Lightbox */
@@ -577,7 +577,7 @@ export const RADIUS_CEILING_REM = 0.625;
 /**
  * The control radius for third-party controls that take a radius value
  * rather than a class: Stripe's Payment Element (a px string) and the native
- * PaymentSheet (points). 0.5rem at the 16px root is 8.
+ * PaymentSheet (points). 0.25rem at the 16px root is 4.
  */
 const CONTROL_RADIUS_PX = Number.parseFloat(radiusRoles.control) * 16;
 export const controlShape = {

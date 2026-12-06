@@ -32,7 +32,7 @@ const display = 'font-display text-text';
 const spec = 'font-sans text-text-muted';
 const reading = 'font-sans text-text';
 const textLink = 'min-h-11 justify-center';
-const filled = 'min-h-12 justify-center bg-cta px-5';
+const filled = 'rounded-control min-h-12 justify-center bg-cta px-5';
 const MATERIAL_PARAM = 'material';
 const isMaterialId = (value: string | null | undefined): value is MaterialId => MATERIALS.some(({ id }) => id === value);
 const offeredOn = (n: number) => n === 1 ? 'Made up in 1 piece' : `${n} pieces`;

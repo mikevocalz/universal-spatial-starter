@@ -35,7 +35,7 @@ const CORNERS = {
  * ring, or the photo filling the circle. Plain views, so one file serves web
  * and native.
  */
-export function PlainAvatar({ name, imageUri, size = 'md', className, rounded = true }: AvatarProps) {
+export function PlainAvatar({ name, imageUri, size = 'md', className, rounded = false }: AvatarProps) {
   const s = avatarTile({ size });
   return (
     <View role="img" aria-label={name} className={s.root({ className: `border border-border bg-surface-sunken ${rounded ? 'rounded-full' : 'rounded-control'} ${className ?? ''}` })}>

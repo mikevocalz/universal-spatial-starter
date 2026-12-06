@@ -2,7 +2,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
 // eslint-disable-next-line no-restricted-imports
-import { Image, Platform } from 'react-native';
+import { Image } from 'react-native';
 import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
@@ -17,6 +17,7 @@ import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { ScrollView } from '@acme/ui/scroll-view';
+import { useBusinessModule } from '../business/modules-context';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/photo-source';
 import { finishMorphTarget, type ImageRef, type MaterialMapping, type ProductView } from '../content/model';
@@ -62,9 +63,10 @@ interface ConfiguratorState {
 
 type ModelProduct = ProductView & { model: NonNullable<ProductView['model']> };
 
-function Configurator({ detail, product }: { detail: ProductDetail; product: ModelProduct }) {
+function Configurator({ detail, product, requested }: { detail: ProductDetail; product: ModelProduct; requested?: string }) {
+  const ar = useBusinessModule('ar');
   // Starts from the fabric the product page picked (M6 selectionStore).
-  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail), status: 'loading', backend: null, added: false, lighting: null }));
+  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail, requested), status: 'loading', backend: null, added: false, lighting: null }));
   const chosen = useStore(store, (s) => s.chosen);
   const status = useStore(store, (s) => s.status);
   const backend = useStore(store, (s) => s.backend);
@@ -136,6 +138,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
 
       <View className="gap-10 lg:flex-row lg:items-start">
         <View className="gap-3 lg:basis-7/12">
+          {ar ? <LinkButton variant="outline" href={`/products/${product.handle}/ar${variant ? `?variant=${encodeURIComponent(variant.id)}` : ''}`} title={copy.viewInRoom} /> : null}
           {status === 'failed' ? (
             viroFallback(copy.modelFailedBody)
           ) : backend === 'none' ? (
@@ -189,9 +192,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
               ) : null}
               {bagError ? <Text className="font-sans text-base text-danger">{copy.refused(bagError.message)}</Text> : null}
             </View>
-            {Platform.OS !== 'web' ? (
-              <LinkButton variant="outline" href={`/products/${product.handle}/ar`} title={copy.viewInRoom} />
-            ) : null}
+
           </View>
 
           <Suspense fallback={<View aria-hidden className="min-h-48" />}>
@@ -219,14 +220,14 @@ function NoModel({ product }: { product: ProductView }) {
 }
 
 /** `/products/[slug]/configure`: the approved model, retextured by the material the customer picks. */
-export function ConfiguratorScreen({ handle }: { handle: string }) {
+export function ConfiguratorScreen({ handle, requested }: { handle: string; requested?: string }) {
   // Medusa's product carries the variants and the Payload content, mappings included (M6).
   const { load, retry } = useProduct(handle);
   let body;
   if (load.state === 'ready') {
     const detail = load.value;
     const product = detail.content;
-    body = product.model ? <Configurator detail={detail} product={{ ...product, model: product.model }} /> : <NoModel product={product} />;
+    body = product.model ? <Configurator key={handle + (requested ?? '')} requested={requested} detail={detail} product={{ ...product, model: product.model }} /> : <NoModel product={product} />;
   } else if (load.state === 'missing') body = <ProductMissing />;
   else if (load.state === 'error') body = <LoadFailed onRetry={retry} />;
   else body = <PageSkeleton />;

@@ -25,6 +25,12 @@ const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: Shop
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
 const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
 const WebAdminEntry = lazy(() => import('../../admin/WebAdminEntry'));
+function subscribeScroll(update: () => void) {
+  window.addEventListener('scroll', update, { passive: true });
+  return () => window.removeEventListener('scroll', update);
+}
+const pastMasthead = () => window.scrollY > 96;
+const atTop = () => false;
 const noSubscribe = () => () => undefined;
 
 function markConsentDock(node: unknown) {
@@ -86,6 +92,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const model = signedIn ? signedInModel ?? anonymous : anonymous;
   const pathname = usePathname() ?? '/';
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const compact = useSyncExternalStore(subscribeScroll, pastMasthead, atTop);
   const count = useBagCount();
   const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean }>(() => ({ menu: false, menuLoaded: false }));
   const menu = useStore(drawer, (s) => s.menu);
@@ -105,15 +112,15 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
       {/* The solid button look from the kit's look constants; LinkButton would bring its labs corner-cut face into every route. */}
       <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
-      <Header className="border-b border-border bg-bg">
-        <View className={`${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
+      <Header className={`atelier-masthead sticky top-0 z-30 border-b border-border bg-surface-sunken ${compact ? 'is-compact' : ''}`}>
+        <View className={`atelier-masthead-row ${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
           <View className="flex-row items-center gap-2">
             <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
               <Menu size={22} strokeWidth={1.6} aria-hidden />
             </Pressable>
             <View className="items-start gap-1.5">
               <Brand />
-              <Text className="hidden font-sans text-xs font-medium text-text-muted md:block">{navigationCopy.strapline}</Text>
+              <Text className="atelier-strapline hidden font-sans text-xs font-medium text-text-muted md:block">{navigationCopy.strapline}</Text>
             </View>
           </View>
           <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
