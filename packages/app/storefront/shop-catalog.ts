@@ -4,13 +4,13 @@ import { contentOrigin } from '../content/origin';
 import { publishedCategories, publishedProducts } from '../content/published-catalog';
 import { commerceClient } from './bag';
 import { fetchCatalogPage } from './catalog-query';
-import { commerceConfig } from './commerce-env';
+import { usesMedusaCatalog } from './commerce-env';
 import { catalogProductDetail, productDetail, type ProductDetail } from './product-detail';
 
 type ShopCatalogFilters = Omit<CatalogFilters, 'order'> & { readonly order?: CatalogSearchOrder };
 
 export async function catalogPage({ query = '', categoryId = '', order = 'newest', offset = 0 }: ShopCatalogFilters, surface: Surface): Promise<{ products: ProductDetail[]; nextOffset: number | null; total?: number | undefined; mode?: import('@acme/commerce/storefront/client').CatalogSearchMode | undefined }> {
-  if (commerceConfig().publishableKey) {
+  if (usesMedusaCatalog()) {
     const { products, nextOffset, mode, total } = await fetchCatalogPage({ query, categoryId, order }, offset);
     return { products: products.map((product) => productDetail(product, surface)), nextOffset, mode, total };
   }
@@ -23,5 +23,5 @@ export async function catalogPage({ query = '', categoryId = '', order = 'newest
 }
 
 export async function catalogCategories() {
-  return commerceConfig().publishableKey ? (await commerceClient()).products.categories() : publishedCategories(contentOrigin());
+  return usesMedusaCatalog() ? (await commerceClient()).products.categories() : publishedCategories(contentOrigin());
 }

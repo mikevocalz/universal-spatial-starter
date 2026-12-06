@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { useBusinessModule } from '../../business/modules-context';
-import { commerceConfig } from '../../storefront/commerce-env';
+import { usesMedusaCatalog } from '../../storefront/commerce-env';
 import { imageRef } from '../../content/model';
 import { contentOrigin } from '../../content/origin';
 import { catalogProductDetail, productDetail, type ProductDetail } from '../../storefront/product-detail';
@@ -26,7 +26,7 @@ export type SavedProduct = ProductDetail & { thumbnailFallback?: boolean };
 async function savedProducts(ids: string[]): Promise<SavedProduct[]> {
   if (!ids.length) return [];
   const surface = Platform.OS === 'web' ? 'web' : 'app';
-  if (commerceConfig().publishableKey) {
+  if (usesMedusaCatalog()) {
     const found = await (await commerceClient()).products.byIds(ids);
     return found.map((item) => {
       const detail = productDetail(item, surface);

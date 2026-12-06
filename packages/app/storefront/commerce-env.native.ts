@@ -6,8 +6,12 @@ import type { StateStorage } from 'zustand/middleware';
 export function commerceConfig() {
   return {
     baseUrl: process.env.EXPO_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
-    publishableKey: atelierDemo ? '' : process.env.EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
+    publishableKey: process.env.EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
   };
+}
+
+export function usesMedusaCatalog(): boolean {
+  return !atelierDemo && Boolean(commerceConfig().publishableKey);
 }
 
 export const stripePublishableKey = (): string => process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';

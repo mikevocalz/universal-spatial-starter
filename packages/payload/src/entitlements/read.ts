@@ -105,16 +105,20 @@ export async function effectiveOf(req: PayloadRequest, userId: number | string, 
   const grants = await adminGrants(req, userId, now);
   const allowSandbox = sandboxAllowed();
   const out = {} as Record<EntitlementId, Projection>;
+  const demoHost = process.env.ATELIER_DEMO_STORE === 'true';
+  const eligible = projections.filter((row) =>
+    row.productId === 'atelier_demo_year' ? demoHost : row.environment !== 'sandbox' || allowSandbox,
+  );
   for (const id of ENTITLEMENT_IDS) {
-    const eligible = projections.filter((row) => row.productId !== 'atelier_demo_year' || process.env.ATELIER_DEMO_STORE === 'true');
-    const best = effective(eligible, id, allowSandbox, now);
+    // A legacy Atelier test-card projection retains its original expiry on a demo host.
+    const best = effective(eligible, id, allowSandbox || (demoHost && eligible.some((row) => row.entitlementId === id && row.productId === 'atelier_demo_year')), now);
     const grant = grants.get(id);
     out[id] =
       !ACTIVE_STATES.has(best.state) && grant !== undefined
         ? { ...best, state: 'active', store: 'promotional', productId: null, periodEndsAt: grant, gracePeriodEndsAt: null, willRenew: false, billingIssueDetectedAt: null }
         : best;
   }
-  if (process.env.ATELIER_DEMO_STORE === 'true' && !ACTIVE_STATES.has(out.studio_plus.state)) {
+  if (demoHost && !ACTIVE_STATES.has(out.studio_plus.state)) {
     const demo = await demoDb().query('SELECT ends_at FROM payload.demo_memberships WHERE user_id=$1', [userId]);
     const end = demo.rows[0]?.ends_at;
     if (end) out.studio_plus = {

@@ -9,8 +9,12 @@ import type { StateStorage } from 'zustand/middleware';
 export function commerceConfig() {
   return {
     baseUrl: process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
-    publishableKey: atelierDemo ? '' : process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
+    publishableKey: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
   };
+}
+
+export function usesMedusaCatalog(): boolean {
+  return !atelierDemo && Boolean(commerceConfig().publishableKey);
 }
 
 /** Stripe's publishable key (pk_test_… or pk_live_…), or empty when payments are not set up. */

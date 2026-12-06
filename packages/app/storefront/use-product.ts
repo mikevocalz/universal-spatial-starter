@@ -4,13 +4,13 @@ import { AppState, Platform } from 'react-native';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { fetchProductDocument, type Load } from '../content/load';
 import { contentOrigin } from '../content/origin';
-import { commerceConfig } from './commerce-env';
+import { usesMedusaCatalog } from './commerce-env';
 import { commerceClient } from './bag';
 import { catalogProductDetail, productDetail, type ProductDetail } from './product-detail';
 
 export async function readProduct(handle: string): Promise<Load<ProductDetail>> {
   const surface = Platform.OS === 'web' ? 'web' : 'app';
-  if (!commerceConfig().publishableKey) {
+  if (!usesMedusaCatalog()) {
     const result = await fetchProductDocument(contentOrigin(), handle);
     if (result.state !== 'ready') return result;
     const value = catalogProductDetail(result.value, surface);
