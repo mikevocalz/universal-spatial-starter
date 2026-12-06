@@ -1,3 +1,4 @@
+import { readDatabaseUrl } from '@acme/payload/env';
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import { P } from '@acme/ui/tw';
@@ -29,7 +30,7 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   cacheTag(`product:${handle}`, 'products');
   const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL;
   const publishableKey = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
-  if (!publishableKey && process.env.DATABASE_URL) {
+  if (!publishableKey && readDatabaseUrl(process.env)) {
     cacheLife('hours');
     try {
       const { publishedDocument } = await import('@acme/payload/storefront/published');

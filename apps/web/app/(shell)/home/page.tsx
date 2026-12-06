@@ -1,3 +1,4 @@
+import { readDatabaseUrl } from '@acme/payload/env';
 import { cacheLife, cacheTag } from 'next/cache';
 import { HomeScreen } from '@acme/app/screens/roots/HomeScreen';
 import { homeFromDocument } from '@acme/app/screens/roots/home-model';
@@ -8,7 +9,7 @@ async function publishedHome() {
   'use cache';
   cacheLife('hours');
   cacheTag('products', 'page:home');
-  if (!process.env.DATABASE_URL || process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY) return undefined;
+  if (!readDatabaseUrl(process.env) || process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY) return undefined;
   try {
     const { publishedDocument } = await import('@acme/payload/storefront/published');
     const doc = await publishedDocument('pages', 'home');

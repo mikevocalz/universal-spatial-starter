@@ -1,4 +1,4 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { journalReadEnabled as readEnabled, storefrontJournalAuthor, storefrontJournalIndex, storefrontJournalPost, storefrontJournalThread } from '@acme/payload/journal/storefront';
 
 // Anonymous public data only; never key on a staff/customer session. The app
@@ -9,7 +9,8 @@ export function journalReadEnabled() {
 }
 export async function journalIndex() {
   'use cache';
-  cacheLife(profile);
+  cacheTag('journal:index');
+  cacheLife('minutes');
   return storefrontJournalIndex();
 }
 export async function journalPost(slug: string) {
