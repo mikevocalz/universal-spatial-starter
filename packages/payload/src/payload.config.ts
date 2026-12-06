@@ -15,7 +15,8 @@ import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { adminWorkspaceAccessEndpoint, adminWorkspaceCustomersEndpoint, adminWorkspaceCustomerSearchEndpoint, adminWorkspaceEndpoint } from './admin/workspace-endpoint.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
-import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { AUTH_BASE_PATH, authEmailFrom, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS, sendMail } from './auth/options.ts';
+import { createPayloadEmailAdapter } from './auth/payload-email.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
 import { businessCapabilitiesEndpoint } from './business/endpoint.ts';
@@ -76,6 +77,7 @@ const stripeEnv = readStripeEnv(process.env);
 const squareHost = getSquareHost();
 
 export default buildConfig({
+  email: createPayloadEmailAdapter(authEmailFrom, sendMail),
   admin: {
     user: Users.slug,
     // Paths in admin components resolve from this package; the generated

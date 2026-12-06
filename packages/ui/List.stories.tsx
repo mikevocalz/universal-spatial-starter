@@ -6,6 +6,7 @@ import { View } from './tw';
 import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
+  parameters: { a11y: { test: 'error' } },
   title: 'UI/List',
   component: List,
   args: { children: null },

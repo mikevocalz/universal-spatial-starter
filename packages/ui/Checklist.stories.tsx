@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checklist, CheckRow } from './Checklist';
 import { View } from './tw';
 
-const meta = { title: 'UI/Checklist' } satisfies Meta;
+const meta = { title: 'UI/Checklist', parameters: { a11y: { test: 'error' } } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

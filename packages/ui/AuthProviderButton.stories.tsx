@@ -9,6 +9,7 @@ import { check } from './story-assert';
 const PROVIDERS = ['apple', 'google', 'passkey', 'email'] as const satisfies readonly AuthProvider[];
 
 const meta = {
+  parameters: { a11y: { test: 'error' } },
   title: 'UI/AuthProviderButton',
   component: AuthProviderButton,
   args: { provider: 'apple', intent: 'create', onPress: () => {} },

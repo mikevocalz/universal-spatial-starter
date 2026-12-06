@@ -26,6 +26,7 @@ import { redactText } from "./redact"
 import { renderMessage } from "./templates"
 import { ATTEMPT_TABLE, DELIVERY_TABLE, NOTIFICATION_TABLE, type NotificationContext, type OutboxConnection } from "./outbox"
 import { setSmsStopped } from "./preferences"
+import { applyResendReceipt } from "./resend-webhooks"
 
 export const MAX_ATTEMPTS = 6
 /** Delivery reason for an SMS skipped because Twilio is not configured. */
@@ -204,7 +205,17 @@ export async function dispatchDueNotifications(deps: DispatchDeps, limit = 25): 
       deps.logger?.warn(`business-notifications: lost the lease on ${row.id} (${row.channel}); another worker owns it`)
       continue
     }
-    if (outcome.kind === "sent") summary.sent++
+    if (outcome.kind === "sent") {
+      summary.sent++
+      // The receipt may have arrived before Medusa saved the acceptance id.
+      if (row.channel === "email") {
+        try {
+          await applyResendReceipt(deps.db, row.id, outcome.providerMessageId)
+        } catch {
+          deps.logger?.warn("business-notifications: could not read a Resend delivery receipt")
+        }
+      }
+    }
     else if (outcome.kind === "retry") summary.retried++
     else if (outcome.kind === "failed") summary.failed++
     else summary.suppressed++
@@ -254,7 +265,8 @@ export async function listFailedDeliveries(db: OutboxConnection, limit = 50): Pr
 export async function requeueFailedDelivery(db: OutboxConnection, id: string): Promise<boolean> {
   const { rows } = await db.raw(
     `update ${DELIVERY_TABLE} set status = 'pending', attempts = 0, next_attempt_at = now(), reason = null, last_error = null, updated_at = now()
-     where id = ? and status = 'failed' returning id`,
+     where id = ? and status = 'failed'
+       and coalesce(reason, '') not in ('resend_bounced', 'resend_complained', 'resend_suppressed') returning id`,
     [id],
   )
   return rows.length === 1

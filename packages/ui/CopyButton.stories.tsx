@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CopyButton } from './CopyButton';
 import { KeyValueList } from './KeyValueList';
-import { Text, View } from './tw';
+import { Text } from './Text';
+import { View } from './tw';
 import { Toaster } from './notify';
 
 const meta = { title: 'UI/CopyButton' } satisfies Meta;

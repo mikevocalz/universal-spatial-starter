@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, type ComponentProps } from 'react';
+import { widthClassMinDp } from '@acme/theme';
 import { useWindowDimensions } from 'react-native';
 import { SolitoImage } from 'solito/image';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { tv } from 'tailwind-variants';
 import { useSafeInsets } from './use-safe-insets';
+import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { Modal } from './Modal';
 import { FOCUS_RING } from './control-look';
 import { View, Text, Pressable } from './tw';
@@ -35,7 +37,7 @@ const box = /*#__PURE__*/ tv({
     close: 'absolute z-20',
     side: 'absolute z-10 w-16 justify-center',
     disabled: 'opacity-30',
-    footer: 'absolute inset-x-0 bottom-6 items-center',
+    footer: 'absolute inset-x-0 items-center',
     plate: 'flex-row items-center gap-3 rounded-control border border-border bg-surface-raised px-3 py-1.5',
     pips: 'flex-row justify-center gap-1.5',
     pip: 'h-2 w-2 rounded-xs',
@@ -67,6 +69,7 @@ export interface LightboxProps {
 }
 
 export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone }: LightboxProps) {
+  const reducedMotion = useReducedMotion();
   const insets = useSafeInsets();
   const viewport = useWindowDimensions();
   const store = useInstanceStore<{ index: number }>(() => ({ index: initialIndex }));
@@ -98,12 +101,17 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
   if (!images.length) return null;
   const current = images[index] ?? '';
   const hasMultiple = images.length > 1;
+  const compact = viewport.width - insets.left - insets.right < widthClassMinDp.medium;
+  const sideInset = hasMultiple && !compact ? 80 : 16;
+  const arrowPosition = compact
+    ? { bottom: insets.bottom + 16 }
+    : { top: insets.top + 80, bottom: insets.bottom + 80 };
   // The area the chrome leaves for the photo: below the close row, above the pips, between the arrows.
   const area = {
     top: insets.top + 72,
     bottom: insets.bottom + (hasMultiple ? 88 : 24),
-    left: insets.left + (hasMultiple ? 80 : 16),
-    right: insets.right + (hasMultiple ? 80 : 16),
+    left: insets.left + sideInset,
+    right: insets.right + sideInset,
   };
   const frame = typeof current === 'string' ? area : fitFrame(area, viewport, current);
   const src = typeof current === 'string' ? current : current.src;
@@ -114,7 +122,7 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
   const tile = s.tile({ className: t ? t.focusBorder : FOCUS_RING });
 
   return (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible={open} animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <NightScope>
       <View className={s.scrim({ className: NIGHT_SCHEME })}>
         <Pressable style={{ top: insets.top + 16, right: insets.right + 16 }} onPress={onClose} accessibilityLabel="Close image" role="button" className={`${s.close()} ${tile}`}>
@@ -122,7 +130,7 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
         </Pressable>
 
         {hasMultiple ? (
-          <View pointerEvents="box-none" style={{ left: insets.left, top: insets.top + 80, bottom: insets.bottom + 80 }} className={`${s.side()} pl-4`}>
+          <View pointerEvents="box-none" style={{ left: insets.left, ...arrowPosition }} className={`${s.side()} pl-4`}>
             <Pressable
               onPress={() => setIndex((i) => Math.max(0, i - 1))}
               disabled={index === 0}
@@ -151,7 +159,7 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
         </View>
 
         {hasMultiple ? (
-          <View pointerEvents="box-none" style={{ right: insets.right, top: insets.top + 80, bottom: insets.bottom + 80 }} className={`${s.side()} items-end pr-4`}>
+          <View pointerEvents="box-none" style={{ right: insets.right, ...arrowPosition }} className={`${s.side()} items-end pr-4`}>
             <Pressable
               onPress={() => setIndex((i) => Math.min(images.length - 1, i + 1))}
               disabled={index === images.length - 1}
@@ -165,13 +173,13 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
         ) : null}
 
         {hasMultiple ? (
-          <View pointerEvents="box-none" className={s.footer()}>
+          <View pointerEvents="box-none" style={{ bottom: insets.bottom + 24 }} className={s.footer()}>
             <View className={s.plate()}>
-              <View aria-hidden className={s.pips()}>
+              {(!compact || count <= 6) && <View aria-hidden className={s.pips()}>
                 {images.map((_, i) => (
                   <View key={i} className={s.pip({ className: i === index ? (t ? t.face : 'bg-accent') : 'bg-border-strong' })} />
                 ))}
-              </View>
+              </View>}
               <Text className={s.counter()}>{`${index + 1} / ${count}`}</Text>
             </View>
           </View>

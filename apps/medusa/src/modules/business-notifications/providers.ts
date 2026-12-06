@@ -16,6 +16,8 @@
 import type * as ExpoTypes from "expo-server-sdk" with { "resolution-mode": "import" }
 import { Resend } from "resend"
 
+import { resendWebhookSecret } from "./resend-webhooks"
+
 import type { NotificationChannel } from "./events"
 import { redactText } from "./redact"
 
@@ -120,13 +122,13 @@ export function twilioProvider(config: TwilioConfig, fetchImpl: FetchLike = fetc
   }
 }
 
-export type ResendConfig = { apiKey: string; from: string }
+export type ResendConfig = { apiKey: string; from: string; receiptsEnabled?: boolean }
 
 /** The part of the Resend SDK client used here (packages/payload/src/auth/email.ts uses the same SDK). */
 export type ResendClient = {
   emails: {
     send(
-      payload: { from: string; to: string[]; subject: string; text: string; html?: string },
+      payload: { from: string; to: string[]; subject: string; text: string; html?: string; tags?: { name: string; value: string }[] },
       options: { idempotencyKey: string; signal?: AbortSignal },
     ): Promise<{ data: { id: string } | null; error: { name: string; message: string; statusCode: number | null } | null }>
   }
@@ -140,7 +142,8 @@ export function resendProvider(config: ResendConfig, client: ResendClient = new 
       let answer: Awaited<ReturnType<ResendClient["emails"]["send"]>>
       try {
         answer = await client.emails.send(
-          { from: config.from, to: [message.to], subject: message.subject, text: message.text, ...(message.html ? { html: message.html } : {}) },
+          { from: config.from, to: [message.to], subject: message.subject, text: message.text, ...(message.html ? { html: message.html } : {}),
+            ...(config.receiptsEnabled ? { tags: [{ name: "starter_delivery", value: message.deliveryId }] } : {}) },
           // A retried delivery is the same email to Resend for 24 hours.
           { idempotencyKey: message.deliveryId, signal: AbortSignal.timeout(TIMEOUT_MS) },
         )
@@ -231,7 +234,7 @@ export function readTwilioConfig(env: NodeJS.ProcessEnv = process.env): TwilioCo
 export function readResendConfig(env: NodeJS.ProcessEnv = process.env): ResendConfig | undefined {
   const apiKey = clean(env.RESEND_API_KEY)
   const from = clean(env.BUSINESS_NOTIFICATION_EMAIL_FROM)
-  return apiKey && from ? { apiKey, from } : undefined
+  return apiKey && from ? { apiKey, from, ...(resendWebhookSecret(env.RESEND_BUSINESS_WEBHOOK_SECRET) ? { receiptsEnabled: true } : {}) } : undefined
 }
 
 /** Push has no required secret (EXPO_ACCESS_TOKEN only when the Expo project enforces push security), so it is opted in by name. */

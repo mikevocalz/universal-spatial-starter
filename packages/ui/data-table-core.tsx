@@ -17,7 +17,7 @@ import {
 import { useInstanceStore, useStore } from './use-instance-store';
 import { presetTone, type ChartTone } from './preset/series';
 import type { Preset } from './preset/presets';
-import { useCallback, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useId, type ComponentType, type ReactNode } from 'react';
 
 /**
  * The kit's table. The default is the ATELIER face (`surface="page"`, tone
@@ -70,7 +70,7 @@ const dataTable = /*#__PURE__*/ tv({
   variants: {
     surface: {
       night: {
-        root: 'border-ink-800 bg-ink-950',
+        root: 'border-ink-800 bg-ink-950 text-silver-100',
         titleText: 'text-ink-950',
         headRow: 'border-l-4 border-l-transparent bg-ink-900',
         headCell: 'text-silver-300',
@@ -88,7 +88,7 @@ const dataTable = /*#__PURE__*/ tv({
         detailsLabel: 'text-silver-200',
       },
       page: {
-        root: 'border-border bg-surface-raised',
+        root: 'border-border bg-surface-raised text-text',
         titleText: 'text-text',
         headRow: 'bg-surface-sunken',
         headCell: 'text-text-muted',
@@ -323,6 +323,7 @@ export function DataTableCore<T extends RowData>({
   className, rounded = true,
 }: DataTableProps<T> & { parts: DataTableParts }) {
   const { View, MeasureView, Text, Pressable, ScrollView, Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden, Checkbox } = parts;
+  const tableId = useId();
   const server = mode?.kind === 'server' ? mode : undefined;
   const rows_ = server ? server.rows : (data ?? []);
   const pageSize = server ? 0 : mode?.kind === 'client' && mode.pageSize !== undefined ? mode.pageSize : pageSizeProp;
@@ -361,6 +362,7 @@ export function DataTableCore<T extends RowData>({
   const tone = neonTone ?? 'ink';
   const s = dataTable({ tone, compact, surface });
   const classFor = (slot: string, value: string) => parts.host ? value + ' acme-dt-' + slot : value;
+  const rowLinkClass = surface === 'night' ? 'no-underline text-silver-100' : 'no-underline text-text';
   const showGrid = gridProp ?? true;
   const rows = table.getRowModel().rows;
   const pages = serverPaging ? Math.max(1, Math.ceil(serverPaging.totalRows / Math.max(1, serverPaging.pageSize))) : pageSize > 0 ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
@@ -506,22 +508,24 @@ export function DataTableCore<T extends RowData>({
     return { main, rest };
   };
 
-  const recordBlock = (row: TanStackRow<typeof features, T>) => {
+  const recordBlock = (row: TanStackRow<typeof features, T>, href: string | undefined) => {
     const { id } = rowState(row, 0);
     const { main, rest } = recordFields(row);
     const isOpen = expanded.includes(id);
+    const detailsId = tableId + '-row-' + id;
+    const fields = main.map((cell) => (
+      <View key={cell.id} className={classFor('recordField', s.recordField())}>
+        <Text className={classFor('recordLabel', s.recordLabel())}>{recordLabel(cell)}</Text>
+        <View>{flexRender(cell.column.columnDef.cell, cell.getContext())}</View>
+      </View>
+    ));
     return (
       <View className={classFor('record', s.record())}>
-        {main.map((cell) => (
-          <View key={cell.id} className={classFor('recordField', s.recordField())}>
-            <Text className={classFor('recordLabel', s.recordLabel())}>{recordLabel(cell)}</Text>
-            <View>{flexRender(cell.column.columnDef.cell, cell.getContext())}</View>
-          </View>
-        ))}
+        {href ? <Link href={href} aria-current={selectedRowId === id ? 'page' : undefined} className={rowLinkClass}>{fields}</Link> : fields}
         {rest.length > 0 ? (
           <>
             {/* The controlled region exists at every state so aria-controls resolves. */}
-            <View nativeID={`row-${id}-details`}>
+            <View nativeID={detailsId}>
               {isOpen
                 ? rest.map((cell) => (
                     <View key={cell.id} className={classFor('recordField', s.recordField())}>
@@ -534,7 +538,7 @@ export function DataTableCore<T extends RowData>({
             <Pressable
               role="button"
               aria-expanded={isOpen}
-              aria-controls={`row-${id}-details`}
+              aria-controls={detailsId}
               onPress={() => toggleExpanded(id)}
               className={classFor('detailsButton', s.detailsButton())}
             >
@@ -550,18 +554,11 @@ export function DataTableCore<T extends RowData>({
     const { id, selected, cls } = rowState(row, r);
     const href = getRowHref?.(row.original);
     if (recordsLayout) {
-      const block = recordBlock(row);
       return (
         <TableRow key={id} className={cls}>
           {selectionCell(row)}
           <TableCell className={classFor('recordCell', s.recordCell())} colSpan={visibleLeafIds.size}>
-            {href ? (
-              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className="no-underline">
-                {block}
-              </Link>
-            ) : (
-              block
-            )}
+            {recordBlock(row, href)}
           </TableCell>
         </TableRow>
       );
@@ -576,7 +573,7 @@ export function DataTableCore<T extends RowData>({
             className={`${classFor('cell', s.cell())} ${cell.column.columnDef.meta?.align === 'end' ? 'items-end text-right' : ''} ${showGrid && c < cells.length - 1 ? classFor('divider', s.divider()) : ''}`}
           >
             {href ? (
-              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className="no-underline">
+              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className={rowLinkClass}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </Link>
             ) : (

@@ -1,8 +1,9 @@
 // Optional Journal schema. Run before enabling ATELIER_JOURNAL_READ for this database.
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
+import { readDatabaseUrl } from '../env.ts';
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = readDatabaseUrl(process.env);
 if (!connectionString) throw new Error('DATABASE_URL is required.');
 
 const sql = await readFile(new URL('../blog/migrations/001-journal.sql', import.meta.url), 'utf8');

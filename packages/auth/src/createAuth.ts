@@ -1,6 +1,6 @@
-import { passkeyClient } from '@better-auth/passkey/client';
+import type { passkeyClient } from '@better-auth/passkey/client';
 import { createAuthClient } from 'better-auth/react';
-import type { AuthError } from './AuthError.ts';
+import { AuthError } from './AuthError.ts';
 import type { AuthDataResult, AuthResult } from './AuthResult.ts';
 import { AUTH_BASE_PATH } from './paths.ts';
 import type { PasskeyAuthenticator, PasskeySummary } from './passkey.ts';
@@ -9,7 +9,7 @@ import type { SignInRequest } from './SignInRequest.ts';
 import type { SignUpRequest } from './SignUpRequest.ts';
 import { thrownToAuthResult, toAuthError, toAuthResult, type ClientError } from './toAuthResult.ts';
 
-/** Options for {@link createAuth}. */
+/** Options for {@link createAuthCore}. */
 export interface CreateAuthOptions {
   /** Origin of the host that serves `/payload-api/auth`, for example `https://atelier.example`. */
   baseURL: string;
@@ -49,10 +49,18 @@ export interface SessionUser {
   readonly emailVerified: boolean;
 }
 
-function buildClient(baseURL: string, tokenStore: SessionTokenStore | undefined, appOrigin: string | undefined, onToken: () => void) {
+type BrowserPasskeyPlugin = ReturnType<typeof passkeyClient>;
+
+function buildClient(
+  baseURL: string,
+  tokenStore: SessionTokenStore | undefined,
+  appOrigin: string | undefined,
+  onToken: () => void,
+  browserPasskey?: BrowserPasskeyPlugin,
+) {
   return createAuthClient({
     baseURL: `${baseURL.replace(/\/$/, '')}${AUTH_BASE_PATH}`,
-    plugins: [passkeyClient()],
+    plugins: browserPasskey ? [browserPasskey] : [],
     fetchOptions: {
       ...(appOrigin === undefined ? {} : { headers: { origin: appOrigin } }),
       ...(tokenStore === undefined
@@ -117,8 +125,11 @@ async function call(client: Client, path: string, { onCookies, ...init }: CallIn
  * The auth surface the apps import. Apps never import Better Auth directly.
  * Every call resolves to an `AuthResult`; none throws on an auth failure.
  */
-export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticator }: CreateAuthOptions) {
-  const client = buildClient(baseURL, tokenStore, appOrigin, () => client.$store.notify('$sessionSignal'));
+export function createAuthCore(
+  { baseURL, tokenStore, appOrigin, passkeyAuthenticator }: CreateAuthOptions,
+  browserPasskey?: BrowserPasskeyPlugin,
+) {
+  const client = buildClient(baseURL, tokenStore, appOrigin, () => client.$store.notify('$sessionSignal'), browserPasskey);
 
   /** Native passkey sign-in: options from the server, the platform sheet, then verification. */
   async function nativePasskeySignIn(authenticator: PasskeyAuthenticator): Promise<AuthResult> {
@@ -166,7 +177,8 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
         case 'email':
           return toAuthResult(await client.signIn.email({ email: request.email, password: request.password, rememberMe: request.rememberMe ?? true }));
         case 'passkey':
-          return passkeyAuthenticator ? nativePasskeySignIn(passkeyAuthenticator) : toAuthResult(await client.signIn.passkey());
+          if (passkeyAuthenticator) return nativePasskeySignIn(passkeyAuthenticator);
+          return browserPasskey ? toAuthResult(await client.signIn.passkey()) : noPasskeyAuthenticator();
         case 'social':
           return toAuthResult(
             await client.signIn.social({
@@ -266,7 +278,9 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
   async function addPasskey(name?: string): Promise<AuthResult> {
     try {
       if (passkeyAuthenticator) return await nativeAddPasskey(passkeyAuthenticator, name);
-      return toAuthResult(await client.passkey.addPasskey(name === undefined ? undefined : { name }));
+      return browserPasskey
+        ? toAuthResult(await client.passkey.addPasskey(name === undefined ? undefined : { name }))
+        : noPasskeyAuthenticator();
     } catch (thrown) {
       return thrownToAuthResult(thrown);
     }
@@ -337,10 +351,14 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
 
 const SERVER_SESSION = { user: null, isPending: true, error: null, refetch: () => undefined } as const;
 
+function noPasskeyAuthenticator(): AuthResult {
+  return { ok: false, error: new AuthError('PASSKEY_UNAVAILABLE', 'Passkeys are unavailable on this device', 0) };
+}
+
 function missingReply(): ClientError {
   return { code: 'UNKNOWN', message: 'The server sent no options', status: 500, statusText: 'Internal Server Error' };
 }
 
-/** The object {@link createAuth} returns. */
-export type Auth = ReturnType<typeof createAuth>;
+/** The object {@link createAuthCore} returns. */
+export type Auth = ReturnType<typeof createAuthCore>;
 

@@ -2,7 +2,11 @@
 // for each method, and how each reply folds into an AuthResult. No server runs.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { cookiePairs, createAuth } from './createAuth.ts';
+import { cookiePairs } from './createAuth.ts';
+import { createAuth } from './createAuthWeb.ts';
+// This test deliberately exercises the published native entry, not its implementation.
+// eslint-disable-next-line no-barrel-files/prefer-source-imports
+import { createAuth as createNativeAuth } from '../index.native.ts';
 import type { PasskeyAuthenticator } from './passkey.ts';
 
 const realFetch = globalThis.fetch;
@@ -178,7 +182,7 @@ test('native passkey sign-in: options, the platform sheet, then verify-authentic
     { status: 200, body: { session: { id: 's' }, user: { id: '1' } } },
   );
   const authenticator = fakeAuthenticator();
-  const result = await createAuth({ baseURL: BASE, passkeyAuthenticator: authenticator }).signIn({ method: 'passkey' });
+  const result = await createNativeAuth({ baseURL: BASE, passkeyAuthenticator: authenticator }).signIn({ method: 'passkey' });
   assert.deepEqual(result, { ok: true });
   assert.equal(seen[0]?.method, 'GET');
   assert.equal(seen[0]?.url, `${BASE}/payload-api/auth/passkey/generate-authenticate-options`);
@@ -193,7 +197,7 @@ test('native passkey sign-in: options, the platform sheet, then verify-authentic
 test('closing the native passkey sheet is CANCELLED and sends nothing to verify', async () => {
   const seen = stubFetch({ status: 200, body: { challenge: 'ch', rpId: 'shop.example' } });
   const authenticator = fakeAuthenticator({ get: async () => Promise.reject(Object.assign(new Error('closed'), { code: 'CANCELLED' })) });
-  const result = await createAuth({ baseURL: BASE, passkeyAuthenticator: authenticator }).signIn({ method: 'passkey' });
+  const result = await createNativeAuth({ baseURL: BASE, passkeyAuthenticator: authenticator }).signIn({ method: 'passkey' });
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.equal(result.error.code, 'CANCELLED');
@@ -202,7 +206,7 @@ test('closing the native passkey sheet is CANCELLED and sends nothing to verify'
 
 test('native passkey enrolment registers with the chosen name', async () => {
   const seen = stubFetch({ status: 200, body: { challenge: 'ch', rp: { id: 'shop.example', name: 'ATELIER' } } }, { status: 200, body: { id: 'pk1' } });
-  const result = await createAuth({ baseURL: BASE, passkeyAuthenticator: fakeAuthenticator() }).addPasskey('iPhone');
+  const result = await createNativeAuth({ baseURL: BASE, passkeyAuthenticator: fakeAuthenticator() }).addPasskey('iPhone');
   assert.deepEqual(result, { ok: true });
   assert.equal(seen[0]?.url, `${BASE}/payload-api/auth/passkey/generate-register-options?name=iPhone`);
   assert.equal(seen[1]?.url, `${BASE}/payload-api/auth/passkey/verify-registration`);
@@ -211,7 +215,7 @@ test('native passkey enrolment registers with the chosen name', async () => {
 
 test('enrolling without a session stops at the options call with 401', async () => {
   const seen = stubFetch({ status: 401, body: { code: 'UNAUTHORIZED', message: 'Unauthorized' } });
-  const result = await createAuth({ baseURL: BASE, passkeyAuthenticator: fakeAuthenticator() }).addPasskey();
+  const result = await createNativeAuth({ baseURL: BASE, passkeyAuthenticator: fakeAuthenticator() }).addPasskey();
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.equal(result.error.status, 401);
@@ -263,7 +267,7 @@ test('native keeps the set-auth-token from sign-in and sends it as a bearer with
     { status: 200, body: { redirect: false, token: 'tok-1', user: { id: 1 } }, headers: { 'set-auth-token': 'tok-1' } },
     { status: 200, body: [] },
   );
-  const auth = createAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://' });
+  const auth = createNativeAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://' });
   await auth.signIn({ method: 'email', email: 'ada@example.com', password: 'correct horse battery' });
   assert.equal(store.peek(), 'tok-1');
   assert.equal(seen[0]?.headers.origin, 'spatialstarter://');
@@ -278,7 +282,7 @@ test('native keeps the set-auth-token from sign-in and sends it as a bearer with
 test('native sign-out forgets the token even when the server call fails', async () => {
   const store = memoryStore('tok-1');
   const seen = stubFetch('network-error');
-  const result = await createAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://' }).signOut();
+  const result = await createNativeAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://' }).signOut();
   assert.equal(result.ok, false);
   assert.equal(seen[0]?.url, `${BASE}/payload-api/auth/sign-out`);
   assert.equal(store.peek(), null);
@@ -290,7 +294,7 @@ test('native passkey carries the challenge cookie from the options reply to veri
     { status: 200, body: { challenge: 'ch', rpId: 'shop.example' }, headers: { 'set-cookie': 'better-auth.better-auth-passkey=abc.sig; Path=/; HttpOnly; SameSite=Lax' } },
     { status: 200, body: { session: { id: 's' } } },
   );
-  await createAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://', passkeyAuthenticator: fakeAuthenticator() }).signIn({ method: 'passkey' });
+  await createNativeAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://', passkeyAuthenticator: fakeAuthenticator() }).signIn({ method: 'passkey' });
   assert.equal(seen[1]?.url, `${BASE}/payload-api/auth/passkey/verify-authentication`);
   assert.equal(seen[1]?.headers.cookie, 'better-auth.better-auth-passkey=abc.sig');
   assert.equal(seen[1]?.headers.authorization, 'Bearer tok-1');
@@ -299,4 +303,14 @@ test('native passkey carries the challenge cookie from the options reply to veri
 test('cookiePairs keeps name=value pairs from a comma-joined Set-Cookie', () => {
   assert.equal(cookiePairs('a=1; Path=/; Expires=Wed, 21 Oct 2026 07:28:00 GMT, b=2; HttpOnly'), 'a=1; b=2');
   assert.equal(cookiePairs(null), '');
+});
+
+test('the native client cannot fall back to browser WebAuthn when the system sheet is unavailable', async () => {
+  const seen = stubFetch();
+  const auth = createNativeAuth({ baseURL: BASE, appOrigin: 'spatialstarter://' });
+  for (const result of [await auth.signIn({ method: 'passkey' }), await auth.addPasskey()]) {
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.equal(result.error.code, 'PASSKEY_UNAVAILABLE');
+  }
+  assert.deepEqual(seen, []);
 });

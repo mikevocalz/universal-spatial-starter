@@ -155,6 +155,7 @@ export interface InputBaseProps extends P {
   onChangeText?: (text: string) => void;
   onSubmitEditing?: () => void;
   editable?: boolean;
+  disabled?: boolean;
   secureTextEntry?: boolean;
   returnKeyType?: string;
   placeholderTextColor?: string;
@@ -241,20 +242,25 @@ export const InputBase = ({
 };
 
 export const TextareaBase = ({
-  ref: _ref, onChangeText, onSubmitEditing: _s, editable, secureTextEntry: _p, returnKeyType: _r,
+  ref, onChangeText, onSubmitEditing: _s, editable, secureTextEntry: _p, returnKeyType: _r,
   keyboardType: _kt, textContentType: _tc, autoCorrect, autoCapitalize,
   placeholderTextColor: _ptc, numberOfLines, role: _role, className, style, ...props
-}: InputBaseProps) => (
-  <textarea
-    readOnly={editable === false}
-    rows={numberOfLines}
-    autoCorrect={autoCorrect === undefined ? undefined : autoCorrect ? 'on' : 'off'}
-    autoCapitalize={autoCapitalize}
-    onChange={(e) => onChangeText?.(e.target.value)}
-    {...toDom(className, style)}
-    {...props}
-  />
-);
+}: InputBaseProps) => {
+  const el = React.useRef<HTMLTextAreaElement>(null);
+  React.useImperativeHandle(ref, () => ({ focus: () => el.current?.focus() }), []);
+  return (
+    <textarea
+      ref={el}
+      readOnly={editable === false}
+      rows={numberOfLines}
+      autoCorrect={autoCorrect === undefined ? undefined : autoCorrect ? 'on' : 'off'}
+      autoCapitalize={autoCapitalize}
+      onChange={(e) => onChangeText?.(e.target.value)}
+      {...toDom(className, style)}
+      {...props}
+    />
+  );
+};
 
 export const LabelBase = dom<P & { htmlFor?: string; id?: string }>('label');
 

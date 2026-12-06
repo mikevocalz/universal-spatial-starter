@@ -2,6 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 
 import { dispatchDueNotifications, dispatchEnabled } from "../modules/business-notifications/dispatcher"
 import { redactText } from "../modules/business-notifications/redact"
+import { reconcileResendReceipts, resendWebhookSecret } from "../modules/business-notifications/resend-webhooks"
 import { dispatchDepsFor } from "../modules/business-notifications/runtime"
 
 // The transactional notification worker (src/modules/business-notifications/
@@ -10,6 +11,14 @@ import { dispatchDepsFor } from "../modules/business-notifications/runtime"
 // leases. Scheduled job shape: https://docs.medusajs.com/learn/fundamentals/scheduled-jobs
 async function drain(container: MedusaContainer): Promise<void> {
   const deps = dispatchDepsFor(container)
+  if (resendWebhookSecret(process.env.RESEND_BUSINESS_WEBHOOK_SECRET)) {
+    try {
+      await reconcileResendReceipts(deps.db)
+    } catch {
+      deps.logger?.warn("business-notifications: could not reconcile Resend delivery receipts")
+    }
+  }
+  if (!dispatchEnabled(process.env)) return
   // Drain what is due, in batches, for at most ~45 s of this minute.
   const deadline = Date.now() + 45_000
   while (Date.now() < deadline) {
@@ -21,7 +30,7 @@ async function drain(container: MedusaContainer): Promise<void> {
 let draining: Promise<void> | undefined
 
 export default async function job(container: MedusaContainer) {
-  if (!dispatchEnabled(process.env)) return
+  if (!dispatchEnabled(process.env) && !resendWebhookSecret(process.env.RESEND_BUSINESS_WEBHOOK_SECRET)) return
   // Every scheduled job shares one pg-boss queue whose batches run one at a
   // time (src/modules/workflow-engine-postgres/storage.ts). The drain runs
   // beside that queue, so a slow provider never delays the other jobs; one

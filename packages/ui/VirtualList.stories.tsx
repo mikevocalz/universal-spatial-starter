@@ -11,6 +11,7 @@ const PEOPLE = Array.from({ length: 5000 }, (_, i) => ({
 }));
 
 const meta = {
+  parameters: { a11y: { test: 'error' } },
   title: 'UI/VirtualList',
   component: VirtualList,
   args: { data: PEOPLE, renderItem: () => null },

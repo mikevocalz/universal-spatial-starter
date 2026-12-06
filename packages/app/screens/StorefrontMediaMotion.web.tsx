@@ -32,7 +32,7 @@ export function StorefrontMediaMotion({ children, className, mode, revision }: S
     const container = frame.current;
     const changed = lastRevision.current !== revision;
     lastRevision.current = revision;
-    if (!lens || !container) return;
+    if (!lens || !container || typeof window.matchMedia !== 'function') return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let disposed = false;
     let request = 0;

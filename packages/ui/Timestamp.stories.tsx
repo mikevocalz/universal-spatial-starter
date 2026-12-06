@@ -3,6 +3,7 @@ import { Timestamp } from './Timestamp';
 import { View } from './tw';
 
 const meta = {
+  parameters: { a11y: { test: 'error' } },
   title: 'UI/Timestamp',
   component: Timestamp,
   args: { at: Date.now() - 2 * 60_000, format: 'relative' },

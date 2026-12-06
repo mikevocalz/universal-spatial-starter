@@ -4,13 +4,12 @@
 
 @source './app/**/*.{ts,tsx}';
 @source './src';
-@source '../../packages/ui';
-@source '../../packages/app/screens';
-@source '../../packages/app/configurator';
-@source '../../packages/app/lighting';
+@source '../../packages/ui/**/*.{ts,tsx}';
+@source '../../packages/app/**/*.{ts,tsx}';
 @source '../../packages/spatial';
 @source '../../packages/camera';
 
-/* Storybook and test fixtures render in separate builds. */
+/* Keep web-only UI and separate Storybook/test builds out of the native scan. */
+@source not '../../packages/{ui,app}/**/*.web.{ts,tsx}';
 @source not '../../packages/{ui,app,spatial,camera}/**/*.{stories,test,spec}.{ts,tsx}';
 @source not '../../packages/{ui,app,spatial,camera}/**/{__tests__,__fixtures__,__native_tests__}/**';

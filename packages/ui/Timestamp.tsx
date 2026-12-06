@@ -50,7 +50,7 @@ export function Timestamp({ at, format, timeZone, dateStyle = 'medium', classNam
     label = `${text}, ${absolute}`;
   }
   return (
-    <Time dateTime={date.toISOString()} aria-label={label} className={className} style={style}>
+    <Time dateTime={date.toISOString()} aria-label={label} className={className ?? 'text-text'} style={style}>
       {text}
     </Time>
   );
