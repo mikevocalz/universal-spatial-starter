@@ -37,15 +37,15 @@ All 48 PNGs were opened.
 - `sage`: the CTA is the same family as Sage wool, the default cloth on the Arc sofa, and its swatch sits beside the button on the product page, so the action reads as another swatch. Brass selection is handsome and clearly separate.
 - `walnut`: the CTA matches the Walnut Line, the cognac and espresso leathers and the oak plinths in the photography. On the home grid and the product page the button joins the furniture's browns, which is the "brown wash" the pass is meant to remove. Slate selection is clear but cool against the warm direction.
 
-## Decision (product-decisions skill)
+## Original design review (product-decisions skill)
 
 | Map | Disposition | Why |
 | --- | --- | --- |
-| **ink** | **BUILD** (ships as `semantic`, `ROLE_MAP = 'ink'`) | The only map whose CTA never collides with a material in the catalog: every cloth, leather and wood keeps its colour, and the action is the one ink shape on the page. Dark is designed, with a paper-faced CTA and a lighter raised step. Highest margins on the action (16.01:1 on-cta in light). |
+| **ink** | **BUILD** (original selection) | The only map whose CTA never collides with a material in the catalog: every cloth, leather and wood keeps its colour, and the action is the one ink shape on the page. Dark is designed, with a paper-faced CTA and a lighter raised step. Highest margins on the action (16.01:1 on-cta in light). |
 | sage | STRIKE | The CTA is the colour of the default cloth on the lead product, so the action reads as a swatch, and it keeps the olive the owner called out. |
 | walnut | STRIKE | The CTA is the colour of the furniture, so the brown wash comes back through the photography. |
 
-The two struck maps stay in `roleMaps` and in `contrast.test.ts` so the labs routes can still render them for comparison. Revisit if the catalog adds a near-black finish that competes with the ink CTA.
+The storefront now uses the December 2 Walnut design in light and dark (`ROLE_MAP = 'walnut'`). The three maps stay in `roleMaps` and in `contrast.test.ts` so the labs routes can still render them for comparison.
 
 ## Follow-up work the decision created
 

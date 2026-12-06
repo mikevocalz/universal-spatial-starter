@@ -9,9 +9,7 @@
 @source '../../packages/spatial';
 @source '../../packages/camera';
 
-/* Only native runtime components contribute utilities to the device stylesheet. */
-@source not '../../packages/ui/**/*.stories.{ts,tsx}';
-@source not '../../packages/app/**/*.stories.{ts,tsx}';
-@source not '../../packages/app/**/__fixtures__/**';
-@source not '../../packages/app/**/__native_tests__/**';
-@source not '../../packages/{ui,app}/**/*.{web,test,spec}.{ts,tsx}';
+/* Keep web-only UI and separate Storybook/test builds out of the native scan. */
+@source not '../../packages/{ui,app}/**/*.web.{ts,tsx}';
+@source not '../../packages/{ui,app,spatial,camera}/**/*.{stories,test,spec}.{ts,tsx}';
+@source not '../../packages/{ui,app,spatial,camera}/**/{__tests__,__fixtures__,__native_tests__}/**';

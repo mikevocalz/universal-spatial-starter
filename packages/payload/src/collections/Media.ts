@@ -4,26 +4,25 @@ import { IMAGE_KEYS } from '@acme/assets/images/keys';
 import { anyone, hasRole } from '../access/helpers.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
-// Product and room photographs. Bytes live in Bunny Storage and are served
+// Public Atelier photographs and documents. Bytes live in Bunny Storage and are served
 // from Bunny CDN; Postgres keeps the metadata
 // (docs/adr/0011-neon-and-bunny-media.md). The admin uses Payload's own
 // upload views for this collection.
 
-/**
- * Raster photographs only. SVG and HTML can carry script, and the CDN serves
- * these files from a public origin, so a staff upload must never be markup.
- */
-export const MEDIA_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
+export const MEDIA_MIME_TYPES = [...PHOTO_TYPES, 'application/pdf'] as const;
 
-/** The largest photograph: the 3072 px heroes are under 2 MB, so this leaves room without inviting video. */
 export const MEDIA_MAX_BYTES = 20 * 1024 * 1024;
 
 /** Payload's mimeTypes check sees the declared type; this one also refuses an oversized file before it reaches Bunny. */
 const checkUpload: CollectionBeforeChangeHook = ({ data, req }) => {
   const file = req.file;
   if (!file) return data;
-  if (!(MEDIA_MIME_TYPES as readonly string[]).includes(file.mimetype)) throw new APIError('Upload a JPEG, PNG, WebP or AVIF photograph.', 400);
-  if (file.size > MEDIA_MAX_BYTES) throw new APIError('This photograph is over 20 MB. Export it smaller and upload again.', 413);
+  if (!(MEDIA_MIME_TYPES as readonly string[]).includes(file.mimetype)) throw new APIError('Choose a JPEG, PNG, WebP, AVIF or public PDF.', 400);
+  if (file.size > MEDIA_MAX_BYTES) throw new APIError('This file exceeds the 20 MB upload limit.', 413);
+  if (file.mimetype === 'application/pdf' && (
+    !file.name.toLowerCase().endsWith('.pdf') || file.data.subarray(0, 5).toString('ascii') !== '%PDF-'
+  )) throw new APIError('Choose a valid PDF document.', 400);
   return data;
 };
 
@@ -33,6 +32,7 @@ const mediaEditors = hasRole(['admin', 'merchandiser', 'designer']);
 export const Media: CollectionConfig = {
   slug: 'media',
   versions: false,
+  admin: { description: 'Public product, variant and editorial photos, avatars and downloadable PDFs. Files can be read directly from the CDN.' },
   access: {
     read: anyone,
     create: mediaEditors,
@@ -44,7 +44,7 @@ export const Media: CollectionConfig = {
     // `url` stays empty until Bunny is configured. Production refuses to start
     // without Bunny (src/env.ts).
     disableLocalStorage: true,
-    adminThumbnail: ({ doc }) => (typeof doc.bunnyUrl === 'string' ? doc.bunnyUrl : ''),
+    adminThumbnail: ({ doc }) => (typeof doc.mimeType === 'string' && doc.mimeType.startsWith('image/') && typeof doc.bunnyUrl === 'string' ? doc.bunnyUrl : ''),
     bulkUpload: true,
     mimeTypes: [...MEDIA_MIME_TYPES],
     displayPreview: true,
