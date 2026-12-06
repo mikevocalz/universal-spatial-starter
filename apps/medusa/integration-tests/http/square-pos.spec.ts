@@ -346,6 +346,32 @@ medusaIntegrationTestRunner({
       expect(JSON.stringify(generic)).not.toContain(variant)
       expect((await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data.variants).toHaveLength(1)
 
+      // A product-only rename must refresh the child documents without an
+      // explicit variant update or a full index rebuild.
+      const renamedTitle = "Saffron lantern"
+      const renamedQuery = encodeURIComponent(renamedTitle)
+      const locationQuery = `/admin/square-pos/catalog?square_location_id=${LOC}&q=${renamedQuery}`
+      const staffIndexQuery = (q: string) => search.search({
+        entity: "starters_staff_variants",
+        fields: ["id", "product_title"],
+        filters: { id: variant, sales_channel_ids: seeded.salesChannels.web, q },
+        pagination: { skip: 0, take: 1 },
+      })
+      expect((await staffIndexQuery("Lumen candle")).hits).toEqual([expect.objectContaining({ id: variant })])
+      await api.post(`/admin/products/${publicResults.ids[0]}`, { title: renamedTitle }, manager)
+      const renameDeadline = Date.now() + 30_000
+      let staffHits = (await staffIndexQuery(renamedTitle)).hits
+      while (!staffHits.some((hit) => hit.id === variant) && Date.now() < renameDeadline) {
+        await delay(200)
+        staffHits = (await staffIndexQuery(renamedTitle)).hits
+      }
+      expect(staffHits).toEqual([expect.objectContaining({ id: variant, document: expect.objectContaining({ product_title: renamedTitle }) })])
+      expect((await staffIndexQuery("Lumen candle")).hits).toEqual([])
+      expect((await api.get(locationQuery, manager)).data.variants).toEqual([
+        expect.objectContaining({ variant_id: variant, product_title: renamedTitle, available_quantity: 20 }),
+      ])
+      expect((await refused(api.get(locationQuery, outsider))).status).toBe(404)
+
       // Mutate through real Admin endpoints only after the baseline seed. The
       // rest of this test must not call reindex: it proves event delivery, not
       // just seed visibility. Check the index itself so the live Store route's
