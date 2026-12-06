@@ -12,6 +12,18 @@ function list(raw: string | undefined): string[] {
     .filter((entry) => entry !== '');
 }
 
+/** Vercel supplies these hostnames from project settings, independently of the request. */
+function storefrontOrigins(env: Env): string[] {
+  const configured = list(env.BETTER_AUTH_TRUSTED_ORIGINS);
+  const hosts = env.VERCEL_ENV === 'production'
+    ? [env.VERCEL_PROJECT_PRODUCTION_URL]
+    : env.VERCEL_ENV === 'preview' ? [env.VERCEL_URL, env.VERCEL_BRANCH_URL] : [];
+  for (const host of hosts) {
+    if (host && /^[a-z0-9]+(?:[a-z0-9.-]*[a-z0-9])?$/i.test(host)) configured.push(`https://${host}`);
+  }
+  return [...new Set(configured)];
+}
+
 /** An OAuth client id and secret pair. */
 export interface OAuthClient {
   clientId: string;
@@ -93,7 +105,7 @@ export function readAuthEnv(env: Env): AuthEnv {
     // Development runs the admin on Vite's fixed port (apps/admin-vite/vite.config.ts).
     adminURL: clean(env.ADMIN_URL) ?? (isProduction ? undefined : 'http://localhost:5174'),
     secret,
-    trustedOrigins: list(env.BETTER_AUTH_TRUSTED_ORIGINS),
+    trustedOrigins: storefrontOrigins(env),
     nativeAppOrigin: clean(env.AUTH_NATIVE_APP_ORIGIN) ?? 'spatialstarter://',
     resendApiKey: clean(env.RESEND_API_KEY),
     emailFrom: clean(env.AUTH_EMAIL_FROM),

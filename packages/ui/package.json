@@ -9,6 +9,10 @@
     ".": "./index.ts",
     "./tw": "./tw.tsx",
     "./scroll-view": "./scroll-view.tsx",
+    "./use-safe-insets": {
+      "react-native": "./use-safe-insets.native.ts",
+      "default": "./use-safe-insets.web.ts"
+    },
     "./control-look": "./control-look.ts",
     "./primitives": "./primitives/index.tsx",
     "./html": "./html/index.tsx",
