@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { selectionStore } from '@acme/commerce/storefront/selection-store';
 import { bagStore } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
@@ -35,6 +36,7 @@ const clearErrorReturningNothing = () => {
 
 describe('ProductScreen (native)', () => {
   beforeEach(() => {
+    selectionStore.setState({ byHandle: {} });
     bagStore.setState({ clearError: clearErrorReturningNothing });
   });
 
