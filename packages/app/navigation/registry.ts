@@ -106,6 +106,7 @@ export const NAV_REGISTRY = [
   // A separate protected workspace; never a shopper tab, rail or drawer item.
   { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
+  { id: 'admin-workspace-orders', contentGlobal: 'admin-workspace-orders', path: '/admin/orders', status: 'live', surfaces: ['stack'], label: 'Orders', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
   { id: 'admin-workspace-customers', contentGlobal: 'admin-workspace-customers', path: '/admin/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
   { id: 'admin-workspace-products', contentGlobal: 'admin-workspace-products', path: '/admin/products', status: 'live', surfaces: ['stack'], label: 'Products', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
@@ -157,7 +158,7 @@ export const NAV_REGISTRY = [
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
-  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
+  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'live', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH, module: 'configurator' },
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'XR View', apps: BOTH, module: 'ar' },

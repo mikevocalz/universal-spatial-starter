@@ -26,6 +26,9 @@ export default function AdminOverview() {
           </View>
           <View className="w-[40%]"><StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" rounded={false} className="h-full min-h-48 w-full" /></View>
         </View>
+        <Link href="/admin/orders" asChild><Pressable role="link" className="min-h-14 flex-row items-center justify-between rounded-control border border-border bg-surface px-4">
+          <Text className="font-display text-lg font-semibold text-text">Orders</Text><ArrowRight aria-hidden size={18} className="text-text-muted" />
+        </Pressable></Link>
         <Link href="/admin/customers" asChild><Pressable role="link" className="min-h-14 flex-row items-center justify-between rounded-control border border-border bg-surface px-4">
           <Text className="font-display text-lg font-semibold text-text">Customer directory</Text><ArrowRight aria-hidden size={18} className="text-text-muted" />
         </Pressable></Link>

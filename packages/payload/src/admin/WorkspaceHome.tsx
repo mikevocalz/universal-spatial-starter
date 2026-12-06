@@ -1,3 +1,4 @@
+import { OrdersLink } from './StaffOrdersView.tsx';
 import type { Payload, SanitizedPermissions } from 'payload';
 import { DirectionIcon, Section, Heading, Link, Paragraph, Text, View } from '@acme/ui/html/host';
 
@@ -22,6 +23,7 @@ export function WorkspaceHome({ permissions, payload }: { permissions: Sanitized
         <View aria-hidden className="atelier-workspace-image" />
       </View>
       {links.length > 0 && <View className="atelier-workspace-links">
+        <OrdersLink />
         {links.map(({ slug, title, description }) => <Link key={slug} href={`${root}/collections/${slug}`} className="atelier-workspace-link">
           <View className="atelier-workspace-link-head"><Text>{title}</Text><DirectionIcon direction="right" /></View>
           <Paragraph>{description}</Paragraph>

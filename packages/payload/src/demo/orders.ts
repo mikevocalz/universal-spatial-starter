@@ -216,7 +216,11 @@ export async function demoOrderHistory(customer: string | null) {
     'SELECT number,placed_at,lines FROM payload.demo_orders WHERE user_id=$1 ORDER BY placed_at DESC LIMIT 100',
     [customer],
   );
-  const orders = rows.rows.map((row) => {
+  return response({ orders: rows.rows.map(demoOrderView) });
+}
+
+export function demoOrderView(row: { number: string | number; placed_at: string | Date; lines: unknown }) {
+
     const elapsed = Date.now() - new Date(row.placed_at).getTime();
     const items = (row.lines as { handle: string; finish?: string; quantity: number }[]).map((line) => {
       const product = SEED_PRODUCTS.find((p) => p.slug === line.handle);
@@ -233,6 +237,4 @@ export async function demoOrderHistory(customer: string | null) {
       items,
       status: stages[elapsed >= minutes[2] * 60000 ? 2 : elapsed >= minutes[1] * 60000 ? 1 : 0],
     };
-  });
-  return response({ orders });
 }

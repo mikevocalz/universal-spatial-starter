@@ -35,7 +35,7 @@ function orderForQuery(query: string, previous: Filters, browseOrder: CatalogOrd
 
 export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
 
-export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
+export function CatalogSection({ title = 'Shop', collection, defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; collection?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
   const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categoriesLoading: !initial?.categories.length, categoryAttempt: 0, categories: initial?.categories ?? [] }));
@@ -57,19 +57,19 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
     if (initial?.categories.length) return;
-    void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories()).then(
+    void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories(collection)).then(
       (next) => { if (current) store.setState({ categories: next, categoriesLoading: false }); },
       () => { if (current) store.setState({ categoriesLoading: false }); },
     );
     return () => { current = false; };
-  }, [initial, categoryAttempt, store]);
+  }, [initial, categoryAttempt, collection, store]);
 
   useEffect(() => {
     let current = true;
     const { filters: { categoryId }, offset } = request;
     const surface = Platform.OS === 'web' ? 'web' : 'app';
     void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
-      catalogPage({ ...request.filters, offset }, surface),
+      catalogPage({ ...request.filters, offset, collection }, surface),
     ).then(
       ({ products, nextOffset, mode, total }) => {
         if (current && store.getState().request === request && mode && offset === 0) {
@@ -87,7 +87,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
     );
     return () => { current = false; };
-  }, [request, store]);
+  }, [collection, request, store]);
 
   function apply(change: Partial<Filters>) {
     store.setState({ page: INITIAL_PAGE, request: { filters: { ...filters, ...change }, offset: 0 } });

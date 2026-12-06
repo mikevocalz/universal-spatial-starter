@@ -1,8 +1,7 @@
 'use client';
 import { useId, type ComponentPropsWithRef } from 'react';
-import { Input, Textarea as DomTextarea, Button as DomButton, Text } from './html/elements.web';
+import { Input, Textarea as DomTextarea, Button as DomButton, Text, View as FieldWrap } from './html/elements.web';
 import { DirectionIcon } from './html/direction-icon.web';
-import { View as FieldWrap } from './html/elements.web';
 import { SelectBase } from './html/dom.web';
 import { FormField, type HostFormFieldProps } from './FormField.host';
 

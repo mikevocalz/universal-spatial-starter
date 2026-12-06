@@ -15,9 +15,10 @@ async function publishedPage(origin: string, params: URLSearchParams, fetcher: t
   return body as { docs: Record<string, unknown>[]; hasNextPage: boolean; totalDocs?: number };
 }
 
-export async function publishedProducts(origin: string, { offset = 0, query, categoryId, order = 'newest' }: CatalogFilters, fetcher = fetch) {
+export async function publishedProducts(origin: string, { offset = 0, query, categoryId, collection, order = 'newest' }: CatalogFilters & { collection?: string | undefined }, fetcher = fetch) {
   const params = new URLSearchParams({ page: String(1 + Math.floor(offset / PAGE_SIZE)), limit: String(PAGE_SIZE), depth: '2', sort: SORT[order] });
   for (const field of ['handle', 'title', 'medusaId', 'gallery', 'options', 'variants', 'materials']) params.set(`select[${field}]`, 'true');
+  if (collection) params.set('where[collection][equals]', collection);
   if (categoryId) params.set('where[category][equals]', categoryId);
   const term = query?.trim().slice(0, 120);
   if (term) {
@@ -27,9 +28,10 @@ export async function publishedProducts(origin: string, { offset = 0, query, cat
   return { docs, ...(typeof totalDocs === 'number' ? { total: totalDocs } : {}), nextOffset: hasNextPage ? offset + PAGE_SIZE : null };
 }
 
-export async function publishedCategories(origin: string, fetcher = fetch) {
+export async function publishedCategories(origin: string, fetcher = fetch, collection?: string) {
   const ids = new Set<string>();
   const params = new URLSearchParams({ limit: '100', depth: '0', sort: 'id', 'select[category]': 'true' });
+  if (collection) params.set('where[collection][equals]', collection);
   for (let page = 1; ; page++) {
     params.set('page', String(page));
     const { docs, hasNextPage } = await publishedPage(origin, params, fetcher);

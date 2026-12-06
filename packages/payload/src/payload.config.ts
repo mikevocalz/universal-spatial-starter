@@ -1,3 +1,4 @@
+import { staffOrdersEndpoint } from './admin/staff-orders.ts';
 // ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
 // Auth on Payload through @delmaredigital/payload-better-auth, Bunny for media
 // bytes (docs/adr/0011-neon-and-bunny-media.md). The collections cover
@@ -92,7 +93,9 @@ export default buildConfig({
       // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
       beforeDashboard: ['./admin/WorkspaceHome.tsx#WorkspaceHome'],
+      afterNavLinks: ['./admin/StaffOrdersView.tsx#OrdersLink'],
       views: {
+        staffOrders: { Component: './admin/StaffOrdersView.tsx#StaffOrdersView', path: '/orders', exact: true },
         // The login form's "Forgot password" asks Better Auth to send the
         // reset link to `${routes.admin}/reset-password?token=…`. The auth
         // plugin registers only the login view, so this one is mounted here.
@@ -178,6 +181,7 @@ export default buildConfig({
     revenueCatWebhookEndpoint,
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
+    staffOrdersEndpoint,
     adminWorkspaceAccessEndpoint,
     adminWorkspaceEndpoint(on('consultations')),
     adminWorkspaceCustomersEndpoint,

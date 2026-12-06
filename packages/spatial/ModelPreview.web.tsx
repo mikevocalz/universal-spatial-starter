@@ -9,11 +9,12 @@ import type { ViroWebRenderer } from '@reactvision/viro-web-renderer';
 
 /** DOM-only entry for Payload, Expo web and other hosts. Mount one renderer for the selected product. */
 export function ModelPreview({ url, label }: { url: string; label: string }) {
-  return <Preview key={url} url={url} label={label} />;
+  return <Preview url={url} label={label} />;
 }
 
 function Preview({ url, label }: { url: string; label: string }) {
   const zoomBy = useRef<((step: number) => void) | null>(null);
+  const release = useRef(Promise.resolve());
   const canvas = useRef<HTMLCanvasElement>(null);
   const rotate = useRef<((yaw: number, pitch?: number, reset?: boolean) => void) | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -71,10 +72,20 @@ function Preview({ url, label }: { url: string; label: string }) {
       resize.observe(surface);
       store.setState({ status: 'ready' });
     }
-    void load(surface).catch(() => {
+    store.setState({ status: 'Loading model…' });
+    const loading = release.current.then(() => {
+      if (!controller.signal.aborted) return load(surface);
+    }).catch(() => {
       if (!controller.signal.aborted) store.setState({ status: 'Preview unavailable. Check WebGL and access to the model file.' });
     });
-    return () => { controller.abort(); resize?.disconnect(); rotate.current = null; zoomBy.current = null; renderer?.dispose(); };
+    return () => {
+      controller.abort();
+      resize?.disconnect();
+      rotate.current = null;
+      zoomBy.current = null;
+      // WASM can still be decoding an earlier file. Release it before creating the next scene.
+      release.current = loading.then(() => renderer?.dispose());
+    };
   }, [attempt, store, url]);
   return <Section aria-label={label} className="atelier-model-inspector" style={{ width: '100%', minWidth: 0 }}>
     <Canvas ref={canvas} tabIndex={0} aria-label={label + '. Drag or use arrow keys to rotate. Home resets the view.'}

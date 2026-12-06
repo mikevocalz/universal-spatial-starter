@@ -69,7 +69,7 @@ export function returnsPath(orderIds: readonly string[]): string {
 const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
-function orderAdminUrl(backendUrl: string, orderId: string): string | null {
+export function orderAdminUrl(backendUrl: string, orderId: string): string | null {
   if (!/^order_[a-z0-9]{1,128}$/i.test(orderId)) return null;
   let url: URL;
   try {
