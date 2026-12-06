@@ -19,7 +19,7 @@ export const SquareBinding = model
     disconnected_at: model.dateTime().nullable(),
     /** Set by catalog.version.updated; cleared by a completed catalog import. */
     catalog_stale_at: model.dateTime().nullable(),
-    /** Which side owns products, variants and prices: `medusa` pushes to Square, `square` maps by SKU only. */
+    /** Which side owns products, variants and prices: `medusa` pushes to Square, `square` imports items and variations. */
     catalog_source: model.enum(["medusa", "square", "none"]).default("square"),
     customers_mode: model.enum(["link_by_email", "none"]).default("link_by_email"),
     orders_mode: model.enum(["import", "none"]).default("import"),
@@ -58,7 +58,7 @@ export const SquareVariationMap = model
     sku: model.text().nullable(),
     variant_id: model.text(),
     inventory_item_id: model.text().nullable(),
-    source: model.enum(["sku_match", "manual", "medusa_export"]),
+    source: model.enum(["sku_match", "manual", "medusa_export", "square_import"]),
   })
   .indexes([
     { on: ["binding_id", "square_variation_id"], unique: true },

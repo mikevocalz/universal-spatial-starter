@@ -65,6 +65,7 @@ export const BALANCE: Record<OrderBalance, string> = {
 }
 
 export const MAPPING_SOURCE: Record<string, string> = {
+  square_import: "Imported from Square",
   sku_match: "Matched by SKU",
   manual: "Linked by staff",
   medusa_export: "Created from Medusa",
@@ -149,7 +150,7 @@ export const EMPTY = {
     title: "No Square merchant connected",
     body: "Connect a Square Sandbox merchant from the Square integration settings. Its events, stock and orders show up here once it is linked to Medusa.",
   },
-  catalog: { title: "No variations linked yet", body: "Square variations appear here once they match a Medusa variant by SKU or a staff member links them." },
+  catalog: { title: "No variations linked yet", body: "Map a storefront sales channel to a Square location to import its products and variations." },
   inventory: { title: "No locations mapped", body: "Map a Square location to a Medusa stock location to choose which side owns its stock." },
   orders: { title: "No Square orders imported", body: "Orders taken on Square POS appear here after Square sends them or an import runs." },
   customers: { title: "No Square customers linked", body: "Customers appear here once customer import is on in Settings and Square sends them." },
@@ -274,7 +275,7 @@ export const SETTINGS = {
   catalog: "Products and prices",
   catalogOptions: [
     { value: "medusa", label: "Medusa owns them and pushes to Square" },
-    { value: "square", label: "Square owns them; Medusa only links by SKU" },
+    { value: "square", label: "Import from Square and publish new products to mapped storefronts" },
     { value: "none", label: "Do not sync products" },
   ],
   customers: "Customers",

@@ -12,6 +12,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
+import { runSquareSync } from "../../src/jobs/process-square-sync"
 import squareSale from "../../src/subscribers/square-sale"
 import { findSquareBookingCustomer } from "../../src/modules/square-sync/booking-customer"
 import { dispatchOutbox, enqueueSale, processInbox, replayEvent } from "../../src/modules/square-sync/engine"
@@ -210,6 +211,33 @@ medusaIntegrationTestRunner({
       expect((await deliver(body)).data).toEqual({ received: true, duplicate: true })
       const stored = await rows(`SELECT binding_id, status, duplicate_count FROM square_inbox_event WHERE event_id = 'evt-signed'`)
       expect(stored).toEqual([{ binding_id: binding, status: "pending", duplicate_count: 1 }])
+    })
+
+    it("automatically publishes new Square items to the mapped channel and preserves a merchant's later visibility edit", async () => {
+      const binding = await connect()
+      await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
+        square_location_id: SQ_STORE, stock_location_id: seeded.stockLocationId, inventory_direction: "square_to_medusa", sales_channel_id: seeded.salesChannels.web,
+      }] }, admin)
+      const item = { id: "ITEM_NEW", type: "ITEM", version: 1, item_data: { name: "Square table", variations: [
+        { id: "VNEW", version: 1, item_variation_data: { name: "Oak", price_money: { amount: 1950, currency: "USD" } } },
+      ] } }
+      square.catalogObjects = [item]
+      container.register(SQUARE_SYNC_API, asValue(square))
+      await runSquareSync(container)
+      const catalog = () => api.get("/store/products?q=Square%20table", store)
+      const [product] = (await catalog()).data.products
+      expect(product).toMatchObject({ title: "Square table", variants: [{ title: "Oak" }] })
+      const maps = await rows("SELECT source, variant_id FROM square_variation_map WHERE binding_id = $1 AND square_variation_id = 'VNEW'", [binding])
+      expect(maps).toEqual([{ source: "square_import", variant_id: product.variants[0].id }])
+      await api.post(`/admin/products/${product.id}`, { status: "draft" }, admin)
+      item.version = 2
+      item.item_data.variations[0]!.version = 2
+      item.item_data.variations[0]!.item_variation_data.price_money.amount = 2250
+      await deliver(event("catalog.version.updated", { catalog_version: { updated_at: new Date().toISOString() } }))
+      await runSquareSync(container)
+      expect((await catalog()).data.products).toEqual([])
+      const updated = (await api.get(`/admin/products/${product.id}?fields=*variants.prices`, admin)).data.product
+      expect(updated).toMatchObject({ status: "draft", variants: [{ id: product.variants[0].id, prices: [expect.objectContaining({ amount: 22.5 })] }] })
     })
 
     it("connects a Sandbox merchant, selects stock locations and imports catalog, customers and orders without charging", async () => {

@@ -4,6 +4,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import type { SquareCapability, SquareCapabilityName } from "@acme/commerce/square-pos" with { "resolution-mode": "import" }
 
 import { createSquareApi, SquareAccessError, type FetchLike, type SquareApi } from "./modules/square-sync/api"
+import { syncSquareItem } from "./modules/square-sync/inbound-products"
 import type { MedusaPorts } from "./modules/square-sync/engine"
 import { knexDb, type SyncDb } from "./modules/square-sync/sql"
 
@@ -221,8 +222,9 @@ export function squareSyncWebhookConfig(env: NodeJS.ProcessEnv = process.env): S
 
 // ------------------------------------------------------------------ Medusa ports for the sync engine
 
-export function medusaPorts(container: Resolver): MedusaPorts {
+export function medusaPorts(container: MedusaContainer): MedusaPorts {
   return {
+    syncItem: (binding, item, locations) => syncSquareItem(container, binding, item, locations),
     async setStockedQuantity(inventoryItemId, stockLocationId, quantity) {
       const inventory = container.resolve(Modules.INVENTORY)
       const [level] = await inventory.listInventoryLevels({ inventory_item_id: inventoryItemId, location_id: stockLocationId }, { take: 1 })
@@ -240,16 +242,18 @@ export function medusaPorts(container: Resolver): MedusaPorts {
       for (const level of levels) result.set(`${level.inventory_item_id}@${level.location_id}`, Number(level.stocked_quantity))
       return result
     },
-    async findVariantsBySku(skus) {
+    async findVariantsBySku(skus, salesChannels) {
       const found = new Map<string, { variantId: string; inventoryItemId: string | null }>()
       if (!skus.length) return found
       const query = container.resolve(ContainerRegistrationKeys.QUERY)
       const { data } = await query.graph({
         entity: "product_variant",
-        fields: ["id", "sku", "inventory_items.inventory_item_id"],
+        fields: ["id", "sku", "inventory_items.inventory_item_id", ...(salesChannels?.length ? ["product.sales_channels.id"] : [])],
+        pagination: { take: skus.length },
         filters: { sku: skus },
       })
-      for (const variant of data as { id: string; sku: string | null; inventory_items?: { inventory_item_id: string }[] | null }[]) {
+      for (const variant of data as { id: string; sku: string | null; product?: { sales_channels?: { id: string }[] }; inventory_items?: { inventory_item_id: string }[] | null }[]) {
+        if (salesChannels?.length && !variant.product?.sales_channels?.some(c => salesChannels.includes(c.id))) continue
         if (!variant.sku || found.has(variant.sku)) continue
         found.set(variant.sku, { variantId: variant.id, inventoryItemId: variant.inventory_items?.[0]?.inventory_item_id ?? null })
       }

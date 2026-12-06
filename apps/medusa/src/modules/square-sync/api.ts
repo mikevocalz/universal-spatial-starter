@@ -22,14 +22,20 @@ export type CatalogVariation = {
   id: string
   version: number
   is_deleted?: boolean
-  item_variation_data?: { item_id?: string; sku?: string; upc?: string; name?: string; price_money?: Money }
+  item_variation_data?: { item_id?: string; sku?: string; upc?: string; name?: string; track_inventory?: boolean; pricing_type?: string; price_money?: Money }
 }
 export type CatalogObject = {
+  present_at_all_locations?: boolean
+  present_at_location_ids?: string[]
+  absent_at_location_ids?: string[]
   type: string
   id: string
   version?: number
   is_deleted?: boolean
   item_data?: {
+    description?: string
+    description_plaintext?: string
+    is_archived?: boolean
     name?: string
     categories?: { id: string }[]
     modifier_list_info?: { modifier_list_id: string; enabled?: boolean }[]

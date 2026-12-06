@@ -10,7 +10,7 @@ const body = z.object({ catalog: z.boolean().default(true), customers: z.boolean
 
 /**
  * POST /admin/square-sync/bindings/:id/import: pulls a Square-owned catalog
- * (variations by SKU, categories by name, modifier lists for reference),
+ * (products on mapped sales channels, variations, categories and modifier lists),
  * customers (linked to existing customers by email, never created) and POS
  * orders (records only, never charged). Each part follows the binding's
  * settings and the scopes the merchant granted.

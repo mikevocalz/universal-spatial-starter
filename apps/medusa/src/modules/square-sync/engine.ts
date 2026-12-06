@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 
-import type { CatalogUpsertObject, InventoryAdjustment, SquareApi } from "./api"
+import type { CatalogObject, CatalogUpsertObject, InventoryAdjustment, SquareApi } from "./api"
 import { readSyncEvent, type InventoryCount, type OrderRef, type SquareEnvelope, type SquarePayment, type SquareRefund } from "./events"
 import { applyTerminalCheckoutEvent, applyTerminalRefundEvent, type PosDeps } from "./pos"
 import { matchExternalPayment } from "./reconciliation"
@@ -36,10 +36,11 @@ export type Binding = {
 
 /** What the engine needs from Medusa's own modules (src/square-sync.ts wires these). */
 export type MedusaPorts = {
+  syncItem(binding: Binding, item: CatalogObject, locations: { square_location_id: string; sales_channel_id: string }[]): Promise<VariationRegistration[]>
   /** Sets an inventory level's stocked quantity (creating the level if missing). */
   setStockedQuantity(inventoryItemId: string, stockLocationId: string, quantity: number): Promise<void>
   /** Variants by SKU, each with its first inventory item. */
-  findVariantsBySku(skus: string[]): Promise<Map<string, { variantId: string; inventoryItemId: string | null }>>
+  findVariantsBySku(skus: string[], salesChannels?: string[]): Promise<Map<string, { variantId: string; inventoryItemId: string | null }>>
   /** An existing customer with this email; Medusa never creates one from Square. */
   findCustomerIdByEmail(email: string): Promise<string | null>
   /** Stocked quantity per `inventoryItemId@stockLocationId`, for the drift check. */
@@ -149,6 +150,7 @@ export async function setLocations(db: SyncDb, bindingId: string, locations: Loc
   }
   await db.tx(async (tx) => {
     if (!(await activeBinding(tx, bindingId, "update"))) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+    await tx.query("UPDATE square_binding SET catalog_stale_at = now() WHERE id = $1", [bindingId])
     await tx.query(`UPDATE square_location_map SET deleted_at = now(), updated_at = now() WHERE binding_id = $1 AND deleted_at IS NULL`, [bindingId])
     for (const l of locations) {
       try {
@@ -172,7 +174,7 @@ export type VariationRegistration = {
   sku?: string | null
   variantId: string
   inventoryItemId: string | null
-  source: "sku_match" | "manual"
+  source: "sku_match" | "manual" | "square_import"
 }
 
 /** Registers (or re-points, for a manual mapping) one Square variation. Returns false when the variant is mapped to another variation. */
@@ -644,7 +646,14 @@ export async function dispatchOutbox(db: SyncDb, api: SquareApi, options: { limi
 
 /** Pulls the catalog and registers each variation whose SKU matches a Medusa variant. */
 export async function importCatalog(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string, startedAt = new Date()) {
-  const binding = await activeBinding(db, bindingId)
+  return db.tx(async tx => {
+    await tx.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`square-catalog:${bindingId}`])
+    return importCatalogLocked(tx, api, ports, bindingId, startedAt)
+  })
+}
+
+async function importCatalogLocked(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string, startedAt: Date) {
+  const binding = await activeBinding(db, bindingId, "update")
   if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
   const settings = await getSettings(db, bindingId)
   if (settings.catalog_source === "none") throw new SquareSyncError("disabled", "Catalog sync is off for this connection.")
@@ -653,11 +662,26 @@ export async function importCatalog(db: SyncDb, api: SquareApi, ports: MedusaPor
   const objects = await importCatalogStructure(db, api, ports, binding)
   result.categories = objects.categories
   result.modifier_lists = objects.modifierLists
+  const locations = await db.query<{ square_location_id: string; sales_channel_id: string }>(
+    "SELECT square_location_id, sales_channel_id FROM square_location_map WHERE binding_id = $1 AND sales_channel_id IS NOT NULL AND deleted_at IS NULL", [binding.id]
+  )
+  if (locations.length) {
+    let itemCursor: string | undefined
+    do {
+      const page = await api.listCatalogObjects(binding.merchant_id, ["ITEM"], itemCursor)
+      for (const item of page.objects) {
+        for (const mapping of await ports.syncItem(binding, item, locations)) {
+          if (!await registerVariation(db, binding.id, mapping)) await openConflict(db, binding.id, "variant_already_mapped", mapping.squareVariationId, { variant_id: mapping.variantId })
+        }
+      }
+      itemCursor = page.cursor
+    } while (itemCursor)
+  }
   let cursor: string | undefined
   do {
     const page = await api.listCatalogVariations(binding.merchant_id, cursor)
     const live = page.objects.filter((o) => !o.is_deleted)
-    const bySku = await ports.findVariantsBySku([...new Set(live.map((o) => o.item_variation_data?.sku).filter((s): s is string => Boolean(s)))])
+    const bySku = await ports.findVariantsBySku([...new Set(live.map((o) => o.item_variation_data?.sku).filter((s): s is string => Boolean(s)))], locations.map(l => l.sales_channel_id))
     for (const object of page.objects) {
       if (object.is_deleted) {
         const [mapped] = await db.query(`SELECT id FROM square_variation_map WHERE binding_id = $1 AND square_variation_id = $2 AND deleted_at IS NULL`, [binding.id, object.id])
@@ -884,7 +908,7 @@ export async function getSettings(db: SyncDb, bindingId: string): Promise<SyncSe
 
 export async function setSettings(db: SyncDb, bindingId: string, settings: SyncSettings): Promise<SyncSettings> {
   const rows = await db.query(
-    `UPDATE square_binding SET catalog_source = $2, customers_mode = $3, orders_mode = $4, updated_at = now()
+    `UPDATE square_binding SET catalog_stale_at = CASE WHEN catalog_source <> $2 AND $2 = 'square' THEN now() ELSE catalog_stale_at END, catalog_source = $2, customers_mode = $3, orders_mode = $4, updated_at = now()
      WHERE id = $1 AND state = 'active' AND deleted_at IS NULL RETURNING id`,
     [bindingId, settings.catalog_source, settings.customers, settings.orders]
   )
