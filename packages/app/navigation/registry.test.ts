@@ -37,7 +37,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]', '/customers/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans', '/account/square',
-    '/legal/terms', '/legal/privacy', '/account/privacy',
+    '/legal/terms', '/legal/privacy', '/account/privacy', '/collections/[slug]',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call', '/pos',
   ]);
