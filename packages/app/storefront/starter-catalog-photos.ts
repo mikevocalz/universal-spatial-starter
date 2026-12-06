@@ -4,102 +4,57 @@ import type { ImageRef } from '../content/model.ts';
 // media do not get a made-up replacement. Payload's published art wins.
 // Pixel size per file (read from packages/assets/seed/media/products), so a
 // gallery and the Lightbox can draw each photo at its own proportions.
-const files = new Map<string, readonly [number, number]>([
-  ["arbor-extending-table-lifestyle.jpg", [1536, 1024]],
-  ["arc-sofa-lifestyle.jpg", [1264, 848]],
-  ["arc-sofa-packshot.jpg", [928, 1152]],
-  ["atlas-task-chair-lifestyle.jpg", [1024, 1280]],
-  ["atoll-outdoor-sofa-lifestyle.jpg", [1536, 1024]],
-  ["atoll-outdoor-sofa-packshot.jpg", [1024, 1280]],
-  ["basalt-fire-table-lifestyle.jpg", [1536, 1024]],
-  ["basalt-fire-table-packshot.jpg", [832, 1040]],
-  ["beacon-floor-lamp-lifestyle.jpg", [832, 1040]],
-  ["beacon-floor-lamp-packshot.jpg", [832, 1040]],
-  ["bower-bedroom-bench-lifestyle.jpg", [1536, 1024]],
-  ["bower-bedroom-bench-packshot.jpg", [1024, 1280]],
-  ["brim-bar-stool-packshot.jpg", [1024, 1280]],
-  ["cairn-nightstand-lifestyle.jpg", [832, 1040]],
-  ["cairn-nightstand-packshot.jpg", [832, 1040]],
-  ["canto-dining-chair-lifestyle.jpg", [1024, 1280]],
-  ["canto-dining-chair-packshot.jpg", [1024, 1280]],
-  ["cove-loveseat-lifestyle.jpg", [1536, 1024]],
-  ["cove-loveseat-packshot.jpg", [1024, 1280]],
-  ["drift-daybed-lifestyle.jpg", [1536, 1024]],
-  ["drift-daybed-packshot.jpg", [928, 1152]],
-  ["dune-sofa-packshot.jpg", [1024, 1280]],
-  ["ember-table-lamp-lifestyle.jpg", [832, 1040]],
-  ["ember-table-lamp-packshot.jpg", [832, 1040]],
-  ["fathom-tallboy-lifestyle.jpg", [1024, 1280]],
-  ["fathom-tallboy-packshot.jpg", [1024, 1280]],
-  ["folio-cabinet-lifestyle.jpg", [832, 1040]],
-  ["folio-cabinet-packshot.jpg", [832, 1040]],
-  ["form-lounge-chair-lifestyle.jpg", [1536, 1024]],
-  ["form-lounge-chair-packshot.jpg", [1024, 1280]],
-  ["grove-round-table-packshot.jpg", [1024, 1280]],
-  ["halo-floor-lamp-lifestyle.jpg", [928, 1152]],
-  ["halo-floor-lamp-packshot.jpg", [928, 1152]],
-  ["harbor-sectional-lifestyle.jpg", [1536, 1024]],
-  ["harbor-sectional-packshot.jpg", [1024, 1280]],
-  ["hearth-bed-lifestyle.jpg", [1536, 1024]],
-  ["hearth-bed-packshot.jpg", [832, 1040]],
-  ["keel-dining-bench-lifestyle.jpg", [1536, 1024]],
-  ["keel-dining-bench-packshot.jpg", [1024, 1280]],
-  ["kiln-wall-sconce-lifestyle.jpg", [1024, 1280]],
-  ["kiln-wall-sconce-packshot.jpg", [1024, 1280]],
-  ["lantern-portable-lamp-lifestyle.jpg", [1024, 1280]],
-  ["lantern-portable-lamp-packshot.jpg", [1024, 1280]],
-  ["ledger-shelving-lifestyle.jpg", [1536, 1024]],
-  ["ledger-shelving-packshot.jpg", [1024, 1280]],
-  ["linea-writing-desk-lifestyle.jpg", [1536, 1024]],
-  ["linea-writing-desk-packshot.jpg", [1024, 1280]],
-  ["loom-ottoman-lifestyle.jpg", [1536, 1024]],
-  ["loom-ottoman-packshot.jpg", [1024, 1280]],
-  ["lune-upholstered-bed-lifestyle.jpg", [1536, 1024]],
-  ["lune-upholstered-bed-packshot.jpg", [832, 1040]],
-  ["mesa-coffee-table-lifestyle.jpg", [1536, 1024]],
-  ["mesa-coffee-table-packshot.jpg", [1024, 1280]],
-  ["nave-sideboard-lifestyle.jpg", [1536, 1024]],
-  ["nave-sideboard-packshot.jpg", [1024, 1280]],
-  ["orb-pendant-lifestyle.jpg", [832, 1040]],
-  ["orb-pendant-packshot.jpg", [1024, 1280]],
-  ["perch-stool-lifestyle.jpg", [832, 1040]],
-  ["perch-stool-packshot.jpg", [832, 1040]],
-  ["pier-outdoor-chair-lifestyle.jpg", [832, 1040]],
-  ["pier-outdoor-chair-packshot.jpg", [832, 1040]],
-  ["pillar-console-lifestyle.jpg", [1536, 1024]],
-  ["pillar-console-packshot.jpg", [1024, 1280]],
-  ["quarry-side-table-lifestyle.jpg", [1024, 1280]],
-  ["quarry-side-table-packshot.jpg", [1024, 1280]],
-  ["reed-bookcase-lifestyle.jpg", [832, 1040]],
-  ["reed-bookcase-packshot.jpg", [832, 1040]],
-  ["ridge-armchair-lifestyle.jpg", [1536, 1024]],
-  ["ridge-armchair-packshot.jpg", [1024, 1280]],
-  ["sable-wardrobe-packshot.jpg", [1024, 1280]],
-  ["shore-lounge-chair-lifestyle.jpg", [1536, 1024]],
-  ["shore-lounge-chair-packshot.jpg", [1024, 1280]],
-  ["sill-counter-stool-lifestyle.jpg", [1024, 1280]],
-  ["sill-counter-stool-packshot.jpg", [1024, 1280]],
-  ["slate-desk-lifestyle.jpg", [1536, 1024]],
-  ["slate-desk-packshot.jpg", [1024, 1280]],
-  ["sol-sun-lounger-lifestyle.jpg", [1536, 1024]],
-  ["sol-sun-lounger-packshot.jpg", [832, 1040]],
-  ["solace-swivel-chair-lifestyle.jpg", [1264, 848]],
-  ["solace-swivel-chair-packshot.jpg", [928, 1152]],
-  ["strata-media-unit-lifestyle.jpg", [1536, 1024]],
-  ["strata-media-unit-packshot.jpg", [832, 1040]],
-  ["strata-media-unit-wide.jpg", [1280, 720]],
-  ["terra-dining-table-lifestyle.jpg", [1264, 848]],
-  ["terra-dining-table-packshot.jpg", [1024, 1280]],
-  ["terrace-dining-table-lifestyle.jpg", [1536, 1024]],
-  ["terrace-dining-table-packshot.jpg", [1024, 1280]],
-  ["tide-bench-lifestyle.jpg", [1536, 1024]],
-  ["tide-bench-packshot.jpg", [832, 1040]],
-  ["trio-chandelier-lifestyle.jpg", [1536, 1024]],
-  ["trio-chandelier-packshot.jpg", [1024, 1280]],
-  ["vale-accent-chair-lifestyle.jpg", [1536, 1024]],
-  ["vale-accent-chair-packshot.jpg", [1024, 1280]],
-  ["weft-dresser-lifestyle.jpg", [1536, 1024]],
-  ["weft-dresser-packshot.jpg", [1024, 1280]],
+type PhotoSize = readonly [width: number, height: number];
+const files = new Map<string, PhotoSize>();
+
+function register(view: string, size: PhotoSize, handles: readonly string[]) {
+  for (const handle of handles) files.set(`${handle}-${view}.jpg`, size);
+}
+
+register('lifestyle', [1024, 1280], [
+  'atlas-task-chair', 'canto-dining-chair', 'fathom-tallboy', 'kiln-wall-sconce',
+  'lantern-portable-lamp', 'quarry-side-table', 'sill-counter-stool',
+]);
+register('lifestyle', [1264, 848], [
+  'arc-sofa', 'solace-swivel-chair', 'terra-dining-table',
+]);
+register('lifestyle', [1536, 1024], [
+  'arbor-extending-table', 'atoll-outdoor-sofa', 'basalt-fire-table', 'bower-bedroom-bench',
+  'cove-loveseat', 'drift-daybed', 'form-lounge-chair', 'harbor-sectional',
+  'hearth-bed', 'keel-dining-bench', 'ledger-shelving', 'linea-writing-desk',
+  'loom-ottoman', 'lune-upholstered-bed', 'mesa-coffee-table', 'nave-sideboard',
+  'pillar-console', 'ridge-armchair', 'shore-lounge-chair', 'slate-desk',
+  'sol-sun-lounger', 'strata-media-unit', 'terrace-dining-table', 'tide-bench',
+  'trio-chandelier', 'vale-accent-chair', 'weft-dresser',
+]);
+register('lifestyle', [832, 1040], [
+  'beacon-floor-lamp', 'cairn-nightstand', 'ember-table-lamp', 'folio-cabinet',
+  'orb-pendant', 'perch-stool', 'pier-outdoor-chair', 'reed-bookcase',
+]);
+register('lifestyle', [928, 1152], [
+  'halo-floor-lamp',
+]);
+register('packshot', [1024, 1280], [
+  'atoll-outdoor-sofa', 'bower-bedroom-bench', 'brim-bar-stool', 'canto-dining-chair',
+  'cove-loveseat', 'dune-sofa', 'fathom-tallboy', 'form-lounge-chair',
+  'grove-round-table', 'harbor-sectional', 'keel-dining-bench', 'kiln-wall-sconce',
+  'lantern-portable-lamp', 'ledger-shelving', 'linea-writing-desk', 'loom-ottoman',
+  'mesa-coffee-table', 'nave-sideboard', 'orb-pendant', 'pillar-console',
+  'quarry-side-table', 'ridge-armchair', 'sable-wardrobe', 'shore-lounge-chair',
+  'sill-counter-stool', 'slate-desk', 'terra-dining-table', 'terrace-dining-table',
+  'trio-chandelier', 'vale-accent-chair', 'weft-dresser',
+]);
+register('packshot', [832, 1040], [
+  'basalt-fire-table', 'beacon-floor-lamp', 'cairn-nightstand', 'ember-table-lamp',
+  'folio-cabinet', 'hearth-bed', 'lune-upholstered-bed', 'perch-stool',
+  'pier-outdoor-chair', 'reed-bookcase', 'sol-sun-lounger', 'strata-media-unit',
+  'tide-bench',
+]);
+register('packshot', [928, 1152], [
+  'arc-sofa', 'drift-daybed', 'halo-floor-lamp', 'solace-swivel-chair',
+]);
+register('wide', [1280, 720], [
+  'strata-media-unit',
 ]);
 
 export function isStarterCatalogPhoto(filename: string): boolean {

@@ -35,6 +35,9 @@
       ]
     },
     "web#build": {
+      "env": [
+        "BUNNY_CDN_URL"
+      ],
       "dependsOn": [
         "^build"
       ],
