@@ -9,7 +9,7 @@ export function SelectIndicator({ children, disabled }: { children?: ReactNode; 
   return (
     <IndicatorView dataSet={{ selectIndicator: 'true' }} aria-hidden pointerEvents="none"
       className="absolute right-5 top-0 h-full items-center justify-center">
-      {children ?? <ChevronDown size={18} className={disabled ? 'text-text-muted opacity-50' : 'text-text-muted'} aria-hidden />}
+      {children ?? <ChevronDown size={24} strokeWidth={2.25} className={disabled ? 'text-text-muted opacity-50' : 'text-text'} aria-hidden />}
     </IndicatorView>
   );
 }

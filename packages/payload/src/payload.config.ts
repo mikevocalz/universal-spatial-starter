@@ -218,6 +218,7 @@ export default buildConfig({
       authBasePath: AUTH_BASE_PATH,
       admin: {
         login: {
+          title: 'Staff sign in',
           // Any one staff role opens the admin.
           requiredRole: [...STAFF_ROLES],
           requireAllRoles: false,
@@ -227,7 +228,7 @@ export default buildConfig({
         // The default LoginViewWrapper builds its auth client without
         // passkeyClient(), so "Sign in with passkey" stopped at a
         // configuration error before WebAuthn started.
-        loginViewComponent: '@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey',
+        loginViewComponent: './admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey',
         // On: adds the two-factor and passkey settings to each staff
         // account page (the plugin's TwoFactorField and PasskeysField).
         // API keys stay off, so no sidebar view is added.

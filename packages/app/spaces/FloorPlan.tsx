@@ -96,12 +96,18 @@ export function FloorPlan({
 
   const hit = (x: number, y: number) => {
     const slop = HIT_SLOP_PX / scale;
-    // Topmost first: later pieces draw over earlier ones.
+    let nearest = null;
+    let distance = Infinity;
+    // Inspect topmost first. An exact hit wins over nearby targets.
     for (let i = placements.length - 1; i >= 0; i--) {
       const box = boxOf(placements[i]!);
-      if (x >= box.left - slop && x <= box.right + slop && y >= box.top - slop && y <= box.bottom + slop) return placements[i]!;
+      const dx = Math.max(box.left - x, 0, x - box.right);
+      const dy = Math.max(box.top - y, 0, y - box.bottom);
+      if (!dx && !dy) return placements[i]!;
+      const gap = Math.hypot(dx, dy);
+      if (gap <= slop && gap < distance) { nearest = placements[i]!; distance = gap; }
     }
-    return null;
+    return nearest;
   };
 
   const onGrant = (event: GestureResponderEvent) => {

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect } from 'react';
+import { AUTH_SCREENS } from '@acme/auth';
 import { Link } from 'solito/link';
 import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
@@ -135,20 +136,23 @@ function BookPanel({ onBooked }: { onBooked: () => void }) {
         label={copy.topicLabel}
         options={(['design', 'sales'] as const).map((value) => ({ value, label: copy.topics[value] }))}
         value={topic}
-        onChange={(value) => set('topic', value as Topic)}
+        onChange={(value) => { setStatus({}); set('topic', value as Topic); }}
       />
       <LiveStatus>
         <ErrorMessage message={status.error} />
         {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
       </LiveStatus>
-      {slots === undefined ? <SessionSkeleton label={copy.loading} /> : null}
+      {status.error && <ActionButton title="Retry available times" look="secondary" onPress={() => { setStatus({}); void load(); }} />}
+      {slots === undefined && !status.error ? <SessionSkeleton label={copy.loading} /> : null}
       {slots !== undefined && slots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noSlots}</P> : null}
+      {slots?.length === 0 && <RouteButton href="/inbox" title="Message Atelier" look="secondary" />}
       <View role="list" className="border-t border-border">
         {(slots ?? []).map((slot) => (
           <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border py-3">
             <View className="min-w-0 flex-1 gap-0.5">
               <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
               {slot.staff ? <Text className="font-sans text-sm text-text-muted">{copy.withPerson(slot.staff.name)}</Text> : null}
+              {slot.note ? <Text className="font-sans text-sm text-text-muted">{slot.note}</Text> : null}
             </View>
             <ActionButton title={busy === slot.id ? copy.booking : copy.book} look="secondary" loading={busy === slot.id} onPress={() => void book(slot)} />
           </View>
@@ -281,7 +285,7 @@ export function ConsultationsScreen() {
   if (!signedIn) {
     return (
       <InboxPage title={copy.title}>
-        <SignedOutNotice id="consult-signed-out" heading={copy.signedOutHeading} body={copy.intro} action={copy.signIn} />
+        <SignedOutNotice id="consult-signed-out" href={AUTH_SCREENS.signIn + '?from=consultations'} heading={copy.signedOutHeading} body={copy.intro} action={copy.signIn} />
       </InboxPage>
     );
   }
@@ -289,6 +293,7 @@ export function ConsultationsScreen() {
   return (
     <InboxPage title={copy.title}>
       <P className="my-0 font-sans text-lg text-text-muted">{copy.intro}</P>
+      {role === 'customer' ? <BookPanel onBooked={() => void load()} /> : null}
       <Section aria-labelledby="consult-mine-heading" className="gap-2 border-t border-border pt-8">
         <H2 id="consult-mine-heading" className="my-0 font-display text-2xl font-semibold text-text">
           {copy.mineHeading}
@@ -311,7 +316,7 @@ export function ConsultationsScreen() {
           ))}
         </View>
       </Section>
-      {role === 'customer' ? <BookPanel onBooked={() => void load()} /> : null}
+
       {/* One solid action per view: a call that can be joined now outranks offering a new time. */}
       {isAdvisor(role) ? <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} /> : null}
     </InboxPage>

@@ -1,6 +1,5 @@
-import { ArrowRight } from '@acme/ui/icons';
 import type { Payload, SanitizedPermissions } from 'payload';
-import { Section, Heading, Link, Paragraph, Text, View } from '@acme/ui/html/host';
+import { DirectionIcon, Section, Heading, Link, Paragraph, Text, View } from '@acme/ui/html/host';
 
 const destinations = [
   { slug: 'products', title: 'Product catalog', action: 'Open catalog', description: 'Furniture, finishes and prices' },
@@ -18,13 +17,13 @@ export function WorkspaceHome({ permissions, payload }: { permissions: Sanitized
         <View className="atelier-workspace-intro">
           <Text className="atelier-wordmark">ATELIER</Text>
           <Heading className="atelier-workspace-title">Studio workspace</Heading>
-          {links.length > 0 && <Link className="atelier-workspace-primary" href={`${root}/collections/${links[0]!.slug}`}>{links[0]!.action}<ArrowRight aria-hidden size={16} /></Link>}
+          {links.length > 0 && <Link className="atelier-workspace-primary" href={`${root}/collections/${links[0]!.slug}`}>{links[0]!.action}<DirectionIcon direction="right" /></Link>}
         </View>
         <View aria-hidden className="atelier-workspace-image" />
       </View>
       {links.length > 0 && <View className="atelier-workspace-links">
         {links.map(({ slug, title, description }) => <Link key={slug} href={`${root}/collections/${slug}`} className="atelier-workspace-link">
-          <View className="atelier-workspace-link-head"><Text>{title}</Text><ArrowRight aria-hidden size={16} /></View>
+          <View className="atelier-workspace-link-head"><Text>{title}</Text><DirectionIcon direction="right" /></View>
           <Paragraph>{description}</Paragraph>
         </Link>)}
       </View>}

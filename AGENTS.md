@@ -12,4 +12,4 @@ For any Payload-related work, reference the skill at `node_modules/payload/skill
 
 ## Atelier interface design
 
-Use the project's design skills for every customer and staff interface change. Include Web Designer Pro, the applicable UX and interaction guidance, and a dedicated copy pass. Build on the shared UI and semantic components. Use Home, Search and Shop as the visual references across web and native. Review the actual screens at phone and desktop widths, including loading, empty, success and error states relevant to the change.
+Use the project's design skills for every customer and staff interface change. Include Web Designer Pro, Mobbin references, the applicable UX and interaction guidance, and a dedicated copy pass. Check dropdown indicators, hit targets, authentication branding and media framing in their rendered states. Build on the shared UI and semantic components. Use Home, Search and Shop as the visual references across web and native. Review the actual screens at phone and desktop widths, including loading, empty, success and error states relevant to the change.

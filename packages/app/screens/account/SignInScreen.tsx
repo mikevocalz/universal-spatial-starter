@@ -1,6 +1,7 @@
 'use client';
+import { authContinuation, withContinuation } from '../../account/room-return';
 import { useEffect, useRef } from 'react';
-import { useRouter } from 'solito/navigation';
+import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS } from '@acme/auth';
 import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
@@ -20,6 +21,7 @@ type SignInForm = { email: string; password: string; errors: { email?: string; p
  */
 export function SignInScreen() {
   const router = useRouter();
+  const from = authContinuation(useSearchParams()?.get('from'));
   const session = auth().useSession();
   const form = useInstanceStore<SignInForm>(() => ({ email: '', password: '', errors: {}, busy: false }));
   const { email, password, errors, busy } = useStore(form);
@@ -50,7 +52,7 @@ export function SignInScreen() {
     // Success: the session updates and the effect above leaves the screen.
     if (result.ok) return;
     if (result.error.code === 'EMAIL_NOT_VERIFIED') {
-      router.push(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(email.trim())}`);
+      router.push(withContinuation(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(email.trim())}`, from));
       return;
     }
     setErrors({ form: authErrorMessage(result.error) });
@@ -60,7 +62,7 @@ export function SignInScreen() {
   if (signedIn) return null;
 
   return (
-    <AuthPage title={signInCopy.title}>
+    <AuthPage title={signInCopy.title} signIn>
       <AuthSection lead id="sign-in" heading={signInCopy.heading}>
         <View className="gap-5">
           <TextField
@@ -94,7 +96,7 @@ export function SignInScreen() {
           <ActionButton title={busy ? signInCopy.submitting : signInCopy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
         </View>
         <TextLink href={AUTH_SCREENS.forgotPassword}>{signInCopy.forgot}</TextLink>
-        <TextLink href={AUTH_SCREENS.signUp} prefix={signInCopy.noAccount}>
+        <TextLink href={withContinuation(AUTH_SCREENS.signUp, from)} prefix={signInCopy.noAccount}>
           {signInCopy.createAccount}
         </TextLink>
         <TextLink href={AUTH_SCREENS.account}>{signInCopy.otherWays}</TextLink>

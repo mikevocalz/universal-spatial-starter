@@ -1,3 +1,4 @@
+import { AtelierLoginViewWrapperWithPasskey as AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547 } from '../../../../../packages/payload/src/admin/StaffLogin.tsx'
 import { WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
 import { SpatialModelPreviewField } from '../../../../../packages/payload/src/admin/SpatialModelPreviewField.tsx'
 import { ProductModelImport } from '../../../../../packages/payload/src/admin/ProductModelImport.tsx'
@@ -41,6 +42,7 @@ import { SpatialModelUploadManager as SpatialModelUploadManager_87f79b07f0e225ea
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey": AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547,
   "./admin/WorkspaceHome.tsx#WorkspaceHome": WorkspaceHome_3c93e333422e452684e897df3de3b2f3,
   "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
   "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,

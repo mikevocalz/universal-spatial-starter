@@ -1,7 +1,8 @@
 'use client';
+import { roomReturnToken } from '../account/room-return';
 import { StorefrontSectionPhoto } from '../screens/StorefrontSectionPhoto';
 import { StorefrontPage } from '../screens/StorefrontPage';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
@@ -104,7 +105,7 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
 
   let body;
   if (session.isPending) body = <SessionSkeleton label={spacesCopy.loading} />;
-  else if (!signedIn) body = <Notice heading={spacesCopy.signedOutHeading} body={spacesCopy.signedOutBody} href={`${entryPath('sign-in')}?from=room-${id === 'new' || /^\d+$/.test(id) ? id : 'new'}`} action={spacesCopy.signIn} roomPreview />;
+  else if (!signedIn) body = <Notice heading={spacesCopy.signedOutHeading} body={spacesCopy.signedOutBody} href={`${entryPath('sign-in')}?from=${roomReturnToken(id, { w: seed?.size?.widthMm, d: seed?.size?.depthMm, h: seed?.size?.heightMm, measured: seed?.measuredWith })}`} action={spacesCopy.signIn} roomPreview />;
   else if (load.state === 'loading') body = <SessionSkeleton label={spacesCopy.loading} />;
   else if (load.state === 'failed' && load.failure === 'not-found') body = <Notice heading={spacesCopy.notFoundHeading} body={spacesCopy.notFoundBody} href={entryPath('spaces')} action={spacesCopy.backToSpaces} />;
   else if (load.state === 'failed') {
@@ -213,6 +214,11 @@ function RoomDetails({ store }: { store: Editor }) {
 type CatalogState = PlaceableLoad | { state: 'loading' };
 function PieceList({ store, clashes, load, retry }: { store: Editor; clashes: ReadonlySet<string>; load: CatalogState; retry: () => void }) {
   const addedKey = useRef<string | null>(null);
+  const focusNewPiece = useCallback((key: string, selectId: string) => {
+    if (addedKey.current !== key) return;
+    addedKey.current = null;
+    if (Platform.OS === 'web') document.getElementById(selectId)?.focus();
+  }, []);
   const placements = useStore(store, (s) => s.project.placements);
   const selected = useStore(store, (s) => s.selected);
   const pickerOpen = useStore(store, (s) => s.pickerOpen);
@@ -227,21 +233,17 @@ function PieceList({ store, clashes, load, retry }: { store: Editor; clashes: Re
       <LiveStatus>{announcement ? <Text className="sr-only">{announcement}</Text> : null}</LiveStatus>
       <View role="list" className="gap-3">
         {placements.map((piece, index) => (
-          <PieceRow key={piece.key} addedKey={addedKey} number={index + 1} photo={(load.state === 'ready' ? load.products.find(p => p.id === piece.productId)?.photo : null) ?? starterCatalogPhotos(piece.handle, piece.title)[0]} store={store} piece={piece} selected={piece.key === selected} clash={clashes.has(piece.key)} />
+          <PieceRow key={piece.key} focusNewPiece={focusNewPiece} number={index + 1} photo={(load.state === 'ready' ? load.products.find(p => p.id === piece.productId)?.photo : null) ?? starterCatalogPhotos(piece.handle, piece.title)[0]} store={store} piece={piece} selected={piece.key === selected} clash={clashes.has(piece.key)} />
         ))}
       </View>
     </Section>
   );
 }
 
-function PieceRow({ store, piece, selected, clash, photo, number, addedKey }: { addedKey: { current: string | null }; photo?: ImageRef | null; number: number; store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
+function PieceRow({ store, piece, selected, clash, photo, number, focusNewPiece }: { focusNewPiece: (key: string, selectId: string) => void; photo?: ImageRef | null; number: number; store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
   const router = useRouter();
   const selectId = `room-piece-${piece.key}`;
-  useEffect(() => {
-    if (addedKey.current !== piece.key) return;
-    addedKey.current = null;
-    if (Platform.OS === 'web') document.getElementById(selectId)?.focus();
-  }, [addedKey, piece.key, selectId]);
+  useEffect(() => focusNewPiece(piece.key, selectId), [focusNewPiece, piece.key, selectId]);
   // Studio+ finishes are listed for everyone; saving one into a room needs Studio+ (checked on the server).
   const options = piece.materials.map((m) => ({ value: m.key, label: m.premium ? spacesCopy.premiumOption(m.name) : m.name }));
   const premiumPicked = piece.materials.some((m) => m.key === piece.materialKey && m.premium);

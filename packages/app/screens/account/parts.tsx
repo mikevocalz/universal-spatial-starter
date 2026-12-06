@@ -18,13 +18,17 @@ import { H2, P, Section, Text, View } from '@acme/ui/tw';
  * its h1 (the same split as RootEmptyState). The keyboard-aware scroll keeps
  * the focused field above the keyboard on iOS and Android.
  */
-export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
+export function AuthPage({ title, children, signIn = false }: { title: string; children: ReactNode; signIn?: boolean }) {
   // Replay never records a sign-in, sign-up or password screen, whatever route hosts it.
   useSensitiveScreen(true);
   const showroom = useBusinessModule('showroom');
   return (
     <StorefrontSectionPage title={title} pageComponent={Platform.OS === 'web' ? StorefrontPage : KeyboardAwareScroll}
-      cover={showroom ? <StorefrontSectionPhoto asset="heroes/showroom-hero" /> : undefined}>
+      cover={showroom && signIn ? <View className="overflow-hidden rounded-media bg-surface-sunken">
+        <StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" rounded={false} className="h-32 w-full md:h-48 lg:aspect-[4/5] lg:h-auto" />
+        <View className="gap-1 px-4 py-3"><Text className="font-display text-lg font-bold tracking-widest text-text">ATELIER</Text>
+        <Text className="font-sans text-sm text-text-muted">Your rooms, orders and Studio+ membership</Text></View>
+      </View> : showroom ? <StorefrontSectionPhoto asset="heroes/showroom-hero" /> : undefined}>
       {children}
     </StorefrontSectionPage>
   );

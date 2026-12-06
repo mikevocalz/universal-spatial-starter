@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./demo/consultations": "./src/demo/consultations.ts",
     "./demo/account": "./src/demo/account.ts",
     "./demo/orders": "./src/demo/orders.ts",
     "./storefront/published": "./src/storefront/published.ts",

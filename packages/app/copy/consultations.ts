@@ -29,7 +29,7 @@ export const consultationsCopy = {
   noSlots: 'No open times in the next weeks. Send us a message and we will find one.',
   book: 'Book',
   booking: 'Booking…',
-  booked: 'Booked. It is in your consultations above.',
+  booked: 'You’re booked. Find the details under Your consultations.',
 
   offerHeading: 'Offer a time',
   dateLabel: 'Date (YYYY-MM-DD)',

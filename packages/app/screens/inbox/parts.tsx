@@ -19,10 +19,10 @@ export function InboxPage({ title, children, wide = false }: { title: string; ch
 }
 
 /** What a signed-out visitor sees in place of an Inbox screen. */
-export function SignedOutNotice({ id, heading, body, action }: { id: string; heading: string; body?: string; action: string }) {
+export function SignedOutNotice({ id, heading, body, action, href = AUTH_SCREENS.signIn }: { id: string; heading: string; body?: string; action: string; href?: string }) {
   return (
     <AuthSection id={id} heading={heading} body={body}>
-      <RouteButton href={AUTH_SCREENS.signIn} title={action} />
+      <RouteButton href={href} title={action} />
     </AuthSection>
   );
 }

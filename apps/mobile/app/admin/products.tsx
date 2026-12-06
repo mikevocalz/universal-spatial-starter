@@ -8,7 +8,7 @@ import { H1, H2, Text, View } from '@acme/ui/tw';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { AdminPrincipalContext } from '../../admin/context';
 
-type Product = { id: number | string; title: string; spatialModel?: { bunnyUrl?: string; status?: string } | null };
+type Product = { id: number | string; title: string; spatialModel?: { bunnyUrl?: string; status?: string; boundsMm?: { width: number; depth: number; height: number }; scale?: number; position?: { x: number; y: number; z: number }; rotation?: { x: number; y: number; z: number } } | null };
 
 export default function AdminProducts() {
   const principal = use(AdminPrincipalContext);
@@ -41,7 +41,7 @@ function Directory() {
     {selected ? <>
       <Button title="Back to products" onPress={() => store.setState({ selected: null })} />
       <H2 className="my-0 font-display text-2xl font-semibold text-text">{selected.title}</H2>
-      {selected.spatialModel?.bunnyUrl ? <ModelPreview url={selected.spatialModel.bunnyUrl} label={selected.title} /> : <Text className="font-sans text-text-muted">No model attached.</Text>}
+      {selected.spatialModel?.bunnyUrl ? <ModelPreview {...selected.spatialModel} url={selected.spatialModel.bunnyUrl} label={selected.title} /> : <Text className="font-sans text-text-muted">No model attached.</Text>}
     </> : <>
       {notice && <Text accessibilityLiveRegion="polite" className="font-sans text-text-muted">{notice}</Text>}
       {notice.startsWith('Could not') && <Button title="Retry" onPress={() => store.setState({ retry: retry + 1 })} />}

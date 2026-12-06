@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { parseRoomReturn } from './room-return';
 import { useCallback } from 'react';
 import { AUTH_SCREENS } from '@acme/auth';
 
@@ -10,8 +11,9 @@ import { AUTH_SCREENS } from '@acme/auth';
 export function useLeaveToAccount(): () => void {
   const { from } = useLocalSearchParams<{ from?: string }>();
   return useCallback(() => {
-    const room = /^room-(new|[0-9]+)$/.exec(from ?? '')?.[1];
-    if (room) router.replace({ pathname: '/spaces/[id]', params: { id: room } });
+    const room = parseRoomReturn(from);
+    if (room) router.replace({ pathname: '/spaces/[id]', params: { id: room.id, ...room.query } });
+    else if (from === 'consultations') router.replace('/consultations');
     else if (from === 'studio-plans') router.replace('/account/membership/plans');
     else if (from === 'membership') router.replace('/account/membership');
     else router.dismissTo(AUTH_SCREENS.account);
