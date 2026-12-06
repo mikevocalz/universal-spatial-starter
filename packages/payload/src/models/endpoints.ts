@@ -4,9 +4,9 @@
 // /payload-api/spatial-models/uploads. Same roles as the collection's
 // create and update access; the commit goes through the Local API with
 // overrideAccess: false, so the collection's own access and hooks decide the rest.
-import { addDataAndFileToRequest, APIError } from 'payload';
+import { addDataAndFileToRequest, APIError, initTransaction, commitTransaction, killTransaction } from 'payload';
 import type { Endpoint, PayloadRequest } from 'payload';
-import { MODEL_EDITORS } from '../access/helpers.ts';
+import { CONTENT_EDITORS, MODEL_EDITORS } from '../access/helpers.ts';
 import { userHasRole } from '../access/roles.ts';
 import { bunnyStorageConfigured, deleteStorageObject, getStorageObject, putStorageObject } from '../storage/bunnyMedia.ts';
 import { assembleChunks, chunkCount, chunkKey, chunkProblem, issueUploadToken, readUploadToken, stagingFolder, type StagedUpload } from '../storage/stagedUpload.ts';
@@ -87,6 +87,12 @@ export async function completeModelUpload(req: PayloadRequest): Promise<Response
   const data = await readBody(req);
   const id = typeof data?.id === 'string' || typeof data?.id === 'number' ? data.id : undefined;
   const title = typeof data?.title === 'string' && data.title.trim() ? data.title.trim() : undefined;
+  const productId = data?.productId;
+  if (productId !== undefined && typeof productId !== 'number' && typeof productId !== 'string')
+    throw new APIError('Choose a valid product.', 400);
+  if (productId !== undefined && id === undefined && !userHasRole(req.user, CONTENT_EDITORS))
+    throw new APIError('An admin or merchandiser must attach the first model.', 403);
+  let ownsTransaction = false;
   if (id === undefined && title === undefined) throw new APIError('Name the model, or pick the one this file replaces.', 400);
   try {
     let bytes: Buffer;
@@ -96,10 +102,29 @@ export async function completeModelUpload(req: PayloadRequest): Promise<Response
       throw new APIError('Part of the file never arrived. Save again.', 400);
     }
     const file = { data: bytes, mimetype: 'model/gltf-binary', name: 'model.glb', size: bytes.byteLength };
+    if (productId !== undefined) {
+      ownsTransaction = await initTransaction(req);
+      const product = await req.payload.findByID({ collection: 'products' as never, id: productId,
+        draft: true, depth: 0, overrideAccess: false, req, select: { spatialModel: true } as never });
+      const linked = (product as { spatialModel?: number | string | null }).spatialModel;
+      if (String(linked ?? '') !== String(id ?? '')) throw new APIError('The product model changed. Reload before saving.', 409);
+    }
     const doc = id === undefined
       ? await req.payload.create({ collection: SPATIAL_MODELS_SLUG as never, data: { title } as never, file, user: req.user, overrideAccess: false, depth: 0, req })
       : await req.payload.update({ collection: SPATIAL_MODELS_SLUG as never, id, data: {}, file, user: req.user, overrideAccess: false, depth: 0, req });
-    return json({ id: (doc as { id: string | number }).id }, id === undefined ? 201 : 200);
+    const modelId = (doc as { id: string | number }).id;
+    if (productId !== undefined && id === undefined) {
+      const result = await req.payload.update({ collection: 'products' as never,
+        where: { and: [{ id: { equals: productId } }, { spatialModel: { exists: false } }] } as never,
+        data: { spatialModel: modelId } as never, draft: true, depth: 0, overrideAccess: false, req });
+      if (result.errors.length || result.docs.length !== 1)
+        throw new APIError('Could not attach the model to the product draft. Reload before retrying.', 409);
+    }
+    if (ownsTransaction) await commitTransaction(req);
+    return json({ id: modelId }, id === undefined ? 201 : 200);
+  } catch (error) {
+    if (ownsTransaction) await killTransaction(req);
+    throw error;
   } finally {
     // The joined file now lives under its real key, or the save failed and the parts are useless.
     await deleteStorageObject(stagingFolder(upload)).catch((error: unknown) => {

@@ -5,7 +5,7 @@ import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
 import { arCopy } from '../copy/ar';
-import type { ProductView } from '../content/model';
+import { finishMorphTarget, type ProductView } from '../content/model';
 import { LoadFailed } from '../content/load-failed';
 import { PageSkeleton, ProductMissing } from '../content/states';
 import { bagStore } from '../storefront/bag';
@@ -131,6 +131,7 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
       </View>
     );
   }
+  const morph = finishMorphTarget(product.model.materialSlots, variant?.options);
   if (phase !== 'running') {
     return (
       <ARGate
@@ -146,7 +147,7 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
   }
   return (
     <View className="flex-1 bg-surface-sunken">
-      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: product.model, surface: product.arPlacement, store }} />
+      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: morph ? { ...product.model, morph } : product.model, surface: product.arPlacement, store }} />
       <Controls product={product} variant={variant} materialName={variantLabel(detail, variant)} store={store} stage={stage} ask={ask} />
     </View>
   );

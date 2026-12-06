@@ -74,7 +74,7 @@ The command promotes an existing account by default. Sign up first, or set `ADMI
 Anyone can sign up with an address they do not own, so the command will not promote an unverified account. Have the owner verify it, or pass `--allow-unverified` once you know who holds it.
 
 **A 3D model upload fails on a deployed admin.**
-The admin's stock edit view sends the file in one request, so a model over 4.5 MB fails on Vercel. Keep models under that until the admin uses the staged upload endpoints.
+The stock model edit view sends replacements in one request, so a file over 4.5 MB can fail on Vercel. For new models up to 25 MB, use **3D models → Upload a 3D model**. Retry an interrupted transfer in the same tab, or reselect the same GLB after a reload. A transfer expires after one hour, and its state is not shared between tabs or browsers. If the final save did not return, check the list for the model before forgetting the transfer and starting again. The uploader never retries an uncertain save automatically.
 
 ## Medusa
 

@@ -1,9 +1,10 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 
+import { squareEnvironment } from "../../../modules/square-sync/environment"
 import { connectBinding, overview } from "../../../modules/square-sync/engine"
 import { audit, PosError, setStaffRole } from "../../../modules/square-sync/pos"
-import { squareSyncApi, squareSyncDb, squareSyncWebhookConfig, squareTokenBroker } from "../../../square-sync"
+import { squareCatalogApi, squareSyncDb, squareSyncWebhookConfig, squareCatalogBroker } from "../../../square-sync"
 import { actorId, handle, managedBindings, parse } from "../../../api/admin/square-pos/http"
 
 // Admin API for the Square sync dashboard. Medusa authenticates every /admin
@@ -21,7 +22,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) =>
     const db = squareSyncDb(req.scope)
     return {
       ...(await overview(db, await managedBindings(db, actorId(req)))),
-      capabilities: { webhook, square_api: Boolean(squareSyncApi(req.scope)), environment: "sandbox" },
+      capabilities: { webhook, square_api: Boolean(squareCatalogApi(req.scope)), environment: squareEnvironment() },
     }
   })
 
@@ -42,7 +43,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) =>
     const input = parse(connectBody, req.body)
     const db = squareSyncDb(req.scope)
     const userId = actorId(req)
-    const broker = squareTokenBroker(req.scope)
+    const broker = squareCatalogBroker(req.scope)
+    if (!broker && squareEnvironment() === "production") throw new PosError("square_unavailable", "The live Square connection is not configured.")
     const managers = await db.query<{ user_id: string }>(
       `SELECT user_id FROM square_pos_staff WHERE organization_id = $1 AND role = 'manager' AND deleted_at IS NULL`,
       [input.organization_id]
@@ -51,7 +53,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) =>
     const binding = await connectBinding(db, { organizationId: input.organization_id, merchantId: input.merchant_id })
     if (broker) {
       try {
-        await broker.grantedScopes(input.merchant_id)
+        const scopes = await broker.grantedScopes(input.merchant_id)
+        if (squareEnvironment() === "production" && !scopes.includes("ITEMS_READ")) throw new Error("Missing catalog permission")
       } catch {
         await db.query(`UPDATE square_binding SET state = 'disconnected', disconnected_at = now(), updated_at = now() WHERE id = $1`, [binding.id])
         throw new PosError("not_connected", "Payload's Square host does not hold this merchant's grant for that organization.")

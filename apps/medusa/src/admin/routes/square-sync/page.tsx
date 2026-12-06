@@ -112,7 +112,7 @@ const SquareSyncPage = () => {
               <Heading level={2} id="square-sync-title" className="txt-xlarge-plus text-ui-fg-base">
                 {PAGE.title}
               </Heading>
-              <Tag tone="neutral">{PAGE.sandbox}</Tag>
+              <Tag tone="neutral">{overview.capabilities.environment === "production" ? "Live catalog" : PAGE.sandbox}</Tag>
             </View>
             <Paragraph className="txt-small max-w-prose text-ui-fg-subtle">{PAGE.intro}</Paragraph>
           </View>

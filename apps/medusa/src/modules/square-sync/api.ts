@@ -1,13 +1,12 @@
 // A typed Square REST client for the sync and the point of sale
-// (https://developer.squareup.com/reference/square). Sandbox only: the
-// starter's Square host accepts only Sandbox grants
-// (packages/payload/src/square-host/env.ts), and this client refuses any other
-// base URL. Every call names the OAuth permissions it needs; the token source
+// (https://developer.squareup.com/reference/square). The live client permits
+// catalog and location reads. POS and catalog export use the Sandbox client. Every call names the OAuth permissions it needs; the token source
 // (src/square-sync.ts) asks Payload's Square host for the merchant's token with
 // exactly those scopes, so a missing permission fails before Square is called.
 // Tokens stay in Payload's private schema and live here only for one request.
 
 export const SQUARE_API_VERSION = "2026-11-18"
+const LIVE_CATALOG_BASE = "https://connect.squareup.com"
 export const SQUARE_SANDBOX_BASE = "https://connect.squareupsandbox.com"
 
 /** The merchant's OAuth access token for these scopes, or an error. */
@@ -22,19 +21,27 @@ export type CatalogVariation = {
   id: string
   version: number
   is_deleted?: boolean
-  item_variation_data?: { item_id?: string; sku?: string; upc?: string; name?: string; price_money?: Money }
+  item_variation_data?: { item_id?: string; sku?: string; upc?: string; name?: string; track_inventory?: boolean; pricing_type?: string; price_money?: Money }
 }
 export type CatalogObject = {
+  present_at_all_locations?: boolean
+  present_at_location_ids?: string[]
+  absent_at_location_ids?: string[]
   type: string
   id: string
   version?: number
   is_deleted?: boolean
   item_data?: {
+    description?: string
+    image_ids?: string[]
+    description_plaintext?: string
+    is_archived?: boolean
     name?: string
     categories?: { id: string }[]
     modifier_list_info?: { modifier_list_id: string; enabled?: boolean }[]
     variations?: CatalogVariation[]
   }
+  image_data?: { url?: string }
   category_data?: { name?: string }
   modifier_list_data?: { name?: string; modifiers?: { id: string; modifier_data?: { name?: string; price_money?: Money } }[] }
   item_variation_data?: CatalogVariation["item_variation_data"]
@@ -279,9 +286,9 @@ function field<T>(json: unknown, key: string): T | undefined {
   return isRecord(json) ? (json[key] as T | undefined) : undefined
 }
 
-export function createSquareApi(options: { baseUrl?: string; getAccessToken: SquareTokenSource; fetch?: FetchLike; timeoutMs?: number }): SquareApi {
-  const base = options.baseUrl ?? SQUARE_SANDBOX_BASE
-  if (base !== SQUARE_SANDBOX_BASE) throw new Error("The Square sync only talks to the Square Sandbox")
+export function createSquareApi(options: { liveCatalog?: boolean; baseUrl?: string; getAccessToken: SquareTokenSource; fetch?: FetchLike; timeoutMs?: number }): SquareApi {
+  const base = options.liveCatalog ? LIVE_CATALOG_BASE : options.baseUrl ?? SQUARE_SANDBOX_BASE
+  if (!options.liveCatalog && base !== SQUARE_SANDBOX_BASE) throw new Error("The Square sync only talks to the Square Sandbox")
   const doFetch: FetchLike =
     options.fetch ??
     (async (url, init) => {
@@ -291,6 +298,9 @@ export function createSquareApi(options: { baseUrl?: string; getAccessToken: Squ
   const timeoutMs = options.timeoutMs ?? 30_000
 
   async function call(merchantId: string, scopes: readonly string[], method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<unknown> {
+    if (options.liveCatalog && (method !== "GET" || (path !== "/v2/locations" && !path.startsWith("/v2/catalog/list?types=")))) {
+      throw new SquareAccessError("missing_permission")
+    }
     const token = await options.getAccessToken(merchantId, scopes)
     const response = await doFetch(`${base}${path}`, {
       method,

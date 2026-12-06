@@ -12,13 +12,14 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
+import { runSquareSync } from "../../src/jobs/process-square-sync"
 import squareSale from "../../src/subscribers/square-sale"
 import { findSquareBookingCustomer } from "../../src/modules/square-sync/booking-customer"
 import { dispatchOutbox, enqueueSale, processInbox, replayEvent } from "../../src/modules/square-sync/engine"
 import { signSquarePayload } from "../../src/modules/square-sync/signature"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
-import { medusaPorts, SQUARE_SYNC_API, squareSyncDb } from "../../src/square-sync"
+import { medusaPorts, SQUARE_SYNC_API, SQUARE_TOKEN_BROKER, squareSyncDb } from "../../src/square-sync"
 import { address, adminSession, eventQueueDrained, refused, type Api, type Headers } from "../helpers"
 import { FakeSquare } from "../square-fake"
 
@@ -210,6 +211,81 @@ medusaIntegrationTestRunner({
       expect((await deliver(body)).data).toEqual({ received: true, duplicate: true })
       const stored = await rows(`SELECT binding_id, status, duplicate_count FROM square_inbox_event WHERE event_id = 'evt-signed'`)
       expect(stored).toEqual([{ binding_id: binding, status: "pending", duplicate_count: 1 }])
+    })
+
+    it("automatically publishes new Square items to the mapped channel and preserves a merchant's later visibility edit", async () => {
+      const binding = await connect()
+      await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
+        square_location_id: SQ_STORE, stock_location_id: seeded.stockLocationId, inventory_direction: "square_to_medusa", sales_channel_id: seeded.salesChannels.web,
+      }] }, admin)
+      const item = { id: "ITEM_NEW", type: "ITEM", version: 1, item_data: { name: "Square table", variations: [
+        { id: "VNEW", version: 1, item_variation_data: { name: "Oak", price_money: { amount: 1950, currency: "USD" } } },
+      ] } }
+      await mapVariation(binding, "VMANUAL", oak.variant)
+      const linkedItem = { id: "ITEM_MANUAL", type: "ITEM", version: 1, item_data: { name: "Already linked stool", variations: [
+        { id: "VMANUAL", version: 1, item_variation_data: { name: "Oak" } },
+      ] } }
+      square.catalogObjects = [item, linkedItem]
+      await deliver(countEvent("VNEW", SQ_STORE, "4", new Date().toISOString(), "first-inventory"))
+      container.register(SQUARE_SYNC_API, asValue(square))
+      await runSquareSync(container)
+      expect((await api.get("/store/products?q=Already%20linked%20stool", store)).data.products).toEqual([])
+      await runSquareSync(container)
+      expect((await rows("SELECT status FROM square_inbox_event WHERE event_id = 'first-inventory'"))[0]).toEqual({ status: "processed" })
+      const catalog = () => api.get("/store/products?q=Square%20table", store)
+      const [product] = (await catalog()).data.products
+      expect(product).toMatchObject({ title: "Square table", variants: [{ title: "Oak" }] })
+      const maps = await rows("SELECT source, variant_id FROM square_variation_map WHERE binding_id = $1 AND square_variation_id = 'VNEW'", [binding])
+      expect(maps).toEqual([{ source: "square_import", variant_id: product.variants[0].id }])
+      await api.post(`/admin/products/${product.id}`, { status: "draft" }, admin)
+      item.version = 2
+      item.item_data.variations[0]!.version = 2
+      item.item_data.variations[0]!.item_variation_data.price_money.amount = 2250
+      await deliver(event("catalog.version.updated", { catalog_version: { updated_at: new Date().toISOString() } }))
+      await runSquareSync(container)
+      expect((await catalog()).data.products).toEqual([])
+      const updated = (await api.get(`/admin/products/${product.id}?fields=*variants.prices`, admin)).data.product
+      expect(updated).toMatchObject({ status: "draft", variants: [{ id: product.variants[0].id, prices: [expect.objectContaining({ amount: 22.5 })] }] })
+    })
+
+    it("reads only the live catalog of the connected merchant and auto-publishes into its sales channel", async () => {
+      const environment = process.env.SQUARE_ENVIRONMENT
+      const originalFetch = globalThis.fetch
+      const requests: string[] = []
+      let listed = true
+      process.env.SQUARE_ENVIRONMENT = "production"
+      container.register(SQUARE_TOKEN_BROKER, asValue({ grantedScopes: async () => ["ITEMS_READ"], token: async () => "fixture-catalog-token" }))
+      try {
+        globalThis.fetch = async (url, init) => {
+          const target = new URL(String(url))
+          if (target.origin !== "https://connect.squareup.com") return originalFetch(url, init)
+          expect(init?.method).toBe("GET")
+          expect(target.pathname).toBe("/v2/catalog/list")
+          const type = target.searchParams.get("types")!
+          requests.push(type)
+          return Response.json({ objects: type === "ITEM" && listed ? [{ id: "LIVEITEM", type, version: 1, item_data: {
+            name: "Live catalog bench", image_ids: ["PHOTO"], variations: [{ id: "LIVEVAR", version: 1, item_variation_data: { name: "Oak", sku: "LIVE-OAK" } }],
+          } }] : type.includes("IMAGE") ? [{ id: "PHOTO", type: "IMAGE", image_data: { url: "https://images.example.test/bench.jpg" } }] : [] })
+        }
+        const binding = await connect()
+        await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
+          square_location_id: SQ_STORE, stock_location_id: seeded.stockLocationId, inventory_direction: "none", sales_channel_id: seeded.salesChannels.web,
+        }] }, admin)
+        expect(await runSquareSync(container)).toMatchObject({ catalog: { completed: 1, failed: 0 } })
+        expect(requests).toContain("ITEM")
+        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toMatchObject([{ title: "Live catalog bench", thumbnail: "https://images.example.test/bench.jpg" }])
+        expect((await rows("SELECT environment FROM square_binding WHERE id = $1", [binding]))[0]).toEqual({ environment: "production" })
+        listed = false
+        await deliver(event("catalog.version.updated", { catalog_version: { updated_at: new Date().toISOString() } }))
+        expect(await runSquareSync(container)).toMatchObject({ catalog: { completed: 1, failed: 0 } })
+        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toEqual([])
+        expect((await api.get("/store/products?q=Oslo%20stool", store)).data.products).toHaveLength(1)
+      } finally {
+        globalThis.fetch = originalFetch
+        container.register(SQUARE_TOKEN_BROKER, asValue(undefined))
+        if (environment === undefined) delete process.env.SQUARE_ENVIRONMENT
+        else process.env.SQUARE_ENVIRONMENT = environment
+      }
     })
 
     it("connects a Sandbox merchant, selects stock locations and imports catalog, customers and orders without charging", async () => {

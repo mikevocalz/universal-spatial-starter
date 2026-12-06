@@ -148,6 +148,7 @@ export const Products: CollectionConfig = {
   labels: { singular: 'Product', plural: 'Products' },
   admin: {
     useAsTitle: 'title',
+    components: { beforeList: ['./admin/ProductModelImport.tsx#ProductModelImport'] },
     defaultColumns: ['title', 'category', 'collection', '_status', 'updatedAt'],
     group: 'Catalog',
     description: 'Words, photographs, the 3D model and page blocks. Price, variants and stock live in Medusa.',
@@ -255,6 +256,7 @@ export const Products: CollectionConfig = {
       relationTo: 'spatial-models',
       admin: { position: 'sidebar', description: 'Pick another model to swap it. Customers see it on the product page, in the configurator and in AR once it is approved.' },
     },
+    { name: 'modelPreview', type: 'ui', admin: { components: { Field: './admin/ProductModelPanel.tsx#ProductModelPanel' } } },
     {
       name: 'arPlacement',
       label: 'AR placement',

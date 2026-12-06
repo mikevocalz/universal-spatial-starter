@@ -14,13 +14,14 @@ type Result = { principalId: string; overview: AdminOverview | null };
 function AdminDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
   const selected = props.state.routeNames[props.state.index];
-  const select = (name: 'index' | 'customers') => {
+  const select = (name: 'index' | 'customers' | 'products') => {
     props.navigation.navigate(name);
     props.navigation.closeDrawer();
   };
   return (
     <DrawerContentScrollView {...props}>
       <DrawerItem label="Overview" focused={selected === 'index'} onPress={() => select('index')} />
+      <DrawerItem label="Products" focused={selected === 'products'} onPress={() => select('products')} />
       <DrawerItem label="Customers" focused={selected === 'customers'} onPress={() => select('customers')} />
       <DrawerItem label="Return to storefront" onPress={() => router.replace('/')} />
     </DrawerContentScrollView>
@@ -93,6 +94,7 @@ export default function AdminLayout() {
       <AdminPrincipalContext value={result.principalId}>
         <Drawer drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
           <Drawer.Screen name="index" options={{ title: 'Atelier Admin' }} />
+          <Drawer.Screen name="products" options={{ title: 'Products' }} />
           <Drawer.Screen name="customers" options={{ title: 'Customers' }} />
         </Drawer>
       </AdminPrincipalContext>

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fetchPage, fetchProduct } from './load.ts';
-import { approvedModel, imageRef, pageView, productView, type PageView, type Section } from './model.ts';
+import { finishMorphTarget, approvedModel, imageRef, pageView, productView, type PageView, type Section } from './model.ts';
 
 const media = (id: number, key: string | null, alt: string, url = '') => ({ id, alt, starterAsset: key, url });
 const row = (moduleId: string, size: string, image: unknown, dominant = false) => ({ id: `row-${moduleId}`, moduleId, size, dominant, title: moduleId, body: `${moduleId} body`, image, action: { label: `See ${moduleId}`, href: `/products/${moduleId}` } });
@@ -150,4 +150,11 @@ describe('links', () => {
       assert.deepEqual(withAction(href), [], href);
     }
   });
+});
+
+it('activates only the named finish geometry authored in a shared GLB', () => {
+  const slots = ['bench_structure', 'seat_surface', 'finish_oatmeal_linen'];
+  assert.equal(finishMorphTarget(slots, { material: 'oatmeal-linen' }), 'finish_oatmeal_linen');
+  assert.equal(finishMorphTarget(slots, { material: 'walnut' }), undefined);
+  assert.equal(finishMorphTarget(['upholstery'], { material: 'oatmeal-linen' }), undefined);
 });
