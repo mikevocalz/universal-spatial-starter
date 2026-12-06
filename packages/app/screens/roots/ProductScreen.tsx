@@ -7,7 +7,7 @@ import { Lightbox, type LightboxImage } from '@acme/ui/Lightbox';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FOCUS_RING, SWATCH_CHIP } from '@acme/ui/control-look';
-import { OptionPicker } from '@acme/ui/OptionPicker';
+import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -95,13 +95,13 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
                   </View>
                 ) : null}
               </View>
-              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label, gallery.matchedMaterial)}</Text> : null}
+              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label, gallery.finishPhotoCount > 0)}</Text> : null}
             </View>
           ) : <P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P>}
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ModelStage model={product.model} title={product.title} />
+              <ModelStage model={product.model} title={product.title} selected={chosen} />
             </Section>
           ) : null}
           {rest.map((image, i) => (
@@ -208,7 +208,7 @@ function WebProductBody({ detail, store, swatch }: {
               ))}
             </View>
           ) : null}
-          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label, gallery.matchedMaterial)}</P> : null}
+          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label, index < gallery.finishPhotoCount)}</P> : null}
           <Lightbox images={sized} initialIndex={index} open={enlarged} onClose={() => view.setState({ enlarged: false })} />
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
@@ -228,10 +228,10 @@ function WebProductBody({ detail, store, swatch }: {
           <Photo image={photoSource(room)} alt={room.alt || product.title} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 88rem) 84rem, 100vw" />
         </Section>
       ) : null}
-      <StickyBuyBar detail={detail} store={store} />
+      {!detail.catalogOnly ? <StickyBuyBar detail={detail} store={store} /> : null}
       {product.model ? <Section aria-labelledby="product-model" className="gap-3">
         <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
-        <ModelStage model={product.model} title={product.title} />
+        <ModelStage model={product.model} title={product.title} selected={chosen} />
       </Section> : null}
       <SectionList sections={product.sections} />
     </View>
@@ -293,19 +293,19 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
 
   return (
     <View className="gap-6">
-      <PriceLine detail={detail} variant={variant} />
+      {!detail.catalogOnly ? <PriceLine detail={detail} variant={variant} /> : null}
       {detail.options.map((option) => (
-        <OptionRows
+        <ProductOptionSelect
           key={option.id}
           option={option}
           value={chosen[option.id]}
           onChange={(value) => store.setState((s) => ({ chosen: { ...s.chosen, [option.id]: value }, added: false }))}
         />
       ))}
-      <StockLine variant={variant} />
+      {detail.catalogOnly ? <Text className={reading}>{productCopy.catalogOnly}</Text> : <StockLine variant={variant} />}
       <View className="gap-3">
         {/* On a web phone the sticky bar below carries this action, so the page keeps one solid button. */}
-        <View className={Platform.OS === 'web' ? 'hidden lg:flex' : ''}>
+        {!detail.catalogOnly ? <View className={Platform.OS === 'web' ? 'hidden lg:flex' : ''}>
           <Button
             title={busy ? productCopy.adding : productCopy.addToBag}
             size="lg"
@@ -314,7 +314,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
             loading={busy}
             onPress={() => void add()}
           />
-        </View>
+        </View> : null}
         <View aria-live="polite" className="gap-2">
           {added ? (
             <View className="flex-row flex-wrap items-center gap-x-3">
@@ -324,7 +324,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
           ) : null}
           <ErrorMessage message={error && !added ? (error.kind === 'refused' ? error.message : productCopy.addFailed) : undefined} />
         </View>
-        <Suspense fallback={<View aria-hidden className="min-h-11" />}><WishlistToggle productId={detail.id} /></Suspense>
+        {detail.id ? <Suspense fallback={<View aria-hidden className="min-h-11" />}><WishlistToggle productId={detail.id} /></Suspense> : null}
       </View>
     </View>
   );
@@ -345,10 +345,11 @@ function StockLine({ variant }: { variant: VariantView | null }) {
   return <Text className={`${reading} text-base text-text-muted`}>{text}</Text>;
 }
 
-/** One product option as a radio group: a row per value, its swatch photo beside the name, the choice checked in accent. */
-function OptionRows({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
+/** The selected finish and its texture stay visible when the picker is closed. */
+function ProductOptionSelect({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
   return (
-    <OptionPicker
+    <SemanticSelect
+      skin="semantic"
       label={option.title}
       value={value}
       options={option.values.map(({ value: item, label, swatch }) => ({

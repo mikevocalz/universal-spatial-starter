@@ -44,9 +44,8 @@ export const PayloadContent: Story = {
     await expect(canvas.getByText(ARC_PAYLOAD_DOC.designNote)).toBeVisible();
 
     // Payload names the option and its values; Medusa stores opt_material / ivory-boucle.
-    await expect(await canvas.findByRole('radiogroup', { name: 'Upholstery' })).toBeVisible();
+    await expect(await canvas.findByRole('combobox', { name: 'Upholstery, Sage wool' })).toHaveAttribute('aria-expanded', 'false');
     // Ivory is sold out, so the page opens on sage wool: Medusa's $3,295, four in stock.
-    await expect(canvas.getByRole('radio', { name: /^Sage wool/ })).toBeChecked();
     await expect(shownPrice(canvas, '$3,295')).toBeVisible();
     await expect(canvas.getByText(productCopy.inStock(4))).toBeVisible();
     await expect(canvas.getByRole('button', { name: productCopy.addToBag })).not.toHaveAttribute('aria-disabled', 'true');
@@ -58,9 +57,10 @@ export const PayloadContent: Story = {
 export const SoldOutMaterial: Story = {
   play: async ({ canvas, userEvent }) => {
     await refreshed();
-    await userEvent.click(await canvas.findByRole('radio', { name: /^Ivory bouclé/ }));
+    await userEvent.click(await canvas.findByRole('combobox', { name: 'Upholstery, Sage wool' }));
+    await userEvent.click(await canvas.findByRole('option', { name: 'Ivory bouclé' }));
 
-    await expect(canvas.getByRole('radio', { name: /^Ivory bouclé/ })).toBeChecked();
+    await expect(canvas.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toHaveAttribute('aria-expanded', 'false');
     await expect(canvas.getByText(productCopy.soldOut)).toBeVisible();
     await expect(shownPrice(canvas, '$3,495')).toBeVisible();
     await expect(canvas.getByRole('button', { name: productCopy.addToBag })).toHaveAttribute('aria-disabled', 'true');
@@ -73,8 +73,7 @@ export const MedusaFallback: Story = {
     await refreshed();
     await expect(canvas.getByRole('heading', { level: 1, name: 'Arc Modular Sofa (Medusa)' })).toBeVisible();
     await expect(canvas.getByText('Medusa description')).toBeVisible();
-    await expect(await canvas.findByRole('radiogroup', { name: 'Material' })).toBeVisible();
-    await expect(canvas.getByRole('radio', { name: /^Sage wool/ })).toBeChecked();
+    await expect(await canvas.findByRole('combobox', { name: 'Material, Sage wool' })).toHaveAttribute('aria-expanded', 'false');
     await expect(shownPrice(canvas, '$3,295')).toBeVisible();
   },
 };

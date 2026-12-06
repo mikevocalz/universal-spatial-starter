@@ -35,6 +35,9 @@
       ]
     },
     "web#build": {
+      "env": [
+        "BUNNY_CDN_URL"
+      ],
       "dependsOn": [
         "^build"
       ],
@@ -47,11 +50,13 @@
         "../../packages/auth/**",
         "../../packages/theme/**",
         "../../packages/spatial/**",
-        "../../packages/camera/**"
+        "../../packages/camera/**",
+        "../../tooling/copy-viro-web-assets.mjs"
       ],
       "outputs": [
         ".next/**",
-        "!.next/cache/**"
+        "!.next/cache/**",
+        "public/viro/**"
       ]
     },
     "storybook#build": {

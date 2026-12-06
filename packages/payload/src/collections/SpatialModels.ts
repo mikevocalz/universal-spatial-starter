@@ -55,6 +55,7 @@ export const SpatialModels: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'triangles', 'updatedAt'],
     group: 'Catalog',
+    components: { beforeList: ['./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager'] },
   },
   versions: false,
   access: {
@@ -81,6 +82,7 @@ export const SpatialModels: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
+    { name: 'viroPreview', type: 'ui', admin: { components: { Field: './admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField' } } },
     {
       name: 'status',
       type: 'select',

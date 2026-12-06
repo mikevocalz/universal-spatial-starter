@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, isAdmin, nobody, hasRole, CONTENT_EDITORS } from '../access/helpers.ts';
 import { kebabSlug } from '../fields/slug.ts';
 import { journalAssistEndpoint } from './ai-assist.ts';
+import { normalizeJournalInlineFormat } from './inline-format.ts';
 import { approveJournalRevision, journalPublishGate } from './editorial.ts';
 
 // Journal stories. Editors save drafts; a publisher approves one revision and
@@ -30,7 +31,19 @@ export const JournalPosts: CollectionConfig = {
     { name:'authors', type:'relationship', relationTo:'blog-authors', hasMany:true, required:true, maxRows:12 },
     { name:'sections', type:'array', required:true, minRows:1, maxRows:80, fields:[
       { name:'heading', type:'text', maxLength:180 },
-      { name:'paragraph', type:'textarea', required:true, maxLength:3200 },
+      { name:'paragraph', type:'textarea', required:true, maxLength:3200,
+        admin:{ components:{ Field:'./admin/JournalParagraphField.tsx#JournalParagraphField' } } },
+      { name:'inlineFormat', type:'json', interfaceName:'JournalParagraphFormat', admin:{ hidden:true },
+        jsonSchema:{ uri:'https://atelier.invalid/schema/journal-paragraph-format', fileMatch:[], schema:{
+          type:'object', additionalProperties:false, required:['version','runs'],
+          properties:{ version:{ type:'integer', enum:[1] }, runs:{ type:'array', minItems:1, maxItems:512,
+            items:{ type:'object', additionalProperties:false, required:['text','marks'], properties:{
+              text:{ type:'string', minLength:1, maxLength:3200 }, marks:{ type:'integer', minimum:0, maximum:7 },
+            } },
+          } },
+        } },
+        hooks:{ beforeValidate:[({ value, siblingData }) => normalizeJournalInlineFormat(siblingData?.paragraph, value)] },
+      },
     ] },
     { name:'publishedAt', type:'date', index:true, admin:{ readOnly:true } },
     { name:'contentModifiedAt', type:'date', admin:{ readOnly:true } },

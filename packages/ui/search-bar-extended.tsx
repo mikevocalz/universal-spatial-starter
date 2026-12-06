@@ -7,6 +7,7 @@ import { Search } from './icons';
 import { NEON_FIELD } from './cards/neon-field';
 import type { SearchBarProps } from './SearchBar';
 import { useSearchField } from './search-bar-field';
+import { DEFAULT_SEARCH_BAR, SemanticSearchBarFrame } from './SemanticSearchBar';
 import { TONE_CLASSES, resolveControlTone, toneVariants } from './preset/tones';
 
 // Labs only (`variant="neon"`): a solid tone tile carrying the magnifier,
@@ -31,8 +32,14 @@ const neonSearchBar = /*#__PURE__*/ tv({
   },
 });
 
-export function SearchBarExtended({ rounded = true, className, variant: _variant, tone, preset, ...props }: SearchBarProps) {
+const kitSearchBar = /*#__PURE__*/ tv({ slots: DEFAULT_SEARCH_BAR });
+
+export function SearchBarExtended({ rounded = true, className, variant, tone, preset, ...props }: SearchBarProps) {
   const field = useSearchField(props);
+  if (variant !== 'neon') {
+    const styles = kitSearchBar();
+    return <SemanticSearchBarFrame root={styles.root({ className })} glyph={styles.glyph()} input={styles.input()} clear={styles.clear()} field={field} />;
+  }
   const resolved = resolveControlTone(tone, preset);
   const n = neonSearchBar({ tone: resolved });
   return (

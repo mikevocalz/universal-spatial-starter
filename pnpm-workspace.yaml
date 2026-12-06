@@ -8,6 +8,10 @@ packages:
 # peers ^19.3.0, so 19.3.1 is forced here and in the catalog for every importer.
 # apps/mobile excludes react and react-dom from `expo install --check`.
 overrides:
+  # Enriched HTML 1.3.0 pins Tiptap core/pm to 3.31.3. Its React
+  # binding allows newer menu extensions whose peers require a newer core.
+  "@tiptap/react@3.31.3>@tiptap/extension-bubble-menu": 3.31.3
+  "@tiptap/react@3.31.3>@tiptap/extension-floating-menu": 3.31.3
   lightningcss: 1.33.0
   # uniwind pins @tailwindcss/node and oxide 4.3.3 exactly, which drags a
   # second tailwindcss into the graph. Same compile/Scanner API at 4.3.5.
