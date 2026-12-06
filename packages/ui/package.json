@@ -84,6 +84,7 @@
     "./html/host": "./html/host.web.tsx",
     "./admin/content": "./admin/content.web.tsx",
     "./admin/upload-manager": "./admin/UploadManager.web.tsx",
+    "./modal-scroll-lock": "./modal-scroll-lock.web.ts",
     "./html/elements": "./html/elements.web.tsx",
     "./admin/table": "./DataTable.host.tsx",
     "./form": "./form.tsx",

@@ -14,6 +14,7 @@
     "./business/modules-context": "./business/modules-context.tsx",
     "./navigation/native-nav.types": "./navigation/native-nav.types.ts",
     "./navigation/nav-symbols": "./navigation/nav-symbols.ts",
+    "./screens/commerce/WebsiteSearch": "./screens/commerce/WebsiteSearch.tsx",
     "./screens/commerce/CatalogSection": "./screens/commerce/CatalogSection.tsx",
     "./screens/ShowcaseScreen": "./screens/ShowcaseScreen.tsx",
     "./screens/showcase-demos": "./screens/showcase-demos.ts",

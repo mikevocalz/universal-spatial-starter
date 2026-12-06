@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, lazy, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { Heart, Menu, Search, ShoppingBag, User, X } from '@acme/ui/icons';
@@ -23,6 +23,7 @@ const focus = FOCUS_RING;
 const iconControl = `${CONTROL_BASE} ${CONTROL_SQUARE.md} ${LOOK_FACE.ghost.face}`;
 const menuId = 'atelier-website-menu';
 const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: ShoppingBag };
+const SearchPanel = lazy(() => import('../commerce/WebsiteSearch').then(m => ({ default: m.WebsiteSearchDialog })));
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
 const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
 const WebAdminEntry = lazy(() => import('../../admin/WebAdminEntry'));
@@ -98,7 +99,10 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   const compact = useSyncExternalStore(subscribeScroll, pastMasthead, atTop);
   const count = useBagCount();
-  const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean }>(() => ({ menu: false, menuLoaded: false }));
+  const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean; search: boolean }>(() => ({ menu: false, menuLoaded: false, search: false }));
+  const searchOpen = useStore(drawer, s => s.search);
+  const closeSearch = useCallback(() => drawer.setState({ search: false }), [drawer]);
+  useEffect(() => { closeSearch(); }, [pathname, closeSearch]);
   const menu = useStore(drawer, (s) => s.menu);
   const menuLoaded = useStore(drawer, (s) => s.menuLoaded);
   const setMenu = (open: boolean) => drawer.setState({ menu: open });
@@ -133,12 +137,13 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
               {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
             </Nav>
             <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
-              {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
+              {model.utilities.map((entry) => entry.id === 'search' ? <Pressable key={entry.id} role="button" aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen} onPress={() => drawer.setState({ search: true })} className={iconControl}><Search size={21} strokeWidth={1.6} aria-hidden /></Pressable> : <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
               {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
             </Nav>
           </View>
         </View>
       </Header>
+      {searchOpen ? <Suspense fallback={null}><SearchPanel onClose={closeSearch}/></Suspense> : null}
       <Main id="main" tabIndex={-1} className="min-h-[calc(100svh-5rem)] w-full grow outline-none md:min-h-[calc(100svh-6rem)]">{children}</Main>
       {/* Keep the lazy consent dock out of the route and start it only after this shell hydrates. */}
       <View id="consent-dock" ref={markConsentDock} className="shrink-0" />

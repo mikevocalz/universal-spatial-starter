@@ -30,11 +30,11 @@ const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loadi
 
 export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
 
-export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined }) {
+export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: '', request: { filters: { ...INITIAL_FILTERS, order: browseOrder }, offset: 0 }, page: initial ? { ...initial, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
-  const prerenderedRequest = useRef(initial ? store.getState().request : null);
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
+  const prerenderedRequest = useRef(initial && !resultsQuery ? store.getState().request : null);
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
@@ -107,13 +107,16 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     return () => clearTimeout(timer);
   }, [draft, filters.query, store]);
 
-  return (
-    <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
-      <View className={discovery ? "max-w-3xl w-full gap-6" : "w-full gap-4"}>
-        <SearchBar
+  useEffect(() => {
+    if (resultsQuery === undefined || Platform.OS !== 'web') return;
+    const url = new URL(window.location.href);
+    if (filters.query) url.searchParams.set('q', filters.query);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }, [filters.query, resultsQuery]);
+  const field = (<SearchBar
           aria-label={catalogCopy.searchLabel}
-          placeholder={catalogCopy.searchLabel}
+          placeholder={discovery || resultsQuery ? catalogCopy.searchLabel : 'Search'}
           value={draft}
           maxLength={120}
           onChangeText={(next) => {
@@ -121,8 +124,12 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
             if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
           }}
           onSubmit={search}
-        />
-      </View>
+        />);
+  const clearFilters = () => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); };
+  return (
+    <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
+      {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{resultsQuery !== undefined ? (filters.query ? 'Search results for “' + filters.query + '”' : 'Search results') : title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
+      {discovery ? <View className="w-full max-w-3xl">{field}</View> : null}
       {discovery ? (
         <View className="gap-6 border-t border-border pt-5 md:flex-row md:items-start md:gap-12">
           {categories.length > 0 ? <View className="gap-2 md:w-56">
@@ -145,41 +152,32 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
         </View>
       ) : (
         <>
-          <View className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2">
-            <View className="flex-row items-center gap-3">
-              <Pressable role="button" aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="min-h-11 flex-row items-center gap-2 rounded-control bg-cta px-3">
-                <Settings2 size={17} className="text-on-cta" aria-hidden />
-                <Text className="font-sans font-semibold text-on-cta">Filters{filters.categoryId ? ' (1)' : ''}</Text>
-              </Pressable>
-              <Pressable role="button" disabled={!filtered} onPress={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); }} className="min-h-11 justify-center">
-                <Text className={filtered ? "font-semibold text-text underline" : "text-text-muted"}>Clear filters</Text>
-              </Pressable>
+          <View role="group" aria-label="Catalog tools" className="w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
+            <View className="min-w-0 flex-1 md:max-w-sm">{field}</View>
+            <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
+              <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
+            </Pressable>
+            <Pressable role="button" disabled={!filtered} onPress={clearFilters} className="hidden h-11 justify-center md:flex"><Text className={filtered ? "text-text underline" : "text-text-muted"}>Clear filters</Text></Pressable>
+            <View className="min-w-7 shrink-0 items-center md:ml-auto">
+              <Text accessibilityLiveRegion="polite" aria-label={page.total !== undefined ? page.total + ' results' : undefined} className="font-sans text-xs tabular-nums text-text-muted md:text-sm">{page.status === 'loading' ? '…' : page.total ?? page.products.length}<Text className="hidden md:inline"> results</Text></Text>
             </View>
-            <Text accessibilityLiveRegion="polite" className="font-sans tabular-nums text-text">{page.status === 'ready' ? (page.total !== undefined ? `${page.total} ${page.total === 1 ? 'result' : 'results'}` : catalogCopy.resultCount(page.products.length)) : page.status === 'loading' ? 'Loading…' : ''}</Text>
-            <View className="flex-row items-center gap-3">
-              <View role="group" aria-label="Grid view" className="flex-row items-center">
-                {[false, true].map(large => {
-                  const Icon = large ? Columns2 : LayoutGrid;
-                  return <Pressable key={String(large)} role="button" aria-label={large ? 'Large grid' : 'Compact grid'} aria-pressed={spacious === large} onPress={() => store.setState({ spacious: large })} className={`h-11 w-11 items-center justify-center rounded-control ${spacious === large ? 'bg-surface-raised' : ''}`}>
-                    <Icon size={20} className={spacious === large ? 'text-text' : 'text-text-muted'} aria-hidden />
-                  </Pressable>;
-                })}
-              </View>
-              <View className="w-40 shrink-0">
-                <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
-                  options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
-                  onValueChange={(value) => {
-                    const sort = sortOptions.find(({ id }) => id === value);
-                    if (sort && sort.id !== filters.order) apply({ order: sort.id });
-                  }}
-                />
-              </View>
+            <View aria-label="Grid view" role="group" className="shrink-0 flex-row items-center">
+              {[false, true].map(large => {
+                const Icon = large ? Columns2 : LayoutGrid;
+                return <Pressable key={String(large)} role="button" aria-label={large ? 'Large grid' : 'Compact grid'} aria-pressed={spacious === large} onPress={() => store.setState({ spacious: large })} className={`${spacious === large ? 'hidden md:flex bg-surface-raised' : 'flex'} h-11 w-11 items-center justify-center rounded-control`}>
+                  <Icon size={20} className="text-text" aria-hidden />
+                </Pressable>;
+              })}
             </View>
+            <View className="shrink-0"><FixedSemanticSelect compact label={catalogCopy.sortLabel} value={filters.order}
+              options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
+              onValueChange={value => { const option = sortOptions.find(item => item.id === value); if (option) apply({ order: option.id }); }} /></View>
           </View>
           {filtersOpen ? <Suspense fallback={null}><FilterDialog open title="Filter furniture" onClose={() => store.setState({ filtersOpen: false })}>
             <View className="gap-4">
               {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">Loading categories…</Text> : null}
               <FixedSemanticSelect label="Category" value={filters.categoryId} options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} onValueChange={categoryId => apply({ categoryId })} />
+              {filtered ? <Button variant="outline" title="Clear filters" onPress={clearFilters} /> : null}
               <Button title="Show results" onPress={() => store.setState({ filtersOpen: false })} />
             </View>
           </FilterDialog></Suspense> : null}
