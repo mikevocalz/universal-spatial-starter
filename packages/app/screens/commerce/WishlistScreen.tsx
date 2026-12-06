@@ -17,7 +17,9 @@ import { loadWishlist, useWishlist } from '../../storefront/wishlist';
 import { CommercePage, LinesSkeleton } from './surface';
 import { WishlistRows } from './wishlist-rows';
 
-async function savedProducts(ids: string[]): Promise<ProductDetail[]> {
+export type SavedProduct = ProductDetail & { thumbnailFallback?: boolean };
+
+async function savedProducts(ids: string[]): Promise<SavedProduct[]> {
   if (!ids.length) return [];
   const surface = Platform.OS === 'web' ? 'web' : 'app';
   if (commerceConfig().publishableKey) {
@@ -26,7 +28,7 @@ async function savedProducts(ids: string[]): Promise<ProductDetail[]> {
       const detail = productDetail(item, surface);
       if (detail.content.gallery.length) return detail;
       const thumbnail = imageRef({ url: item.thumbnail, alt: detail.content.title });
-      return thumbnail ? { ...detail, content: { ...detail.content, gallery: [thumbnail] } } : detail;
+      return thumbnail ? { ...detail, thumbnailFallback: true, content: { ...detail.content, gallery: [thumbnail] } } : detail;
     });
   }
   // Keep query strings short on accounts with a full wishlist.
@@ -51,7 +53,7 @@ export function WishlistScreen() {
   const signedIn = session.user !== null;
   const ids = useWishlist((s) => s.productIds);
   const status = useWishlist((s) => s.status);
-  const store = useInstanceStore<{ products: readonly ProductDetail[] | null; failed: boolean; attempt: number }>(() => ({ products: null, failed: false, attempt: 0 }));
+  const store = useInstanceStore<{ products: readonly SavedProduct[] | null; failed: boolean; attempt: number }>(() => ({ products: null, failed: false, attempt: 0 }));
   const products = useStore(store, (s) => s.products);
   const failed = useStore(store, (s) => s.failed);
   const attempt = useStore(store, (s) => s.attempt);

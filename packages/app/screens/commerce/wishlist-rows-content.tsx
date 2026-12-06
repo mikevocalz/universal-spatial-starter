@@ -1,5 +1,5 @@
 'use client';
-import type { ProductDetail } from '../../storefront/product-detail';
+import type { SavedProduct } from './WishlistScreen';
 import { Button } from '@acme/ui/Button';
 import { Link } from 'solito/link';
 import { Card } from '@acme/ui/Card';
@@ -10,7 +10,7 @@ import { formatMoney } from '../../storefront/money';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
 import { setSaved, useWishlist } from '../../storefront/wishlist';
 
-export function WishlistRowsContent({ ids, products }: { ids: readonly string[]; products: readonly ProductDetail[] }) {
+export function WishlistRowsContent({ ids, products }: { ids: readonly string[]; products: readonly SavedProduct[] }) {
   return (
     <View role="list" className="gap-6 md:flex-row md:flex-wrap">
       {ids.map((id) => {
@@ -21,7 +21,7 @@ export function WishlistRowsContent({ ids, products }: { ids: readonly string[];
   );
 }
 
-function WishlistCard({ id, product }: { id: string; product: ProductDetail | null }) {
+function WishlistCard({ id, product }: { id: string; product: SavedProduct | null }) {
   const failed = useWishlist((s) => s.failedId === id);
   const pending = useWishlist((s) => s.pending.includes(id));
   const image = product?.content.gallery[0];
@@ -31,7 +31,7 @@ function WishlistCard({ id, product }: { id: string; product: ProductDetail | nu
       {product ? (
         <Link href={`/products/${product.content.handle}`}>
           <View className="gap-2">
-            {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" /> : <Card padded={false} className="aspect-[4/5] w-full" />}
+            {image ? <Photo image={{ ...photoSource(image), unoptimized: image.kind === 'remote' && (product.thumbnailFallback === true || product.contentSource === 'medusa') }} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" /> : <Card padded={false} className="aspect-[4/5] w-full" />}
             <Text className="font-display text-lg font-semibold text-text">{name}</Text>
             {product?.priceFrom ? <Text className="font-sans text-base tabular-nums lining-nums text-text">{formatMoney(product.priceFrom)}</Text> : null}
           </View>

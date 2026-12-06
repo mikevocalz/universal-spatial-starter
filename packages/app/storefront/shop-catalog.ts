@@ -5,11 +5,11 @@ import { publishedCategories, publishedProducts } from '../content/published-cat
 import { commerceClient } from './bag';
 import { fetchCatalogPage } from './catalog-query';
 import { commerceConfig } from './commerce-env';
-import { catalogProductDetail, productDetail } from './product-detail';
+import { catalogProductDetail, productDetail, type ProductDetail } from './product-detail';
 
 type ShopCatalogFilters = Omit<CatalogFilters, 'order'> & { readonly order?: CatalogSearchOrder };
 
-export async function catalogPage({ query = '', categoryId = '', order = 'newest', offset = 0 }: ShopCatalogFilters, surface: Surface) {
+export async function catalogPage({ query = '', categoryId = '', order = 'newest', offset = 0 }: ShopCatalogFilters, surface: Surface): Promise<{ products: ProductDetail[]; nextOffset: number | null; total?: number | undefined; mode?: import('@acme/commerce/storefront/client').CatalogSearchMode | undefined }> {
   if (commerceConfig().publishableKey) {
     const { products, nextOffset, mode, total } = await fetchCatalogPage({ query, categoryId, order }, offset);
     return { products: products.map((product) => productDetail(product, surface)), nextOffset, mode, total };

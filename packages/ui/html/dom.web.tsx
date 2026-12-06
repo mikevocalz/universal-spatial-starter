@@ -222,6 +222,15 @@ export const InputBase = ({
   // A native `role="searchbox"` becomes `type="search"`, whose implicit role is
   // searchbox; every other role is left to the input type.
   const type = secureTextEntry ? 'password' : role === 'searchbox' ? 'search' : keyboardType === 'email-address' ? 'email' : 'text';
+  // A shopper can type in the server-rendered field before React attaches its listeners.
+  const hydrated = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    if (type === 'search' && el.current === document.activeElement && el.current && typeof props.value === 'string' && el.current.value !== props.value) {
+      onChangeText?.(el.current.value);
+    }
+  }, [onChangeText, props.value, type]);
   React.useImperativeHandle(ref, () => ({ focus: () => el.current?.focus() }), []);
   return (
   <input

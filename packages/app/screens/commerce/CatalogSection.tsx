@@ -107,16 +107,16 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
       <View className={discovery ? "max-w-3xl w-full gap-6" : "w-full gap-4"}>
         <SearchBar
-        aria-label={catalogCopy.searchLabel}
-        placeholder={catalogCopy.searchLabel}
-        value={draft}
-        maxLength={120}
-        onChangeText={(next) => {
-          store.setState({ draft: next.slice(0, 120) });
-          if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
-        }}
-        onSubmit={search}
-      />
+          aria-label={catalogCopy.searchLabel}
+          placeholder={catalogCopy.searchLabel}
+          value={draft}
+          maxLength={120}
+          onChangeText={(next) => {
+            store.setState({ draft: next.slice(0, 120) });
+            if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
+          }}
+          onSubmit={search}
+        />
       </View>
       {discovery ? (
         <View className="gap-6 border-t border-border pt-5 md:flex-row md:items-start md:gap-12">
@@ -161,14 +161,14 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
                 })}
               </View>
               <View className="w-40 shrink-0">
-          <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
-            options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
-            onValueChange={(value) => {
-              const sort = sortOptions.find(({ id }) => id === value);
-              if (sort && sort.id !== filters.order) apply({ order: sort.id });
-            }}
-          />
-        </View>
+                <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
+                  options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
+                  onValueChange={(value) => {
+                    const sort = sortOptions.find(({ id }) => id === value);
+                    if (sort && sort.id !== filters.order) apply({ order: sort.id });
+                  }}
+                />
+              </View>
             </View>
           </View>
           {filtersOpen ? <Suspense fallback={null}><FilterDialog open title="Filter furniture" onClose={() => store.setState({ filtersOpen: false })}>

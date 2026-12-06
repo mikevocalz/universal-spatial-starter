@@ -17,6 +17,7 @@ export default function Page(props: Props) {
 }
 async function ArticleRoute({ params }: Props) {
   const { slug } = await params;
+  if (slug === '_journal') notFound();
   const [story, thread] = await Promise.all([journalPost(slug), journalThread(slug)]);
   if (!story) notFound();
   return <>
@@ -26,6 +27,7 @@ async function ArticleRoute({ params }: Props) {
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === '_journal') return { robots: { index: false, follow: false } };
   const story = await journalPost(slug);
   return story ? { title:story.title, description:story.excerpt || story.deck,
     alternates:{ canonical:'/blog/' + story.slug },
