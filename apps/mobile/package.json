@@ -117,7 +117,8 @@
     "install": {
       "exclude": [
         "react",
-        "react-dom"
+        "react-dom",
+        "react-native-screens"
       ]
     },
     "autolinking": {

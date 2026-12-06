@@ -31,6 +31,10 @@ jobs:
       - name: Check Expo SDK dependency compatibility
         if: always() && steps.install.outcome == 'success'
         run: pnpm --filter mobile exec expo install --check
+      - name: Verify the upstream SwiftPM Screens pin
+        if: always() && steps.install.outcome == 'success'
+        run: |
+          pnpm --filter mobile exec node -e 'const v = require("react-native-screens/package.json").version; if (v !== "4.31.0") throw new Error("Expected SwiftPM Screens 4.31.0; found " + v)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
