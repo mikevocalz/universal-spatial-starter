@@ -80,9 +80,27 @@ export const Debounced: Story = {
 /** The public styled field still merges caller classes against its defaults. */
 export const ClassOverrides: Story = {
   args: { className: 'static' },
-  play: async ({ canvas }) => {
-    const root = canvas.getByRole('search');
-    check(root.classList.contains('static') && !root.classList.contains('relative'), 'the caller’s positioning override did not win');
+  play: async ({ canvas, canvasElement }) => {
+    const hasOverride = () => {
+      const root = canvas.queryByRole('search');
+      return root?.classList.contains('static') && !root.classList.contains('relative');
+    };
+
+    // The default face is visible while the styled face loads through Suspense.
+    if (!hasOverride()) {
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        };
+        const observer = new MutationObserver(() => { if (hasOverride()) finish(); });
+        const timeout = setTimeout(finish, 2_000);
+        observer.observe(canvasElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      });
+    }
+
+    check(hasOverride(), 'the caller’s positioning override did not win');
   },
 };
 
