@@ -1,7 +1,9 @@
 'use client';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
+import { commerceConfig } from '../../storefront/commerce-env';
+import { contentOrigin } from '../../content/origin';
+import { catalogProductDetail, productDetail, type ProductDetail } from '../../storefront/product-detail';
 import { Button } from '@acme/ui/Button';
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 import { LinkButton } from '@acme/ui/LinkButton';
@@ -14,17 +16,36 @@ import { loadWishlist, useWishlist } from '../../storefront/wishlist';
 import { CommercePage, LinesSkeleton } from './surface';
 import { WishlistRows } from './wishlist-rows';
 
-/**
- * Saved pieces. The ids are Payload's (the wishlist collection, keyed by
- * Medusa product id); names, photographs and prices are read from Medusa
- * with each product's Payload content, the same as the product page.
- */
+async function savedProducts(ids: string[]): Promise<ProductDetail[]> {
+  if (!ids.length) return [];
+  const surface = Platform.OS === 'web' ? 'web' : 'app';
+  if (commerceConfig().publishableKey) {
+    const found = await (await commerceClient()).products.byIds(ids);
+    return found.map((item) => productDetail(item, surface));
+  }
+  // Keep query strings short on accounts with a full wishlist.
+  const batches = [];
+  for (let start = 0; start < ids.length; start += 40) {
+    const batch = ids.slice(start, start + 40);
+    const query = new URLSearchParams({ 'where[medusaId][in]': batch.join(','), depth: '1', draft: 'false', limit: String(batch.length) });
+    batches.push(fetch(contentOrigin() + '/payload-api/products?' + query, { credentials: 'omit' }).then(async (response) => {
+      if (!response.ok) throw new Error('Saved catalog could not load');
+      const { docs } = await response.json() as { docs: Record<string, unknown>[] };
+      return docs.flatMap((doc) => {
+        const detail = catalogProductDetail(doc, surface);
+        return detail ? [detail] : [];
+      });
+    }));
+  }
+  return (await Promise.all(batches)).flat();
+}
+
 export function WishlistScreen() {
   const session = auth().useSession();
   const signedIn = session.user !== null;
   const ids = useWishlist((s) => s.productIds);
   const status = useWishlist((s) => s.status);
-  const store = useInstanceStore<{ products: readonly StoreProductWithContent[] | null; failed: boolean; attempt: number }>(() => ({ products: null, failed: false, attempt: 0 }));
+  const store = useInstanceStore<{ products: readonly ProductDetail[] | null; failed: boolean; attempt: number }>(() => ({ products: null, failed: false, attempt: 0 }));
   const products = useStore(store, (s) => s.products);
   const failed = useStore(store, (s) => s.failed);
   const attempt = useStore(store, (s) => s.attempt);
@@ -40,7 +61,7 @@ export function WishlistScreen() {
     let live = true;
     void (async () => {
       try {
-        const found = await (await commerceClient()).products.byIds(key ? key.split(',') : []);
+        const found = await savedProducts(key ? key.split(',') : []);
         if (live) store.setState({ products: found, failed: false });
       } catch {
         if (live) store.setState({ failed: true });

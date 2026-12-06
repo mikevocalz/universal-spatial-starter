@@ -35,9 +35,11 @@
       ]
     },
     "web#build": {
+      "passThroughEnv": ["DATABASE_URL", "PAYLOAD_SECRET", "BETTER_AUTH_SECRET", "BUNNY_STORAGE_*"],
       "env": [
         "BUNNY_CDN_URL",
-        "ATELIER_JOURNAL_READ"
+        "ATELIER_JOURNAL_READ",
+        "BETTER_AUTH_URL", "NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY", "NEXT_PUBLIC_MEDUSA_BACKEND_URL", "NEXT_PUBLIC_REVENUECAT_WEB_API_KEY"
       ],
       "dependsOn": [
         "^build"

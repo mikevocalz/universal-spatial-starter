@@ -42,6 +42,8 @@
     "./screens/labs/directions/IndexCheckout": "./screens/labs/directions/IndexCheckout.tsx",
     "./storefront/copy/bag": "./storefront/copy/bag.ts",
     "./screens/shell/WebShell": "./screens/shell/WebShell.tsx",
+    "./screens/roots/home-model": "./screens/roots/home-model.ts",
+    "./screens/roots/home-offer": "./screens/roots/home-offer.ts",
     "./screens/roots/HomeScreen": "./screens/roots/HomeScreen.tsx",
     "./screens/roots/ShopScreen": "./screens/roots/ShopScreen.tsx",
     "./screens/roots/SpacesScreen": "./screens/roots/SpacesScreen.tsx",

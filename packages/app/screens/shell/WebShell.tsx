@@ -40,7 +40,7 @@ function markConsentDock(node: unknown) {
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link href="/home" aria-label={navigationCopy.brandLink} className={focus}>
-      <Text className={`font-display font-bold leading-none tracking-wider text-text ${footer ? 'text-4xl md:text-6xl' : 'text-2xl md:text-3xl'}`}>{navigationCopy.brand}</Text>
+      <Text className={`font-display font-bold leading-none tracking-wider text-text ${footer ? 'text-4xl md:text-6xl' : 'atelier-wordmark text-2xl md:text-3xl'}`}>{navigationCopy.brand}</Text>
     </Link>
   );
 }
@@ -113,24 +113,26 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
       {/* The solid button look from the kit's look constants; LinkButton would bring its labs corner-cut face into every route. */}
       <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
-      <Header className={`atelier-masthead sticky top-0 z-30 border-b border-border bg-surface-sunken ${compact ? 'is-compact' : ''}`}>
-        <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
-          <View className="flex-row items-center gap-2">
-            <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
-              <Menu size={22} strokeWidth={1.6} aria-hidden />
-            </Pressable>
-            <View className="items-start gap-1.5">
-              <Brand />
-              <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
+      <Header className={`atelier-masthead pointer-events-none sticky top-0 z-30 h-[81px] shrink-0 md:h-[97px] ${compact ? 'is-compact' : ''}`}>
+        <View className="pointer-events-auto border-b border-border bg-surface-sunken">
+          <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
+            <View className="flex-row items-center gap-2">
+              <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
+                <Menu size={22} strokeWidth={1.6} aria-hidden />
+              </Pressable>
+              <View className="items-start gap-1.5">
+                <Brand />
+                <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
+              </View>
             </View>
+            <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
+              {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
+            </Nav>
+            <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
+              {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
+              {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
+            </Nav>
           </View>
-          <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
-            {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
-          </Nav>
-          <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
-            {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
-            {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
-          </Nav>
         </View>
       </Header>
       <Main id="main" tabIndex={-1} className="min-h-[calc(100svh-5rem)] w-full grow outline-none md:min-h-[calc(100svh-6rem)]">{children}</Main>

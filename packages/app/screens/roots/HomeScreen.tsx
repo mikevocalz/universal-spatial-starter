@@ -11,15 +11,17 @@ import { LoadFailed } from '../../content/load-failed';
 import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceConfig } from '../../storefront/commerce-env';
-import { catalogProductDetail, galleryForChoice } from '../../storefront/product-detail';
+import { catalogProductDetail } from '../../storefront/product-detail';
 import { homeCopy } from '../../storefront/copy/home';
-import { fetchHome } from './home-model';
+import { homeOffer } from './home-offer';
+import type { Load } from '../../content/load';
+import { fetchHome, type HomeView } from './home-model';
 
 const SampleBook = lazy(() => import('./SampleBook').then((m) => ({ default: m.SampleBook })));
 
 /** The Atelier storefront's editorial landing page, not the Showcase or the Shop catalog. */
-export function HomeScreen() {
-  const { load, retry } = useLoad(undefined, () => fetchHome(
+export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
+  const { load, retry } = useLoad(initial, () => fetchHome(
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
     async (handle, embedded) => {
@@ -30,16 +32,7 @@ export function HomeScreen() {
       if (result.state === 'error') throw new Error('Featured product could not be loaded');
       if (result.state !== 'ready') return null;
       const detail = result.value;
-      return {
-        handle: detail.content.handle,
-        materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
-        priceFrom: detail.priceFrom,
-        photos: Object.fromEntries(detail.variants.flatMap((variant) => {
-          const gallery = galleryForChoice(detail, variant.options);
-          const photo = gallery.finishPhotoCount ? gallery.images[0] : undefined;
-          return photo ? Object.values(variant.options).map((key) => [key, photo]) : [];
-        })),
-      };
+      return homeOffer(detail);
     },
   ));
   const home = load.state === 'ready' ? load.value : null;

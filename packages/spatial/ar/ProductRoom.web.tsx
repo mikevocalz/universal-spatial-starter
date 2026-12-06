@@ -19,13 +19,18 @@ async function mayResume() {
   } catch { return false; }
 }
 
-export function ProductRoom({ model, surface }: { model: ProductModelSource; surface: ARSurface }) {
+export function ProductRoom({ model, surface, readyUrl = model.url }: { model: ProductModelSource; surface: ARSurface; readyUrl?: string | null }) {
   // Equivalent catalog refreshes must keep the current camera session and anchor.
   const modelSpec = JSON.stringify([model.url, model.morph ?? null, model.scale, model.position, model.rotation]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const launch = useRef<() => void>(undefined);
   const room = useRef<ReturnType<typeof createRoomSession> | null>(null);
-  const ui = useInstanceStore(() => ({ phase: 'loading', message: 'Preparing XR…' }));
+  const assetUrl = useRef(readyUrl);
+  useEffect(() => {
+    assetUrl.current = readyUrl;
+    if (readyUrl) room.current?.setModelUrl(readyUrl);
+  }, [readyUrl]);
+  const ui = useInstanceStore(() => ({ phase: 'idle', message: '' }));
   const { phase, message } = useStore(ui, state => state);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,46 +38,48 @@ export function ProductRoom({ model, surface }: { model: ProductModelSource; sur
     let closed = false;
     let pending: Promise<void> | undefined;
     let resize: ResizeObserver | undefined;
-    ui.setState({ phase: 'loading', message: 'Preparing XR…' });
+    ui.setState({ phase: 'idle', message: '' });
+    let acquired = false;
     const hint = (text: string) => {
       if (!closed && ui.getState().message !== text) ui.setState({ message: text });
     };
-    void acquireViroWebRenderer(canvas, rendererOptions).then(async renderer => {
-      if (closed) return;
-      resize = new ResizeObserver(() => renderer.resize());
-      resize.observe(canvas);
-      renderer.resize();
-      const start = async () => {
-        ui.setState({ phase: 'starting', message: 'Opening camera…' });
-        try {
-          if (!(await requestDeviceMotionPermission())) throw new Error('Allow motion access to track the room.');
-          if (closed) return;
-          const [url, morph, scale, position, rotation] = JSON.parse(modelSpec) as [string, string | null, number, ProductModelSource['position'], ProductModelSource['rotation']];
-          const active = createRoomSession(renderer, { url, morph: morph ?? undefined, scale, position, rotation }, surface, hint);
-          room.current = active;
-          await active.start();
-          if (closed) return;
-          try { localStorage.setItem(approvedKey, '1'); } catch { /* Private browsing may disable storage. */ }
-          ui.setState({ phase: 'running' });
-        } catch (error) {
-          if (closed) return;
-          room.current?.stop();
-          room.current = null;
-          ui.setState({ phase: 'idle', message: error instanceof Error && error.name === 'NotAllowedError'
-            ? 'Camera access is off. Allow it in this site’s camera settings, then try again.'
-            : error instanceof Error ? error.message : 'Camera could not start. Try again.' });
-        }
-      };
-      const begin = () => {
-        if (closed || ui.getState().phase !== 'idle') return;
-        pending = start();
-      };
-      launch.current = begin;
-      ui.setState({ phase: 'idle', message: '' });
-      if (await mayResume() && !closed && document.visibilityState === 'visible') begin();
-    }).catch(() => {
-      if (!closed) ui.setState({ phase: 'error', message: 'XR could not start the 3D renderer on this browser.' });
-    });
+    const start = async () => {
+      ui.setState({ phase: 'starting', message: 'Preparing the room viewer…' });
+      try {
+        if (!(await requestDeviceMotionPermission())) throw new Error('Allow motion access to track the room.');
+        if (closed) return;
+        acquired = true;
+        const renderer = await acquireViroWebRenderer(canvas, rendererOptions);
+        if (closed) return;
+        resize = new ResizeObserver(() => renderer.resize());
+        resize.observe(canvas);
+        renderer.resize();
+        const [url, morph, scale, position, rotation] = JSON.parse(modelSpec) as [string, string | null, number, ProductModelSource['position'], ProductModelSource['rotation']];
+        const active = createRoomSession(renderer, { url, morph: morph ?? undefined, scale, position, rotation }, surface, hint);
+        room.current = active;
+        if (assetUrl.current) active.setModelUrl(assetUrl.current);
+        hint('Opening camera…');
+        await active.start();
+        if (closed) return;
+        try { localStorage.setItem(approvedKey, '1'); } catch { /* Storage can be unavailable. */ }
+        ui.setState({ phase: 'running' });
+      } catch (error) {
+        if (closed) return;
+        room.current?.stop();
+        room.current = null;
+        resize?.disconnect();
+        if (acquired) releaseViroWebRenderer(canvas);
+        acquired = false;
+        ui.setState({ phase: 'idle', message: error instanceof Error && error.name === 'NotAllowedError'
+          ? 'Camera access is off. Allow it in this site’s camera settings, then try again.'
+          : error instanceof Error ? error.message : 'Camera could not start. Try again.' });
+      }
+    };
+    const begin = () => {
+      if (!closed && ui.getState().phase === 'idle') pending = start();
+    };
+    launch.current = begin;
+    void mayResume().then(allowed => { if (allowed && document.visibilityState === 'visible') begin(); });
     return () => {
       closed = true;
       launch.current = undefined;
@@ -80,13 +87,12 @@ export function ProductRoom({ model, surface }: { model: ProductModelSource; sur
       room.current = null;
       resize?.disconnect();
       // A camera request may resolve after the shopper leaves. Keep WASM alive until the session has stopped.
-      if (pending) void pending.finally(() => releaseViroWebRenderer(canvas));
-      else releaseViroWebRenderer(canvas);
+      if (pending) void pending.finally(() => { if (acquired) releaseViroWebRenderer(canvas); });
     };
   }, [modelSpec, surface, ui]);
   return (
     <View className="relative h-full w-full bg-surface-sunken">
-      <Canvas aria-label={`Place the piece on the ${surface}`} className="block h-full w-full touch-none" onClick={event => {
+      <Canvas ref={canvasRef} aria-label={`Place the piece on the ${surface}`} className="block h-full w-full touch-none" onClick={event => {
         const box = event.currentTarget.getBoundingClientRect();
         room.current?.place(event.clientX - box.left, event.clientY - box.top, box.width, box.height);
       }} />

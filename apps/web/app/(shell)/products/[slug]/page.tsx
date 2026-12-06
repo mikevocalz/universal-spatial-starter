@@ -4,7 +4,7 @@ import { P } from '@acme/ui/tw';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import type { Load } from '@acme/app/content/load';
 import { ProductScreen } from '@acme/app/screens/roots/ProductScreen';
-import { productDetail, type ProductDetail } from '@acme/app/storefront/product-detail';
+import { catalogProductDetail, productDetail, type ProductDetail } from '@acme/app/storefront/product-detail';
 import { isProductHandle } from '../../../../lib/revalidate.ts';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -29,6 +29,15 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   cacheTag(`product:${handle}`, 'products');
   const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL;
   const publishableKey = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
+  if (!publishableKey && process.env.DATABASE_URL) {
+    cacheLife({ stale: 0, revalidate: 60, expire: 300 });
+    try {
+      const { publishedDocument } = await import('@acme/payload/storefront/published');
+      const doc = await publishedDocument('products', handle);
+      const value = doc && catalogProductDetail(doc, 'web');
+      return value ? { state: 'ready', value } : undefined;
+    } catch { return undefined; }
+  }
   if (!baseUrl || !publishableKey) {
     cacheLife('hours');
     return undefined;
