@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { appointmentCounts, appointmentsOnDay } from './appointment-calendar.ts';
+import { appointmentCounts, appointmentsOnDay, consultationJoinState } from './appointment-calendar.ts';
 
 const booked = { status: 'booked' as const, startsAt: new Date(2026,11,4,23,30).toISOString(), endsAt: new Date(2026,11,5,0,30).toISOString() };
 test('one appointment projects onto each intersected civil day', () => {
@@ -13,4 +13,16 @@ test('open/cancelled slots are not appointments, midnight end excludes next day'
   assert.deepEqual(appointmentCounts([endAtMidnight, {...booked,status:'cancelled'}, {...booked,status:'open'}]), {'2026-12-04':1});
   assert.deepEqual(appointmentsOnDay([endAtMidnight], '2026-12-05'), []);
   assert.deepEqual(appointmentsOnDay([booked], '2026-02-30'), []);
+});
+
+test('only server-authorized bookings can expose an actionable Join', () => {
+  const slot = { status: 'booked' as const, canJoin: false, startsAt: '2026-12-08T20:00:00Z', endsAt: '2026-12-08T20:30:00Z' };
+  assert.deepEqual(consultationJoinState(slot, Date.parse('2026-12-08T19:49:59Z')), {
+    kind: 'early', opensAt: '2026-12-08T19:50:00.000Z',
+  });
+  assert.deepEqual(consultationJoinState(slot, Date.parse('2026-12-08T19:50:00Z')), { kind: 'hidden' });
+  assert.deepEqual(consultationJoinState({ ...slot, canJoin: true }, Date.parse('2026-12-08T19:50:00Z')), { kind: 'ready' });
+  assert.deepEqual(consultationJoinState(slot, Date.parse(slot.endsAt)), { kind: 'hidden' });
+  assert.deepEqual(consultationJoinState({ ...slot, status: 'cancelled', canJoin: true }, Date.parse(slot.startsAt)), { kind: 'hidden' });
+  assert.deepEqual(consultationJoinState({ ...slot, startsAt: '' }, Date.parse('2026-12-08T19:00:00Z')), { kind: 'hidden' });
 });

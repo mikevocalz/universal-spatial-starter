@@ -46,3 +46,17 @@ export function appointmentsOnDay<T extends CalendarSlot>(slots: readonly T[], d
     return time !== undefined && time.start < end && time.end > start;
   });
 }
+
+type ConsultationJoinSlot = Pick<Slot, 'status' | 'canJoin' | 'startsAt' | 'endsAt'>;
+type ConsultationJoinState = { kind: 'ready' } | { kind: 'early'; opensAt: string } | { kind: 'hidden' };
+
+/** The clock only controls the opening hint; the server alone can enable Join. */
+export function consultationJoinState(slot: ConsultationJoinSlot, observedAt: number): ConsultationJoinState {
+  if (slot.status !== 'booked') return { kind: 'hidden' };
+  if (slot.canJoin) return { kind: 'ready' };
+  const opensAt = Date.parse(slot.startsAt) - 10 * 60_000;
+  if (observedAt < opensAt && opensAt < Date.parse(slot.endsAt)) {
+    return { kind: 'early', opensAt: new Date(opensAt).toISOString() };
+  }
+  return { kind: 'hidden' };
+}
