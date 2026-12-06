@@ -94,7 +94,7 @@ export const ShowroomRooms: CollectionConfig = {
       label: 'Studio+ presentation',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', description: 'Everyone sees the room and can buy its pieces. Only Studio+ members can step into it in 3D.' },
+      admin: { position: 'sidebar', components: { Field: './admin/SemanticCheckboxField.tsx#SemanticCheckboxField' }, description: 'Everyone sees the room and can buy its pieces. Only Studio+ members can step into it in 3D.' },
     },
     { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar', description: 'Lower numbers show first in the Showroom.' } },
     {

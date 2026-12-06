@@ -148,7 +148,10 @@ export const Products: CollectionConfig = {
   labels: { singular: 'Product', plural: 'Products' },
   admin: {
     useAsTitle: 'title',
-    components: { beforeList: ['./admin/ProductModelImport.tsx#ProductModelImport'] },
+    components: {
+      beforeList: ['./admin/ProductModelImport.tsx#ProductModelImport'],
+      views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } },
+    },
     defaultColumns: ['title', 'category', 'collection', '_status', 'updatedAt'],
     group: 'Catalog',
     description: 'Words, photographs, the 3D model and page blocks. Price, variants and stock live in Medusa.',
