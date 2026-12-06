@@ -1,0 +1,196 @@
+diff --git a/scripts/spm/generate-spm-autolinking.js b/scripts/spm/generate-spm-autolinking.js
+index e0f4c2e..22f5408 100644
+--- a/scripts/spm/generate-spm-autolinking.js
++++ b/scripts/spm/generate-spm-autolinking.js
+@@ -778,6 +778,93 @@ function ensureSymlink(
+   return true;
+ }
+
++// Keep C++-interop module maps for these two packages on one physical
++// generated path. The pnpm aliases let Xcode discover both the npm realpath
++// and the app's alias while building Swift's explicit Clang inputs.
++const ATELIER_PHYSICAL_SPM_PACKAGES = new Map([
++  ['RNRive', '@rive-app/react-native'],
++  ['NitroModules', 'react-native-nitro-modules'],
++]);
++const PHYSICAL_PACKAGE_MARKER = '.atelier-spm-package-fingerprint';
++const PHYSICAL_PACKAGE_IGNORED_ENTRIES = new Set([
++  '.git', '.swiftpm', '.build', 'node_modules',
++]);
++
++function ensurePhysicalSpmPackage(aliasPath, sourcePath) {
++  const {createHash} = require('node:crypto');
++  const source = fs.realpathSync(sourcePath);
++  if (!fs.statSync(path.join(source, 'Package.swift')).isFile()) {
++    throw new Error(`Missing Swift manifest for generated package: ${source}`);
++  }
++  const digest = createHash('sha256');
++  function hashTree(root, relative) {
++    for (const name of fs.readdirSync(root).sort()) {
++      if (PHYSICAL_PACKAGE_IGNORED_ENTRIES.has(name)) continue;
++      const full = path.join(root, name);
++      const rel = path.join(relative, name);
++      const stat = fs.lstatSync(full);
++      digest.update(JSON.stringify([rel, stat.mode]));
++      if (stat.isSymbolicLink()) {
++        const link = fs.readlinkSync(full);
++        const target = path.relative(source, fs.realpathSync(full));
++        if (path.isAbsolute(link) || target === '..' || target.startsWith(`..${path.sep}`)) {
++          throw new Error(`SwiftPM package contains an external symlink: ${rel}`);
++        }
++        digest.update(JSON.stringify(link));
++      } else if (stat.isDirectory()) {
++        hashTree(full, rel);
++      } else if (stat.isFile()) {
++        // Bound each file record so two different layouts cannot hash alike.
++        digest.update(JSON.stringify(stat.size));
++        digest.update(fs.readFileSync(full));
++      } else {
++        throw new Error(`Unexpected SwiftPM package entry: ${rel}`);
++      }
++    }
++  }
++  hashTree(source, '');
++  const fingerprint = digest.digest('hex');
++  const marker = path.join(aliasPath, PHYSICAL_PACKAGE_MARKER);
++  let oldEntry;
++  try {
++    oldEntry = fs.lstatSync(aliasPath);
++  } catch (error) {
++    if (error.code !== 'ENOENT') throw error;
++  }
++  if (oldEntry && !oldEntry.isSymbolicLink()) {
++    if (!oldEntry.isDirectory() || !fs.existsSync(marker) || !fs.lstatSync(marker).isFile()) {
++      throw new Error(`Refusing to replace an unowned SwiftPM package: ${aliasPath}`);
++    }
++    if (fs.readFileSync(marker, 'utf8') === fingerprint + '\n' &&
++        fs.existsSync(path.join(aliasPath, 'Package.swift'))) {
++      return;
++    }
++  }
++
++  // Copy successfully before replacing either a generated copy or a symlink.
++  const scratch = fs.mkdtempSync(path.join(path.dirname(aliasPath), '.atelier-stage-'));
++  const staged = path.join(scratch, 'new');
++  const previous = path.join(scratch, 'previous');
++  try {
++    fs.cpSync(source, staged, {
++      recursive: true,
++      verbatimSymlinks: true,
++      filter: entry => entry === source || !PHYSICAL_PACKAGE_IGNORED_ENTRIES.has(path.basename(entry)),
++    });
++    fs.writeFileSync(path.join(staged, PHYSICAL_PACKAGE_MARKER), fingerprint + '\n');
++    if (oldEntry) fs.renameSync(aliasPath, previous);
++    try {
++      fs.renameSync(staged, aliasPath);
++    } catch (error) {
++      if (oldEntry) fs.renameSync(previous, aliasPath);
++      throw error;
++    }
++  } finally {
++    // Never recursively follow the previous alias symlink into node_modules.
++    fs.rmSync(scratch, {recursive: true, force: true});
++  }
++}
++
+ // Default sources allowlist when no explicit glob is provided — analog of
+ // CocoaPods' `s.source_files` auto-discovery.
+ function collectSpmSources(sourcePath /*: string */) /*: Array<string> */ {
+@@ -1590,7 +1677,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+       // own `ios/` subdir would otherwise collide with identity "ios".
+       const realPackageDir = selfManagedDirs.get(target.name) ?? absSource;
+       const aliasPath = path.join(libsDir, target.name);
+-      ensureSymlink(aliasPath, realPackageDir);
++      const physicalNpm = ATELIER_PHYSICAL_SPM_PACKAGES.get(target.name);
++      if (physicalNpm != null && physicalNpm === entry.npmName) {
++        ensurePhysicalSpmPackage(aliasPath, realPackageDir);
++      } else {
++        ensureSymlink(aliasPath, realPackageDir);
++      }
+       wantedLibAliases.add(target.name);
+       aggregatorPackageDeps.push({
+         swiftName: target.name,
+@@ -1709,23 +1801,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     });
+   }
+
+-  // Prune stale wrappers, header dirs and lib aliases for entries no longer
+-  // autolinked. Preserve both wrapper-managed and self-managed names; only
+-  // entries that are no longer autolinked at all get removed. Note:
+-  // `packages/` only has wrapper-managed names (self-managed deps live in
+-  // their own source dirs), but `headers/` has both since we populate the
+-  // central tree for everyone. `libs/` keeps only the aliases written above,
+-  // so a dep that stopped being self-managed loses its alias too.
++  // Native wrappers and centralized headers are complete before plugins run.
+   const activeNames /*: Set<string> */ = new Set([
+     ...wrapperDirs.keys(),
+     ...selfManagedDirs.keys(),
+   ]);
+-  const pruneTargets /*: Array<[string, Set<string>]> */ = [
+-    ['packages', activeNames],
+-    ['headers', activeNames],
+-    ['libs', wantedLibAliases],
+-  ];
+-  for (const [subdir, keptNames] of pruneTargets) {
++  function pruneGeneratedEntries(subdir /*: string */, keptNames /*: Set<string> */) {
+     const dir = path.join(outputDir, subdir);
+     try {
+       const existing /*: Array<{name: string, isSymbolicLink(): boolean, isDirectory(): boolean}> */ =
+@@ -1746,6 +1827,9 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     }
+   }
+
++  pruneGeneratedEntries('packages', activeNames);
++  pruneGeneratedEntries('headers', activeNames);
++
+   // Invoke discovered framework plugins now that the RN dep graph + autolinking
+   // data are final. Their package/product contributions merge into the
+   // aggregator below; this runs in add/update AND every build-time sync (both
+@@ -1794,6 +1878,18 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     );
+   }
+
++  // Plugins can own local package aliases in libs/ as well. Removing one
++  // before its plugin runs unlinks a package that Xcode already resolved,
++  // even if the plugin immediately recreates the link at the same path.
++  for (const dep of pluginPackageDeps) {
++    if (dep.path == null) continue;
++    const localPath = path.resolve(outputDir, dep.path);
++    if (path.dirname(localPath) === libsDir) {
++      wantedLibAliases.add(path.basename(localPath));
++    }
++  }
++  pruneGeneratedEntries('libs', wantedLibAliases);
++
+   // Plugin sidecars. All are ALWAYS written — even `[]` — so removing a
+   // plugin (or dropping its declaration) clears stale entries. Machine-local
+   // absolute paths; gitignored + regenerated every sync.
+diff --git a/scripts/spm/spm-utils.js b/scripts/spm/spm-utils.js
+index fc53136..cbbb2a3 100644
+--- a/scripts/spm/spm-utils.js
++++ b/scripts/spm/spm-utils.js
+@@ -587,6 +587,24 @@ function buildPerAppHeaderTree(
+     path.join(appRoot, 'build', 'generated', 'ios', 'ReactCodegen'),
+   );
+
++  // This combined include tree includes private and platform-specific headers.
++  // Never ask Clang to eagerly compile the whole farm when a consumer includes
++  // one codegen header. Keep the paths available as textual includes instead.
++  const textualHeaders = Array.from(linker.seen.keys())
++    // The generated provider is already a public header in its own target.
++    // Leave its symlink available without claiming it in a competing map.
++    .filter(name => name !== 'ReactAppDependencyProvider/RCTAppDependencyProvider.h')
++    .filter(name => name !== 'RCTAppDependencyProvider.h')
++    // Screens supplies its own umbrella via forwarding headers. A second
++    // claim here hides those headers from Expo Router's Swift Clang import.
++    .filter(name => !name.startsWith('RNScreens' + path.sep))
++    .sort()
++    .map(name => '  textual header ' + JSON.stringify(name));
++  fs.writeFileSync(
++    path.join(tmpDir, 'module.modulemap'),
++    ['module ReactAppHeaders {', ...textualHeaders, '}', ''].join('\n'),
++  );
++
+   // Stub source so the farm is a valid SPM target (vended headers-only —
+   // see the ReactAppHeaders target in the codegen Package.swift template).
+   fs.writeFileSync(

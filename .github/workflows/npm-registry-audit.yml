@@ -31,6 +31,16 @@ jobs:
       - name: Check Expo SDK dependency compatibility
         if: always() && steps.install.outcome == 'success'
         run: pnpm --filter mobile exec expo install --check
+      - name: Verify exact Expo SwiftPM overrides
+        if: always() && steps.install.outcome == 'success'
+        run: |
+          pnpm --filter mobile exec node -e '
+            for (const pin of process.argv.slice(1)) {
+              const [name, expected] = pin.split("=");
+              const actual = require(name + "/package.json").version;
+              if (actual !== expected) throw new Error(name + ": expected " + expected + ", found " + actual);
+            }
+          ' @sentry/react-native=8.38.0 react-native-gesture-handler=3.5.1 react-native-keyboard-controller=1.25.0 react-native-screens=4.31.0 react-native-svg=15.16.2
       - uses: actions/upload-artifact@v4
         if: always()
         with:

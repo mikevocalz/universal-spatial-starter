@@ -26,7 +26,13 @@ const SETUP_PHASE_NAME = 'Square Mobile Payments SDK setup';
 const SETUP_SCRIPT = [
   'SETUP_SCRIPT="${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}/SquareMobilePaymentsSDK.framework/setup"',
   'if [ -f "$SETUP_SCRIPT" ]; then',
-  '  "$SETUP_SCRIPT"',
+  // Square re-signs the relocated embedded frameworks even when Xcode skips
+  // app signing. The simulator can sign them ad hoc without a certificate.
+  '  if [ "${PLATFORM_NAME:-}" = "iphonesimulator" ] && [ "${ACTION:-build}" = "build" ] && [ "${CODE_SIGNING_ALLOWED:-}" = "NO" ] && [ -z "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then',
+  '    EXPANDED_CODE_SIGN_IDENTITY=- "$SETUP_SCRIPT"',
+  '  else',
+  '    "$SETUP_SCRIPT"',
+  '  fi',
   'fi',
 ].join('\n');
 
@@ -100,8 +106,11 @@ function setAndroidManifest(manifest, options) {
 function addSetupPhase(project) {
   const target = project.getFirstTarget();
   const phases = project.hash.project.objects.PBXShellScriptBuildPhase ?? {};
-  const exists = Object.values(phases).some((phase) => typeof phase === 'object' && phase.name === `"${SETUP_PHASE_NAME}"`);
-  if (!exists) {
+  const existing = Object.values(phases).find((phase) => typeof phase === 'object' && phase.name === `"${SETUP_PHASE_NAME}"`);
+  if (existing) {
+    // Match xcode.addBuildPhase encoding when updating an existing prebuild.
+    existing.shellScript = `"${SETUP_SCRIPT.replaceAll('"', '\\"')}"`;
+  } else {
     project.addBuildPhase([], 'PBXShellScriptBuildPhase', SETUP_PHASE_NAME, target.uuid, { shellPath: '/bin/sh', shellScript: SETUP_SCRIPT });
   }
   const configurations = project.pbxXCBuildConfigurationSection();
@@ -143,3 +152,4 @@ module.exports.setEntitlements = setEntitlements;
 module.exports.addSquareMaven = addSquareMaven;
 module.exports.setAndroidManifest = setAndroidManifest;
 module.exports.SETUP_PHASE_NAME = SETUP_PHASE_NAME;
+module.exports.addSetupPhase = addSetupPhase;
