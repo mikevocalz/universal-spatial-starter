@@ -8,7 +8,9 @@ import type { ARSurface } from './ProductARScene';
 import { viroReadableGlb } from '../glbDequantize';
 import { projectOntoPlane } from './room-placement';
 
-export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void) {
+export type RoomAim = 'scanning' | 'ready' | 'placed';
+
+export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim) => void) {
   const scene = renderer.scene;
   const anchor = scene.createNode();
   const piece = scene.createNode();
@@ -29,48 +31,59 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   const cancel = new AbortController();
   let placed: ArHitResult | undefined;
   let measured = false;
+  let tracking = false;
+  let nextProbe = 0;
   let loaded = false;
   let failed = false;
   let planes: ArPlaneAnchor[] = [];
   const alignment = surface === 'floor' ? 'HorizontalUpward' : 'Vertical';
-  const tap = `Tap the ${surface} where you want the piece.`;
+  const tap = `Aim at the ${surface} or tap it to place the piece.`;
   let trackingHint = 'Move slowly sideways while keeping the surface in view.';
   function showHint() {
     if (failed) return hint('The model could not load. Close XR and reopen it to try again.');
+    if (placed) return hint(!tracking ? 'Bring the original surface back into view.' : loaded ? '' : 'Loading your piece…');
     if (!measured) return hint(trackingHint);
-    if (placed) return hint(loaded ? '' : 'Loading your piece…');
     hint(planes.some(p => p.alignment === alignment) ? tap : `Point at a well-lit ${surface} and move slowly sideways.`);
   }
-  function align(plane: ArPlaneAnchor) {
-    if (!placed) return;
-    scene.setNodePosition(anchor, ...projectOntoPlane(placed.position, plane.center, plane.normal));
-    scene.setNodeRotation(anchor, ...plane.rotation);
-    scene.setNodeVisible(anchor, loaded && measured);
+  function target(x: number, y: number, w: number, h: number) {
+    if (!measured || failed || w <= 0 || h <= 0) return;
+    for (const hit of session.hitTest(x, y, w, h)) {
+      if (hit.distance < 0.15 || hit.distance > 12) continue;
+      const plane = planes.find(p => p.id === hit.anchorId && p.alignment === alignment);
+      if (plane && planeHitResult(plane, hit.position, hit.distance).type === 'ExistingPlaneUsingExtent') return { hit, plane };
+    }
+  }
+  function probe() {
+    if (placed) { aim('placed'); return; }
+    const [w, h] = viewport();
+    aim(target(w / 2, h / 2, w, h) ? 'ready' : 'scanning');
   }
   const session = new ViroArSession({
     sceneApi: scene, slamBaseUrl: '/viro/slam/', detectPlanes: true, hideContentWhenLost: true,
     onStatus(state, _quality, detail) {
       if (cancel.signal.aborted) return;
-      const next = state === ViroTrackingState.Normal && detail?.confidence === PoseConfidence.Full;
+      const normal = state === ViroTrackingState.Normal;
+      const next = normal && (!detail || detail.confidence === PoseConfidence.Full);
       const reason = detail?.reason;
       const message = reason === TrackingReason.InsufficientLight ? 'Move to a brighter area.'
         : reason === TrackingReason.NoGravity ? 'Hold the phone steady so the motion sensors can initialize.'
         : reason === TrackingReason.InsufficientFeatures ? 'Aim at a textured area near the placement surface.'
         : placed ? 'Bring the original surface back into view.' : 'Move slowly sideways while keeping the surface in view.';
-      if (measured === next && message === trackingHint) return;
+      const changed = measured !== next || tracking !== normal || message !== trackingHint;
       measured = next;
+      tracking = normal;
       trackingHint = message;
-      scene.setNodeVisible(anchor, !!placed && measured && loaded);
-      showHint();
+      if (changed) showHint();
+      if (!placed && performance.now() >= nextProbe) {
+        nextProbe = performance.now() + 100;
+        probe();
+      }
     },
     onAnchorsUpdated(next) {
       if (cancel.signal.aborted) return;
       planes = next;
-      if (placed) {
-        const plane = next.find(p => p.id === placed?.anchorId);
-        if (plane) align(plane);
-        else { placed = undefined; scene.setNodeVisible(anchor, false); }
-      }
+      // Plane IDs and extents can change during refinement. A committed point
+      // is already in world space and moves only on another shopper tap.
       showHint();
     },
   });
@@ -90,7 +103,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       if (cancel.signal.aborted) return;
       if (!loaded) throw new Error('Model unavailable');
       if (model.morph) scene.setMorphTargetWeight(piece, model.morph, 1);
-      scene.setNodeVisible(anchor, !!placed && measured);
+      scene.setNodeVisible(anchor, !!placed);
     } catch { if (!cancel.signal.aborted) failed = true; }
     if (!cancel.signal.aborted) showHint();
   }
@@ -107,16 +120,18 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       showHint();
     },
     place(x: number, y: number, w: number, h: number) {
-      if (placed || !measured || failed) return;
-      for (const hit of session.hitTest(x, y, w, h)) {
-        const plane = planes.find(p => p.id === hit.anchorId && p.alignment === alignment);
-        if (!plane || planeHitResult(plane, hit.position, hit.distance).type !== 'ExistingPlaneUsingExtent') continue;
-        placed = hit;
-        align(plane);
-        showHint();
+      const candidate = target(x, y, w, h);
+      if (!candidate) {
+        if (measured) hint(`Aim at a detected patch of ${surface}, then tap it.`);
         return;
       }
-      hint(`Aim at a detected patch of ${surface}, then tap it.`);
+      placed = candidate.hit;
+      scene.setNodePosition(anchor, ...projectOntoPlane(placed.position, candidate.plane.center, candidate.plane.normal));
+      if (surface === 'floor') scene.setNodeRotation(anchor, 0, 0, 0);
+      else scene.setNodeRotation(anchor, ...candidate.plane.rotation);
+      scene.setNodeVisible(anchor, loaded);
+      aim('placed');
+      showHint();
     },
     stop() {
       cancel.abort();

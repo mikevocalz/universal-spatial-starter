@@ -216,7 +216,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
   const page = pages.find((p) => p.material.id === active) ?? pages[0];
   if (!page) return null;
   const plate = (p: Page, sizes: string) => (
-    <View className="relative w-full pb-[18%]">
+    <View className="atelier-sample-plate relative w-full pb-[18%]">
       <View key={p.material.id} className="gallery-slide aspect-square w-[84%] overflow-hidden rounded-surface motion-reduce:animate-none">
         <Photo image={swatchImage(p.material.id)} alt="" className="h-full w-full" sizes={sizes} />
       </View>

@@ -9,6 +9,7 @@
     "./rive/RivePanel.web.tsx"
   ],
   "exports": {
+    "./xr-browser-access": "./ar/motion-access.web.ts",
     ".": "./index.ts",
     "./fork-layout": {
       "react-native": "./ForkSpatialLayout.native.tsx",

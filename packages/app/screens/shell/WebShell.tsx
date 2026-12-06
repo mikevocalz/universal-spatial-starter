@@ -6,7 +6,7 @@ import { usePathname } from 'solito/navigation';
 import { Heart, Menu, Search, ShoppingBag, User, X } from '@acme/ui/icons';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
-import { Svg, SvgPath } from '@acme/ui/html/elements';
+import { Svg, SvgPath, View as WebView } from '@acme/ui/html/elements';
 import { Footer, Header, H2, Main, Nav, P, Pressable, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import { atelierAdminHref } from '../../admin/destination';
@@ -102,7 +102,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean; search: boolean }>(() => ({ menu: false, menuLoaded: false, search: false }));
   const searchOpen = useStore(drawer, s => s.search);
   const closeSearch = useCallback(() => drawer.setState({ search: false }), [drawer]);
-  useEffect(() => { closeSearch(); }, [pathname, closeSearch]);
+  useEffect(() => { drawer.setState({ search: false, menu: false, menuLoaded: false }); }, [pathname, drawer]);
   const menu = useStore(drawer, (s) => s.menu);
   const menuLoaded = useStore(drawer, (s) => s.menuLoaded);
   const setMenu = (open: boolean) => drawer.setState({ menu: open });
@@ -150,16 +150,21 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       <SiteFooter model={model} />
       {menuLoaded ? <Suspense fallback={null}>
         <KineticDrawer id={menuId} open={menu} label="ATELIER navigation" onClose={() => setMenu(false)} className="w-80 max-w-full bg-surface-raised">
-          <View className="gap-6 px-5 pb-10 pt-6">
+          <WebView className="flex flex-col gap-6 px-5 pb-10 pt-6" onClickCapture={event => {
+            if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+                event.target instanceof Element && event.target.closest('a[href]')) {
+              drawer.setState({ menu: false, menuLoaded: false });
+            }
+          }}>
             <View className="flex-row items-center justify-between border-b border-border pb-4">
               <Brand />
               <Pressable role="button" aria-label={navigationCopy.closeMenu} onPress={() => setMenu(false)} className={iconControl}><X size={22} aria-hidden /></Pressable>
             </View>
             <Nav aria-label="Main navigation" className="gap-1">
-              {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} onClick={() => setMenu(false)} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
+              {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
               {menu && adminHref ? <WebAdminEntry href={adminHref} mobile /> : null}
             </Nav>
-          </View>
+          </WebView>
         </KineticDrawer>
       </Suspense> : null}
     </View>
