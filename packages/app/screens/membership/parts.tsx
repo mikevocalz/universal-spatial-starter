@@ -11,7 +11,7 @@ import { Linking } from 'react-native';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { contentOrigin } from '../../content/origin';
 import { useBusinessModule } from '../../business/modules-context';
-import { Button, Card, Collapsible, useInstanceStore, useStore } from '@acme/ui';
+import { Button, Card, Collapsible, NativeSlot, useInstanceStore, useStore } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { DescriptionDetails, DescriptionList, DescriptionTerm, Link } from '@acme/ui/html';
 import { H2, H3, P, Section, Text, View } from '@acme/ui/tw';
@@ -123,9 +123,11 @@ function FeatureList({ title, items, roomLimit }: { title: string; items: readon
       <H3 className="my-0 font-display text-xl font-semibold text-text">{title}</H3>
       {roomLimit ? <P className="my-0 font-sans text-base text-text-secondary">{roomLimit}</P> : null}
       <Collapsible label={`${title} features`} isOpen={open} onOpenChange={(value) => state.setState({ open: value })}>
-        <View role="list" className="gap-3 py-2">
-          {items.map((item) => <Text key={item.id} role="listitem" className="font-sans text-base text-text">{item.label}</Text>)}
-        </View>
+        <NativeSlot matchContents>
+          <View role="list" className="gap-3 py-2">
+            {items.map((item) => <Text key={item.id} role="listitem" className="font-sans text-base text-text">{item.label}</Text>)}
+          </View>
+        </NativeSlot>
       </Collapsible>
     </Section>
   );

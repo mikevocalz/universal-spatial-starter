@@ -141,13 +141,13 @@ adapters: confirm the region returned by Medusa during test checkout.
 
 ## Subscriptions (`packages/billing`, `packages/entitlements`)
 
-Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs/billing/revenuecat.md](billing/revenuecat.md)); Stripe stays for physical goods only, and the two never share a checkout. The public SDK keys ship in the client. With no key, billing is unconfigured and every membership screen says so. Whether a user holds Studio+ is the server's answer (`GET /payload-api/entitlements/me`), from the RevenueCat variables in the Payload table above.
+Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs/billing/revenuecat.md](billing/revenuecat.md)); Stripe stays for physical goods only, and the two never share a checkout. The public SDK keys ship in the client. Without a public store key, new purchases are unavailable. An existing member can still view server-confirmed access, including a complimentary grant. Whether a user holds Studio+ is the server's answer (`GET /payload-api/entitlements/me`), from the RevenueCat variables in the Payload table above.
 
 | Variable | Read by | Notes |
 | --- | --- | --- |
 | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` | iOS and iPadOS | App Store key, starts `appl_` |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | Android phones and tablets | Google Play key, starts `goog_`. Quest and PICO show membership status only and read no key |
-| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Web (Web Billing) | Sandbox key `rcb_sb_` only, in every environment; a production `rcb_` key is refused (`packages/billing/src/key-policy.ts`). Test Store keys (`test_`) work in development only. Going live is section 7 of [docs/billing/revenuecat.md](billing/revenuecat.md). [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk) |
+| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Web (Web Billing) | Use the sandbox key `rcb_sb_` in development and preview. A live `rcb_` key requires an explicitly production deployment and both server reconciliation credentials at build time. Test Store keys (`test_`) work in development only. Going live is section 7 of [docs/billing/revenuecat.md](billing/revenuecat.md). [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk) |
 
 ## Medusa (`apps/medusa/.env`)
 
