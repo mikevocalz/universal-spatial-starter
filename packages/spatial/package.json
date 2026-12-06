@@ -27,6 +27,10 @@
       "default": "./rive/RivePanel.web.tsx"
     },
     "./rive/frame": "./rive/RivePanelFrame.tsx",
+    "./model-preview": {
+      "react-native": "./ModelPreview.native.tsx",
+      "default": "./ModelPreview.web.tsx"
+    },
     "./product-model": {
       "react-native": "./ProductModelStage.native.tsx",
       "default": "./ProductModelStage.web.tsx"

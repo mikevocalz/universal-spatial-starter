@@ -33,6 +33,19 @@ export function JournalIndex({ stories }: { stories: readonly ArticleData[] }) {
     <Stories stories={stories} />
   </Section>;
 }
+function ParagraphContent({ paragraph, inlineFormat }: ArticleData['body'][number]) {
+  if (!inlineFormat) return paragraph;
+  return inlineFormat.runs.map(({ text, marks }, index) => {
+    if (marks === 0) return text;
+    const className = [
+      (marks & 1) ? 'font-bold' : '',
+      (marks & 2) ? 'italic' : '',
+      (marks & 4) ? 'underline' : '',
+    ].filter(Boolean).join(' ');
+    return <Text key={index} className={className}>{text}</Text>;
+  });
+}
+
 export function JournalArticle({ story, thread }: { story: ArticleData; thread?: ThreadData | null }) {
   return <LocalizedArticle className={reading} lang={story.language}>
     <Header className="space-y-5">
@@ -50,7 +63,7 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
     </Header>
     {story.body.map((section, index) => <Section key={index} className="space-y-4">
       {!!section.heading && <Heading level={2} className="font-serif text-3xl">{section.heading}</Heading>}
-      <Paragraph className="whitespace-pre-line text-lg leading-relaxed">{section.paragraph}</Paragraph>
+      <Paragraph className="whitespace-pre-line text-lg leading-relaxed"><ParagraphContent {...section}/></Paragraph>
     </Section>)}
     {thread && <Discussion thread={thread}/>}
   </LocalizedArticle>;

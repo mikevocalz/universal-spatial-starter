@@ -41,6 +41,10 @@ export async function fetchPage(origin: string, slug: string, surface: Surface, 
   return pageLoad(await first(origin, `pages?where[slug][equals]=${encodeURIComponent(slug)}`, fetcher), surface);
 }
 
+export function fetchProductDocument(origin: string, handle: string, fetcher: Fetch = fetch) {
+  return first(origin, `products?where[handle][equals]=${encodeURIComponent(handle)}`, fetcher);
+}
+
 export async function fetchProduct(origin: string, handle: string, surface: Surface, fetcher: Fetch = fetch): Promise<Load<ProductView>> {
-  return productLoad(await first(origin, `products?where[handle][equals]=${encodeURIComponent(handle)}`, fetcher), surface);
+  return productLoad(await fetchProductDocument(origin, handle, fetcher), surface);
 }

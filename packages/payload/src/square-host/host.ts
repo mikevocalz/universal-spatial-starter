@@ -146,15 +146,17 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
           // The caller names the merchant it expects, so a binding that went
           // stale on the caller's side never receives another merchant's token.
           const before = await store.get(organizationId);
+          if (config.oauth.environment === 'production' && (scopes.some(scope => !config.oauth.allowedScopes?.includes(scope)) || before?.scopes.some(scope => !config.oauth.allowedScopes?.includes(scope)))) return new Response(null, { status: 403, headers: privateHeaders });
           if (before?.state !== 'active' || before.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
           let accessToken: string;
           try { accessToken = await service.getAccessToken(organizationId, scopes); }
           catch { return new Response(null, { status: 403, headers: privateHeaders }); }
           const after = await store.getMetadata?.(organizationId) ?? await store.get(organizationId);
+          if (config.oauth.environment === 'production' && after?.scopes.some(scope => !config.oauth.allowedScopes?.includes(scope))) return new Response(null, { status: 403, headers: privateHeaders });
           if (after?.state !== 'active' || after.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
-          return Response.json({ accessToken, merchantId, scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
+          return Response.json({ accessToken, merchantId, ...(config.oauth.environment === 'production' ? { environment: 'production' } : {}), scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
         }
-        if (pathname === SQUARE_DEVICE_TOKEN_PATH && config.serviceSecret) {
+        if (pathname === SQUARE_DEVICE_TOKEN_PATH && config.serviceSecret && config.oauth.environment === 'sandbox') {
           const authorization = request.headers.get('authorization') ?? '';
           if (!sameSecret(authorization, 'Bearer ' + config.serviceSecret)) return new Response(null, { status: 401, headers: privateHeaders });
           const body = deviceTokenRequest.safeParse(await request.json().catch(() => null));

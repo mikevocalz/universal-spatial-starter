@@ -2,14 +2,23 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useInstanceStore, useStore } from '@acme/ui';
-import type { Load } from '../content/load';
+import { fetchProductDocument, type Load } from '../content/load';
+import { contentOrigin } from '../content/origin';
+import { commerceConfig } from './commerce-env';
 import { commerceClient } from './bag';
-import { productDetail, type ProductDetail } from './product-detail';
+import { catalogProductDetail, productDetail, type ProductDetail } from './product-detail';
 
 export async function readProduct(handle: string): Promise<Load<ProductDetail>> {
+  const surface = Platform.OS === 'web' ? 'web' : 'app';
+  if (!commerceConfig().publishableKey) {
+    const result = await fetchProductDocument(contentOrigin(), handle);
+    if (result.state !== 'ready') return result;
+    const value = catalogProductDetail(result.value, surface);
+    return value ? { state: 'ready', value } : { state: 'missing' };
+  }
   try {
     const product = await (await commerceClient()).products.byHandle(handle);
-    return product ? { state: 'ready', value: productDetail(product, Platform.OS === 'web' ? 'web' : 'app') } : { state: 'missing' };
+    return product ? { state: 'ready', value: productDetail(product, surface) } : { state: 'missing' };
   } catch {
     return { state: 'error' };
   }

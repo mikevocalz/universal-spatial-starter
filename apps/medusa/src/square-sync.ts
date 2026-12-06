@@ -4,6 +4,8 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import type { SquareCapability, SquareCapabilityName } from "@acme/commerce/square-pos" with { "resolution-mode": "import" }
 
 import { createSquareApi, SquareAccessError, type FetchLike, type SquareApi } from "./modules/square-sync/api"
+import { squareEnvironment } from "./modules/square-sync/environment"
+import { hideMissingSquareItems, squareItemKey, syncSquareItem } from "./modules/square-sync/inbound-products"
 import type { MedusaPorts } from "./modules/square-sync/engine"
 import { knexDb, type SyncDb } from "./modules/square-sync/sql"
 
@@ -68,13 +70,14 @@ export type TokenBroker = {
 export function createTokenBroker(db: SyncDb, config: SquareTokenRouteConfig, fetchImpl: FetchLike = defaultFetch, now = () => Date.now()): TokenBroker {
   const cache = new Map<string, CachedGrant>()
   async function grant(merchantId: string, scopes: readonly string[]): Promise<Grant> {
+    const environment = squareEnvironment()
     const wanted = [...new Set(scopes)].sort()
-    const key = `${merchantId}|${wanted.join(",")}`
+    const key = `${environment}|${merchantId}|${wanted.join(",")}`
     const hit = cache.get(key)
     if (hit && hit.until > now()) return hit
     const [binding] = await db.query<{ organization_id: string }>(
-      `SELECT organization_id FROM square_binding WHERE merchant_id = $1 AND state = 'active' AND deleted_at IS NULL`,
-      [merchantId]
+      `SELECT organization_id FROM square_binding WHERE merchant_id = $1 AND environment = $2 AND state = 'active' AND deleted_at IS NULL`,
+      [merchantId, environment]
     )
     if (!binding) throw new SquareAccessError("not_connected")
     const response = await fetchImpl(config.url, {
@@ -86,7 +89,8 @@ export function createTokenBroker(db: SyncDb, config: SquareTokenRouteConfig, fe
     })
     if (response.status === 403) throw new SquareAccessError(wanted.length ? "missing_permission" : "not_connected")
     if (!response.ok) throw new SquareAccessError("unavailable")
-    const body = (await response.json()) as Partial<Grant>
+    const body = (await response.json()) as Partial<Grant> & { environment?: string }
+    if ((body.environment ?? "sandbox") !== environment) throw new SquareAccessError("unavailable")
     if (typeof body.accessToken !== "string" || body.merchantId !== merchantId || !Array.isArray(body.scopes) || typeof body.expiresAt !== "string") {
       throw new SquareAccessError("unavailable")
     }
@@ -142,6 +146,10 @@ const defaultFetch: FetchLike = async (url, init) => {
 export const SQUARE_TOKEN_BROKER = "squareTokenBroker"
 
 export function squareTokenBroker(container: Resolver): TokenBroker | null {
+  return squareEnvironment() === "production" ? null : squareCatalogBroker(container)
+}
+
+export function squareCatalogBroker(container: Resolver): TokenBroker | null {
   if (container.hasRegistration(SQUARE_TOKEN_BROKER)) return (container.resolve(SQUARE_TOKEN_BROKER) as TokenBroker | undefined) ?? null
   const config = squareTokenRouteConfig()
   return config ? createTokenBroker(squareSyncDb(container), config) : null
@@ -151,7 +159,14 @@ export function squareTokenBroker(container: Resolver): TokenBroker | null {
  * The Square API client, or null when Medusa has no way to a merchant token.
  * Without one, imports and outbound writes stay queued (fail closed).
  */
+export function squareCatalogApi(container: Resolver): SquareApi | null {
+  if (squareEnvironment() === "sandbox") return squareSyncApi(container)
+  const broker = squareCatalogBroker(container)
+  return broker ? createSquareApi({ liveCatalog: true, getAccessToken: (merchant, scopes) => broker.token(merchant, scopes) }) : null
+}
+
 export function squareSyncApi(container: Resolver): SquareApi | null {
+  if (squareEnvironment() === "production") return null
   if (container.hasRegistration(SQUARE_SYNC_API)) return (container.resolve(SQUARE_SYNC_API) as SquareApi | undefined) ?? null
   const broker = squareTokenBroker(container)
   return broker ? createSquareApi({ getAccessToken: (merchantId, scopes) => broker.token(merchantId, scopes) }) : null
@@ -221,8 +236,10 @@ export function squareSyncWebhookConfig(env: NodeJS.ProcessEnv = process.env): S
 
 // ------------------------------------------------------------------ Medusa ports for the sync engine
 
-export function medusaPorts(container: Resolver): MedusaPorts {
+export function medusaPorts(container: MedusaContainer): MedusaPorts {
   return {
+    syncItem: (binding, item, locations, mapped, refs) => syncSquareItem(container, binding, item, locations, mapped, refs),
+    hideMissingItems: (binding, ids) => hideMissingSquareItems(container, binding, new Set([...ids].map(id => squareItemKey(binding, id)))),
     async setStockedQuantity(inventoryItemId, stockLocationId, quantity) {
       const inventory = container.resolve(Modules.INVENTORY)
       const [level] = await inventory.listInventoryLevels({ inventory_item_id: inventoryItemId, location_id: stockLocationId }, { take: 1 })
@@ -240,16 +257,18 @@ export function medusaPorts(container: Resolver): MedusaPorts {
       for (const level of levels) result.set(`${level.inventory_item_id}@${level.location_id}`, Number(level.stocked_quantity))
       return result
     },
-    async findVariantsBySku(skus) {
+    async findVariantsBySku(skus, salesChannels) {
       const found = new Map<string, { variantId: string; inventoryItemId: string | null }>()
       if (!skus.length) return found
       const query = container.resolve(ContainerRegistrationKeys.QUERY)
       const { data } = await query.graph({
         entity: "product_variant",
-        fields: ["id", "sku", "inventory_items.inventory_item_id"],
+        fields: ["id", "sku", "inventory_items.inventory_item_id", ...(salesChannels?.length ? ["product.sales_channels.id"] : [])],
+        pagination: { take: skus.length },
         filters: { sku: skus },
       })
-      for (const variant of data as { id: string; sku: string | null; inventory_items?: { inventory_item_id: string }[] | null }[]) {
+      for (const variant of data as { id: string; sku: string | null; product?: { sales_channels?: { id: string }[] }; inventory_items?: { inventory_item_id: string }[] | null }[]) {
+        if (salesChannels?.length && !variant.product?.sales_channels?.some(c => salesChannels.includes(c.id))) continue
         if (!variant.sku || found.has(variant.sku)) continue
         found.set(variant.sku, { variantId: variant.id, inventoryItemId: variant.inventory_items?.[0]?.inventory_item_id ?? null })
       }
