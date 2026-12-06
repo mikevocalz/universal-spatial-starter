@@ -107,6 +107,7 @@ export const NAV_REGISTRY = [
   { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
   { id: 'admin-workspace-customers', contentGlobal: 'admin-workspace-customers', path: '/admin/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
+  { id: 'admin-workspace-products', contentGlobal: 'admin-workspace-products', path: '/admin/products', status: 'live', surfaces: ['stack'], label: 'Products', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
   // Drawer: shopping services.
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },

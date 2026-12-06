@@ -8,3 +8,7 @@
 @source '../../packages/app/screens';
 @source '../../packages/spatial';
 @source '../../packages/camera';
+
+/* Storybook and test fixtures render in separate builds. */
+@source not '../../packages/{ui,app,spatial,camera}/**/*.{stories,test,spec}.{ts,tsx}';
+@source not '../../packages/{ui,app,spatial,camera}/**/{__tests__,__fixtures__,__native_tests__}/**';
