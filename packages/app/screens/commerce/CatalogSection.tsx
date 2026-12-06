@@ -3,13 +3,12 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { ProductDetail } from '../../storefront/product-detail';
-import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
+import { SearchBar } from '@acme/ui/SearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, P, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
 import { CatalogCategoryChips, CatalogFeedback } from './catalog-feedback-entry';
-import { CatalogSubmit } from './CatalogSubmit';
 
 const loadGrid = () => import('./CatalogGrid');
 const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
@@ -67,22 +66,34 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   function fetchPage(offset: number) {
     store.setState(({ page: previous }) => ({ page: { ...previous, status: 'loading' }, request: { filters, offset } }));
   }
-  const search = () => apply({ query: draft.trim() });
+  const search = () => {
+    const query = draft.trim();
+    if (query !== filters.query || page.status === 'error') apply({ query });
+  };
+  useEffect(() => {
+    const query = draft.trim();
+    if (query === filters.query) return;
+    const timer = setTimeout(() => {
+      store.setState(({ request }) => ({
+        page: INITIAL_PAGE, request: { filters: { ...request.filters, query }, offset: 0 },
+      }));
+    }, 360);
+    return () => clearTimeout(timer);
+  }, [draft, filters.query, store]);
 
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
-      <View className="flex-row items-center gap-3">
-        <SemanticSearchBar
-          fill
-          aria-label={catalogCopy.searchLabel}
-          placeholder={catalogCopy.searchLabel}
-          value={draft}
-          onChangeText={(next) => store.setState({ draft: next })}
-          onSubmit={search}
-        />
-        <CatalogSubmit title={catalogCopy.searchAction} onPress={search} />
-      </View>
+      <SearchBar
+        aria-label={catalogCopy.searchLabel}
+        placeholder={catalogCopy.searchLabel}
+        value={draft}
+        onChangeText={(next) => {
+          store.setState({ draft: next });
+          if (!next && filters.query) apply({ query: '' });
+        }}
+        onSubmit={search}
+      />
       <View className="gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         {categories.length > 0 ? (
           <Suspense fallback={null}>

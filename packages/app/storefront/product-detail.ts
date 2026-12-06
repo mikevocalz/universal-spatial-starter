@@ -230,23 +230,26 @@ export function variantOptionsFor(variant: VariantView | null): { options: { id:
  * Never borrow a different material's tagged photo when a finish is missing.
  * The Medusa-only fallback uses variant-scoped media where the API supplied it.
  */
-export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<string, string>>): { images: readonly ImageRef[]; matchedMaterial: boolean } {
+export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<string, string>>): { images: readonly ImageRef[]; finishPhotoCount: number } {
   const variant = variantFor(detail, chosen);
   const values = new Set(variant ? Object.values(variant.options) : []);
   const entries = detail.galleryEntries ?? [];
   const tagged = entries.filter((entry) => entry.materialKey !== null);
   const matches = tagged.filter((entry) => entry.materialKey !== null && values.has(entry.materialKey));
   const shared = entries.filter((entry) => entry.materialKey === null).map((entry) => entry.image);
-  if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], matchedMaterial: true };
+  if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], finishPhotoCount: matches.length };
   if (variant?.images?.length) {
     const editorial = detail.contentSource === 'payload' ? (tagged.length ? shared : detail.content.gallery) : [];
     const unique = new Map<string, ImageRef>();
-    for (const image of [...variant.images, ...editorial]) {
+    const add = (image: ImageRef) => {
       const key = image.kind === 'bundled' ? 'bundled:' + image.key : image.url;
       if (!unique.has(key)) unique.set(key, image);
-    }
-    return { images: [...unique.values()], matchedMaterial: false };
+    };
+    variant.images.forEach(add);
+    const finishPhotoCount = unique.size;
+    editorial.forEach(add);
+    return { images: [...unique.values()], finishPhotoCount };
   }
-  if (tagged.length) return { images: shared, matchedMaterial: false };
-  return { images: detail.content.gallery, matchedMaterial: false };
+  if (tagged.length) return { images: shared, finishPhotoCount: 0 };
+  return { images: detail.content.gallery, finishPhotoCount: 0 };
 }

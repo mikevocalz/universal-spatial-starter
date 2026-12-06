@@ -103,18 +103,33 @@ describe('variant photography', () => {
       const detail = productDetail(medusaProduct(tagged), surface);
       const sage = galleryForChoice(detail, { opt_material: 'sage-wool' });
       assert.deepEqual(sage.images.map((image) => image.alt), ['Sage sofa', 'Shared detail']);
-      assert.equal(sage.matchedMaterial, true);
+      assert.equal(sage.finishPhotoCount, 1);
       assert.deepEqual(galleryForChoice(detail, { opt_material: 'ivory-boucle' }).images.map((image) => image.alt), ['Ivory sofa', 'Shared detail']);
       assert.deepEqual(galleryForChoice(detail, { opt_material: 'unknown' }).images.map((image) => image.alt), ['Shared detail']);
     }
   });
+  it('switches Medusa variant images and keeps the shared room photograph', () => {
+    const product = medusaProduct(null);
+    const detail = productDetail({
+      ...product, payload_product: {
+        ...PAYLOAD_DOC, gallery: [{ image: { filename: 'arc-sofa-lifestyle.jpg', url: '/payload-api/media/file/arc-sofa-lifestyle.jpg' } }],
+      },
+      variants: product.variants!.map((variant) => ({ ...variant, images: [{ id: `image_${variant.id}`, rank: 0, url: `https://cdn.atelier.test/${variant.id}.jpg` }] })),
+    }, 'web');
+    for (const [finish, id] of [['sage-wool', 'var_sage'], ['ivory-boucle', 'var_ivory']] as const) {
+      const gallery = galleryForChoice(detail, { opt_material: finish });
+      assert.equal(gallery.finishPhotoCount, 1);
+      assert.deepEqual(gallery.images.map((image) => image.kind === 'remote' && image.url),
+        [`https://cdn.atelier.test/${id}.jpg`, '/api/catalog-photos/arc-sofa-lifestyle.jpg']);
+    }
+  });
   it('does not substitute another tagged finish when an exact photograph is absent', () => {
     const detail = productDetail(medusaProduct({ ...tagged, gallery: tagged.gallery.slice(0, 1) }), 'app');
-    assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], matchedMaterial: false });
+    assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], finishPhotoCount: 0 });
   });
   it('keeps legacy shared galleries working', () => {
     const detail = productDetail(medusaProduct(PAYLOAD_DOC), 'web');
-    assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, matchedMaterial: false });
+    assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, finishPhotoCount: 0 });
   });
 });
 

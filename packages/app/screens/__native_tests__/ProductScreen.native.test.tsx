@@ -48,7 +48,7 @@ describe('ProductScreen (native)', () => {
     // Payload names the option and its values; Medusa stores `opt_material` / `ivory-boucle`.
     expect(screen.getByText('Upholstery')).toBeOnTheScreen();
     // Ivory is sold out, so the page opens on sage wool: $3,295, four in stock.
-    expect(screen.getByRole('radio', { name: 'Sage wool', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Sage wool' })).toBeOnTheScreen();
     expect(screen.getByText('$3,295')).toBeOnTheScreen();
     expect(screen.getByText(productCopy.inStock(4))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeEnabled();
@@ -59,10 +59,11 @@ describe('ProductScreen (native)', () => {
     await renderScreen(<ProductScreen handle="arc-sofa" initial={ready()} />);
     await settled();
 
-    // Materials are a radio group (kit OptionPicker), one row per value.
-    await fireEvent.press(screen.getByRole('radio', { name: 'Ivory bouclé' }));
+    expect(screen.queryByRole('option')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Upholstery, Sage wool' }));
+    await fireEvent.press(await screen.findByRole('option', { name: 'Ivory bouclé' }));
 
-    expect(screen.getByRole('radio', { name: 'Ivory bouclé', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toBeOnTheScreen();
     expect(screen.getByText(productCopy.soldOut)).toBeOnTheScreen();
     expect(screen.getByText('$3,495')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeDisabled();
@@ -75,7 +76,7 @@ describe('ProductScreen (native)', () => {
     expect(screen.getByRole('header', { name: 'Arc Modular Sofa (Medusa)' })).toBeOnTheScreen();
     expect(screen.getByText('Medusa description')).toBeOnTheScreen();
     expect(screen.getByText('Material')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Sage wool', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Material, Sage wool' })).toBeOnTheScreen();
     expect(screen.getByText('$3,295')).toBeOnTheScreen();
   });
 
@@ -96,18 +97,19 @@ describe('ProductScreen (native)', () => {
     expect(screen.getByTestId('spatial-context-panel')).toBeOnTheScreen();
     expect(screen.getByTestId('spatial-main-surface')).toHaveStyle({ width: 788, height: 492.5 });
     expect(screen.getAllByRole('button', { name: productCopy.addToBag })).toHaveLength(1);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Ivory bouclé' }));
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Upholstery, Sage wool' }));
+    await fireEvent.press(await screen.findByRole('option', { name: 'Ivory bouclé' }));
     expect(screen.getByText('$3,495')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText(productCopy.closeConfigurationPanel));
     expect(screen.queryByTestId('spatial-context-panel')).not.toBeOnTheScreen();
     expect(screen.getByTestId('spatial-main-surface')).toHaveStyle({ width: 1120, height: 700 });
-    expect(screen.getByRole('radio', { name: 'Ivory bouclé', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeDisabled();
     await fireEvent.press(screen.getByRole('button', { name: productCopy.openConfigurationPanel }));
     await measure(700);
     expect(screen.queryByTestId('spatial-context-panel')).not.toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: productCopy.openConfigurationPanel })).not.toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Ivory bouclé', checked: true })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toBeOnTheScreen();
     await measure(1120);
     expect(screen.queryByTestId('spatial-context-panel')).not.toBeOnTheScreen();
   });
