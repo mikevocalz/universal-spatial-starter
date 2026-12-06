@@ -1,11 +1,12 @@
 import { fetchPage, type Load } from '../../content/load.ts';
-import type { PageView, Section, Surface } from '../../content/model.ts';
+import type { ImageRef, PageView, Section, Surface } from '../../content/model.ts';
 import type { Money } from '../../storefront/money.ts';
 import { MATERIALS, type MaterialId } from '../../storefront/materials.ts';
 
 export type HomeOffer = {
   readonly handle: string;
   readonly materialValues?: readonly string[];
+  readonly photos?: Readonly<Record<string, ImageRef>>;
   readonly priceFrom?: Money | null;
 };
 

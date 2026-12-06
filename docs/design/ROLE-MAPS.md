@@ -45,7 +45,7 @@ All 48 PNGs were opened.
 | sage | STRIKE | The CTA is the colour of the default cloth on the lead product, so the action reads as a swatch, and it keeps the olive the owner called out. |
 | walnut | STRIKE | The CTA is the colour of the furniture, so the brown wash comes back through the photography. |
 
-The storefront now uses the December 2 Walnut design in light and dark (`ROLE_MAP = 'walnut'`). The three maps stay in `roleMaps` and in `contrast.test.ts` so the labs routes can still render them for comparison.
+The storefront opens on the Sample Book walnut board (#3A2114), with ivory type, raised walnut surfaces and sage selection. The light preference keeps the daytime palette (`ROLE_MAP = 'walnut'`). The three maps stay in `roleMaps` and in `contrast.test.ts` so the labs routes can still render them for comparison.
 
 ## Follow-up work the decision created
 

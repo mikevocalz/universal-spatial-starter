@@ -200,6 +200,30 @@ export type RoleMap = Readonly<Record<RoleMapRole, SchemePair>>;
  * colour on the existing screens (Heading tone="primary", the calendar's
  * selected day) and no longer a fourth job for the action hue.
  */
+export const sampleBook = {
+  card: '#F4F5F3',
+  sheet: '#FFFFFF',
+  well: '#E6E8E4',
+  rule: '#CDD1CA',
+  ink: '#111312',
+  inkSoft: '#3A3F3B',
+  muted: '#555B55',
+  sage: '#78876B',
+  sageInk: '#3F4C38',
+  sageFocus: '#66795B',
+  sagePressed: '#94A387',
+  walnut: '#3A2114',
+  walnutRaised: '#4A2918',
+  walnutSunken: '#2A170E',
+  walnutLine: '#6E4A35',
+  walnutLineStrong: '#A98A70',
+  ivory: '#F1EBDF',
+  linen: '#E4D8C5',
+  oatmeal: '#CDBFA9',
+  sageNight: '#B5C4A6',
+  sageNightPressed: '#C9D5BD',
+} as const;
+
 const neutralRoles = {
   bg: { light: atelier.paper, dark: atelier.nightGround },
   surface: { light: atelier.paper, dark: atelier.nightGround },
@@ -260,10 +284,24 @@ export const roleMaps = {
     cta: { light: atelier.walnut, dark: atelier.nightOak },
     'cta-pressed': { light: atelier.walnutPressed, dark: atelier.nightOakPressed },
     'on-cta': { light: atelier.paper, dark: atelier.nightGround },
-    accent: { light: atelier.slate, dark: atelier.nightSlate },
-    'accent-pressed': { light: atelier.slatePressed, dark: atelier.nightSlatePressed },
-    'on-accent': { light: atelier.paper, dark: atelier.nightGround },
-    focus: { light: atelier.slateFocus, dark: atelier.nightSlate },
+    bg: { light: atelier.paper, dark: sampleBook.walnut },
+    surface: { light: atelier.paper, dark: sampleBook.walnut },
+    text: { light: atelier.ink, dark: sampleBook.ivory },
+    border: { light: atelier.line, dark: sampleBook.walnutLine },
+    structure: { light: atelier.structure, dark: sampleBook.walnutLineStrong },
+    primary: { light: atelier.ink, dark: sampleBook.ivory },
+    focus: { light: atelier.slateFocus, dark: sampleBook.sageNight },
+    accent: { light: atelier.slate, dark: sampleBook.sageNight },
+    'surface-raised': { light: atelier.white, dark: sampleBook.walnutRaised },
+    'surface-sunken': { light: atelier.stone, dark: sampleBook.walnutSunken },
+    'text-muted': { light: atelier.muted, dark: sampleBook.oatmeal },
+    'text-secondary': { light: atelier.inkSoft, dark: sampleBook.linen },
+    'text-inverse': { light: atelier.paper, dark: sampleBook.walnutSunken },
+    'primary-pressed': { light: atelier.inkPressed, dark: sampleBook.linen },
+    'on-primary': { light: atelier.paper, dark: sampleBook.walnutSunken },
+    'border-strong': { light: atelier.edge, dark: sampleBook.walnutLineStrong },
+    'accent-pressed': { light: atelier.slatePressed, dark: sampleBook.sageNightPressed },
+    'on-accent': { light: atelier.paper, dark: sampleBook.walnutSunken },
   },
 } as const satisfies Record<string, RoleMap>;
 
@@ -277,7 +315,7 @@ export const semantic = {
   ...roleMaps[ROLE_MAP],
   success: { light: leaf[800], dark: brand.leaf },
   'on-success': { light: palette.white, dark: brand.night },
-  danger: { light: apple[700], dark: apple[300] },
+  danger: { light: apple[700], dark: apple[200] },
   'on-danger': { light: palette.white, dark: brand.night },
   info: { light: carolina[800], dark: brand.carolina },
   'on-info': { light: palette.white, dark: brand.night },
@@ -291,7 +329,7 @@ export const semantic = {
   'tone-royal-text': { light: royal[700], dark: royal[300] },
   'tone-carolina-text': { light: carolina[800], dark: carolina[400] },
   'tone-leaf-text': { light: leaf[800], dark: leaf[400] },
-  'tone-apple-text': { light: apple[700], dark: apple[400] },
+  'tone-apple-text': { light: apple[700], dark: apple[200] },
   /** Brick is Clay's deep orange, so its light step sits one below orange's. */
   'tone-brick-text': { light: orange[900], dark: orange[300] },
   // Glow colours (8-digit hex, alpha baked in) for neon shadows. No glow in
