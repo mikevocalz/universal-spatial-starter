@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { Platform } from 'react-native';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { SceneFrame } from '@acme/ui/layout/SceneFrame';
+import { XrViewLink } from '../screens/XrViewLink';
 import { View } from '@acme/ui/tw';
 import type { ViroLightingValues } from '../lighting/model';
 import { finishMorphTarget, type ApprovedModel } from './model';
@@ -27,17 +28,13 @@ export function ModelStage({ model, title, selected, lighting = null }: { model:
   const ar = useBusinessModule('ar');
   return (
     <View className="gap-3">
-      <Suspense fallback={<SceneFrame aria-busy />}>
-        <ProductModelStage key={morph ?? model.url} model={preview} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} lighting={lighting} />
-      </Suspense>
-      {handle && (configurator || (ar && Platform.OS !== 'web')) ? (
-        <View className="flex-row flex-wrap gap-3">
-          {configurator ? <LinkButton variant="outline" href={`/products/${handle}/configure`} title={contentCopy.configure} /> : null}
-          {ar && Platform.OS !== 'web' ? (
-            <LinkButton variant="outline" href={`/products/${handle}/ar`} title={contentCopy.viewInRoom} />
-          ) : null}
-        </View>
-      ) : null}
+      <View className="relative">
+        <Suspense fallback={<SceneFrame aria-busy />}>
+          <ProductModelStage key={morph ?? model.url} model={preview} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} lighting={lighting} />
+        </Suspense>
+        {handle && ar && Platform.OS !== 'web' ? <XrViewLink href={`/products/${handle}/ar`} /> : null}
+      </View>
+      {handle && configurator ? <LinkButton href={`/products/${handle}/configure`} title={contentCopy.configure} /> : null}
     </View>
   );
 }

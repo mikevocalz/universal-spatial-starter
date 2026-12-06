@@ -10,7 +10,8 @@ import { contentOrigin } from '../../content/origin';
 import { LoadFailed } from '../../content/load-failed';
 import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
-import { galleryForChoice } from '../../storefront/product-detail';
+import { commerceConfig } from '../../storefront/commerce-env';
+import { catalogProductDetail, galleryForChoice } from '../../storefront/product-detail';
 import { homeCopy } from '../../storefront/copy/home';
 import { fetchHome } from './home-model';
 
@@ -21,9 +22,11 @@ export function HomeScreen() {
   const { load, retry } = useLoad(undefined, () => fetchHome(
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
-    async (handle) => {
-      const { readProduct } = await import('../../storefront/use-product');
-      const result = await readProduct(handle);
+    async (handle, embedded) => {
+      const preview = embedded && !commerceConfig().publishableKey
+        ? catalogProductDetail(embedded, Platform.OS === 'web' ? 'web' : 'app') : null;
+      const result = preview ? { state: 'ready' as const, value: preview }
+        : await (await import('../../storefront/use-product')).readProduct(handle);
       if (result.state === 'error') throw new Error('Featured product could not be loaded');
       if (result.state !== 'ready') return null;
       const detail = result.value;

@@ -4,6 +4,7 @@ import { useInstanceStore, useStore } from '@acme/ui';
 import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
+import { CloseRoom } from '../screens/CloseRoom';
 import { useRoomModel } from './use-room-model';
 import { arCopy } from '../copy/ar';
 import { finishMorphTarget, type ProductView } from '../content/model';
@@ -80,7 +81,7 @@ function Controls({ product, variant, materialName, store, stage, ask }: {
   };
 
   return (
-    <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-4">
+    <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-24">
       <TrackingHint text={hint} />
       <View className="gap-3 bg-surface-raised p-4">
         <View className="gap-1">
@@ -163,8 +164,11 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
  */
 export function ProductARScreen({ handle, material }: { handle: string; material?: string }) {
   const { load, retry } = useProduct(handle);
-  if (load.state === 'ready') return <PlaceProduct detail={load.value} material={material} />;
-  if (load.state === 'missing') return <ProductMissing />;
-  if (load.state === 'error') return <LoadFailed onRetry={retry} />;
-  return <PageSkeleton />;
+  return (
+    <View className="relative flex-1 bg-bg">
+      {load.state === 'ready' ? <PlaceProduct detail={load.value} material={material} />
+        : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
+      <CloseRoom handle={handle} finish={material} />
+    </View>
+  );
 }

@@ -104,6 +104,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
     widescreen.addEventListener('change', closeOnWidescreen);
     return () => widescreen.removeEventListener('change', closeOnWidescreen);
   }, [drawer]);
+  if (/^\/products\/[^/]+\/ar\/?$/.test(pathname)) return <Main id="main" className="h-dvh w-full overflow-hidden bg-surface-sunken">{children}</Main>;
   const current = selectedEntryId(pathname, [...model.primary, ...model.utilities]);
 
   return (

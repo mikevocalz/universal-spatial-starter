@@ -6,6 +6,8 @@
 @source './src';
 @source '../../packages/ui';
 @source '../../packages/app/screens';
+@source '../../packages/app/configurator';
+@source '../../packages/app/lighting';
 @source '../../packages/spatial';
 @source '../../packages/camera';
 

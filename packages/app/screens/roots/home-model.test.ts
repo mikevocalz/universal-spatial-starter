@@ -75,3 +75,16 @@ it('offers only real, pictured finishes and filters the authored pieces without 
   assert.deepEqual([sofa, chair].filter((offer) => matchesHomeMaterial(offer, 'ivory-boucle')).map(({ handle }) => handle), ['sofa']);
   assert.equal(matchesHomeMaterial(chair, null), true);
 });
+
+it('reuses published rail product details from the home response and leaves shallow cards to the resolver', async () => {
+  const full = { ...card('sofa', 'Arc Sofa'), _status: 'published', variants: [], options: [] };
+  const partial = card('table', 'Terra Table');
+  const calls: string[] = [];
+  const result = await fetchHome(origin, 'web', async (handle, embedded) => {
+    if (embedded) assert.deepEqual(embedded, full);
+    else calls.push(handle);
+    return { handle };
+  }, source({ ...cms, layout: [rail('lead', [full, partial])] }));
+  assert.equal(result.state, 'ready');
+  assert.deepEqual(calls, ['table']);
+});

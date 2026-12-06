@@ -325,7 +325,7 @@ export function nativeRootScreens(modules: readonly BusinessModule[]): readonly 
   return rootEntries.map((entry) => ({
     name: entry.path === '/' ? 'index' : entry.path.slice(1),
     title: entry.label,
-    headerShown: !(NATIVE_PUSHED_STACKS as readonly NavEntryId[]).includes(entry.id),
+    headerShown: entry.id !== 'product-ar' && !(NATIVE_PUSHED_STACKS as readonly NavEntryId[]).includes(entry.id),
     enabled: entryEnabled(entry, modules),
   }));
 }

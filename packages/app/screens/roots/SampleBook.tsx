@@ -16,21 +16,20 @@ import { MATERIALS, type Material, type MaterialId } from '../../storefront/mate
 import { formatMoney } from '../../storefront/money';
 import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, matchesHomeMaterial, type HomeOffer, type HomeView } from './home-model';
-import { LINK_TEXT } from '@acme/ui/control-look';
+import { CONTROL_BASE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
 
 
 const display = 'font-display text-text';
 const spec = 'font-sans text-text-muted';
 const reading = 'font-sans text-text';
 const textLink = 'min-h-11 justify-center';
-const filled = 'rounded-control min-h-12 justify-center bg-cta px-5';
 const MATERIAL_PARAM = 'material';
 const isMaterialId = (value: string | null | undefined): value is MaterialId => MATERIALS.some(({ id }) => id === value);
 const offeredOn = (n: number) => n === 1 ? 'Made up in 1 piece' : `${n} pieces`;
 function PiecePhoto({ page, sizes, priority }: { page: Page; sizes: string; priority?: boolean }) {
   const image = page.offer?.photos?.[page.material.id] ?? page.piece.image;
   return (
-    <View key={page.material.id} className="gallery-slide aspect-[4/5] w-full motion-reduce:animate-none">
+    <View key={page.material.id} className="gallery-slide aspect-[4/5] w-full overflow-hidden rounded-control motion-reduce:animate-none">
       {image ? <Photo image={photoSource(image)} alt={image.alt || page.piece.title} className="h-full w-full bg-surface-sunken" sizes={sizes} priority={priority} /> : null}
     </View>
   );
@@ -107,13 +106,13 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
   return (
     <Section aria-labelledby="home-title" className="relative w-full md:min-h-[44rem] md:flex-row">
       <View className="relative w-full md:w-7/12">
-        <HomeEditorialMotion className="aspect-square w-full bg-surface-sunken md:aspect-auto md:h-full md:min-h-[44rem]">
+        <HomeEditorialMotion className="aspect-square w-full overflow-hidden rounded-surface bg-surface-sunken md:aspect-auto md:h-full md:min-h-[44rem]">
           <View key={page.material.id} className="gallery-slide h-full w-full motion-reduce:animate-none">
             <Photo image={swatchImage(page.material.id)} alt="" className="h-full w-full" sizes="(min-width: 48rem) 58vw, 100vw" priority />
           </View>
         </HomeEditorialMotion>
         {/* The piece made in this cloth, crossing the seam onto the page. */}
-        <View className="absolute -bottom-16 right-4 z-20 w-[46%] bg-surface-raised p-1.5 md:-right-16 md:bottom-16 md:w-[34%] md:p-2">
+        <View className="absolute -bottom-16 right-4 z-20 w-[46%] overflow-hidden rounded-card bg-surface-raised p-1.5 md:-right-16 md:bottom-16 md:w-[34%] md:p-2">
           <PiecePhoto page={page} sizes="(min-width: 48rem) 20vw, 46vw" priority />
         </View>
 
@@ -162,8 +161,10 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
               <Text className={`${display} text-base font-bold`}>{page.piece.title}</Text>
               <Price money={price} />
             </View>
-            <Link href={productHref(page.piece.handle, page.material.id)}>
-              <View className={filled}><Text className="font-sans text-base font-semibold text-on-cta">{homeCopy.leadAction}</Text></View>
+            <Link href={productHref(page.piece.handle, page.material.id)} className={`rounded-control ${FOCUS_RING}`}>
+              <View className={`${CONTROL_BASE} min-h-12 px-5 ${LOOK_FACE.solid.face}`}>
+                <Text className="font-sans text-base font-semibold text-on-cta">{homeCopy.leadAction}</Text>
+              </View>
             </Link>
           </View>
           {hero?.action ? (
@@ -208,10 +209,10 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
   if (!page) return null;
   const plate = (p: Page, sizes: string) => (
     <View className="relative w-full pb-[18%]">
-      <View key={p.material.id} className="gallery-slide aspect-square w-[84%] motion-reduce:animate-none">
+      <View key={p.material.id} className="gallery-slide aspect-square w-[84%] overflow-hidden rounded-surface motion-reduce:animate-none">
         <Photo image={swatchImage(p.material.id)} alt="" className="h-full w-full" sizes={sizes} />
       </View>
-      <View className="absolute bottom-0 right-0 w-[46%] bg-surface-raised p-1.5">
+      <View className="absolute bottom-0 right-0 w-[46%] overflow-hidden rounded-card bg-surface-raised p-1.5">
         <PiecePhoto page={p} sizes="20vw" />
       </View>
     </View>
@@ -232,7 +233,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
           {pages.map((p) => {
             const on = p.material.id === page.material.id;
             return (
-              <View key={p.material.id} {...({ dataSet: { row: p.material.id } } as object)} className={`border-t border-border lg:min-h-[22vh] lg:pl-[30%] ${on ? 'bg-surface-raised' : ''}`}>
+              <View key={p.material.id} {...({ dataSet: { row: p.material.id } } as object)} className={`border-t border-border lg:min-h-[22vh] lg:pl-[30%] ${on ? 'rounded-card bg-surface-raised' : ''}`}>
                 <View className="gap-4 py-6 lg:flex-row lg:items-baseline lg:gap-8 lg:pl-[14%] lg:pr-4">
                   <View className="w-full max-w-sm lg:hidden">{plate(p, '80vw')}</View>
                   <View className="min-w-0 flex-1 gap-2">
@@ -280,7 +281,7 @@ export function SampleBook({ home }: { home: HomeView }) {
     <View className="w-full">
       <Cover home={home} pages={pages} store={picker} />
       <Book pages={pages} store={picker} />
-      {image ? <HomeEditorialMotion className="aspect-[3/2] w-full md:aspect-[21/9]"><Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" /></HomeEditorialMotion> : null}
+      {image ? <HomeEditorialMotion className="aspect-[3/2] w-full overflow-hidden rounded-surface md:aspect-[21/9]"><Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" /></HomeEditorialMotion> : null}
       <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
         {collection ? (
           <HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion>

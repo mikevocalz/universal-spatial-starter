@@ -37,8 +37,12 @@ export function productLoad(doc: Load<Record<string, unknown>>, surface: Surface
   return view ? { state: 'ready', value: view } : { state: 'missing' };
 }
 
+export function fetchPageDocument(origin: string, slug: string, fetcher: Fetch = fetch) {
+  return first(origin, `pages?where[slug][equals]=${encodeURIComponent(slug)}`, fetcher);
+}
+
 export async function fetchPage(origin: string, slug: string, surface: Surface, fetcher: Fetch = fetch): Promise<Load<PageView>> {
-  return pageLoad(await first(origin, `pages?where[slug][equals]=${encodeURIComponent(slug)}`, fetcher), surface);
+  return pageLoad(await fetchPageDocument(origin, slug, fetcher), surface);
 }
 
 export function fetchProductDocument(origin: string, handle: string, fetcher: Fetch = fetch) {

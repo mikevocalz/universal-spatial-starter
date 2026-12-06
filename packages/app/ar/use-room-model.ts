@@ -14,11 +14,13 @@ export function useRoomModel(detail: ProductDetail | null, variant: VariantView 
       ? `${contentOrigin()}/api/material-tiles/${swatch.key.slice('swatches/'.length)}` : swatch?.kind === 'remote' ? swatch.url : null);
     return url ? [{ slot: mapping.slot, url }] : [];
   }), [detail, variant]);
-  const key = JSON.stringify([source, tiles]);
+  const tileSpec = JSON.stringify(tiles);
+  const key = JSON.stringify([source, tileSpec]);
   const store = useInstanceStore(() => ({ key: '', url: '', failed: false, attempt: 0 }));
   const saved = useStore(store, (s) => s);
   useEffect(() => {
-    if (!source || !enabled || !tiles.length) return;
+    const bindings: typeof tiles = JSON.parse(tileSpec);
+    if (!source || !enabled || !bindings.length) return;
     const controller = new AbortController();
     let file: ReturnType<typeof finishFile> | undefined;
     async function read(url: string) {
@@ -27,7 +29,7 @@ export function useRoomModel(detail: ProductDetail | null, variant: VariantView 
       return response.arrayBuffer();
     }
     async function prepare(url: string) {
-      const [bytes, finishes] = await Promise.all([read(url), Promise.all(tiles.map(async (tile) => {
+      const [bytes, finishes] = await Promise.all([read(url), Promise.all(bindings.map(async (tile) => {
         const bytes = await read(tile.url);
         const magic = new Uint8Array(bytes, 0, 4);
         const mime = magic[0] === 255 ? 'image/jpeg' : magic[0] === 137 ? 'image/png' : magic[0] === 82 ? 'image/webp' : null;
@@ -40,6 +42,6 @@ export function useRoomModel(detail: ProductDetail | null, variant: VariantView 
     }
     void prepare(source).catch(() => { if (!controller.signal.aborted) store.setState({ key, failed: true, url: '' }); });
     return () => { controller.abort(); file?.release(); };
-  }, [enabled, key, source, store, tiles, saved.attempt]);
+  }, [enabled, key, source, store, tileSpec, saved.attempt]);
   return { retry: () => store.setState((s) => ({ failed: false, attempt: s.attempt + 1 })), url: tiles.length && enabled ? (saved.key === key ? saved.url : '') : source, failed: saved.key === key && saved.failed };
 }

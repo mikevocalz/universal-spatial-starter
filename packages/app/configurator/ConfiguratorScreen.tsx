@@ -15,6 +15,8 @@ import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
+import { useRoomModel } from '../ar/use-room-model';
+import { XrViewLink } from '../screens/XrViewLink';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { ScrollView } from '@acme/ui/scroll-view';
@@ -120,12 +122,8 @@ function Configurator({ detail, product, requested }: { detail: ProductDetail; p
   };
   const onBackendChange = useCallback((next: ThreeBackend | null) => store.setState({ backend: next ?? 'none' }), [store]);
 
-  const viroFallback = (body: string) => (
-    <View className="gap-3">
-      <ModelStage model={product.model} title={product.title} selected={chosen} lighting={viroLight} />
-      <P className={`${reading} my-0 text-base text-text-muted`}>{body}</P>
-    </View>
-  );
+  const fallback = status === 'failed' || backend === 'none';
+  const finishModel = useRoomModel(detail, variant, fallback);
 
   return (
     <View className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
@@ -139,21 +137,23 @@ function Configurator({ detail, product, requested }: { detail: ProductDetail; p
 
       <View className="gap-10 lg:flex-row lg:items-start">
         <View className="gap-3 lg:basis-7/12">
-          {ar ? <LinkButton variant="outline" href={`/products/${product.handle}/ar${variant ? `?variant=${encodeURIComponent(variant.id)}` : ''}`} title={copy.viewInRoom} /> : null}
-          {status === 'failed' ? (
-            viroFallback(copy.modelFailedBody)
-          ) : backend === 'none' ? (
-            viroFallback(copy.noWebGpuBody)
-          ) : (
-            <SceneFrame aria-busy={status === 'loading'}>
-              <ConfiguratorCanvas params={params} label={copy.canvasLabel(product.title, pickedName ?? product.title)} onBackendChange={onBackendChange} />
-              {status === 'loading' ? (
-                <View className="pointer-events-none absolute inset-0 items-center justify-center">
-                  <Text className={`${reading} text-base text-text-muted`}>{copy.modelLoading}</Text>
-                </View>
-              ) : null}
-            </SceneFrame>
-          )}
+          <View className="relative">
+            {fallback ? (
+              finishModel.failed ? <LoadFailed onRetry={finishModel.retry} /> : finishModel.url
+                ? <ModelStage model={{ ...product.model, url: finishModel.url }} title={product.title} selected={chosen} lighting={viroLight} />
+                : <SceneFrame aria-busy />
+            ) : (
+              <SceneFrame aria-busy={status === 'loading'}>
+                <ConfiguratorCanvas params={params} label={copy.canvasLabel(product.title, pickedName ?? product.title)} onBackendChange={onBackendChange} />
+                {status === 'loading' ? (
+                  <View className="pointer-events-none absolute inset-0 items-center justify-center">
+                    <Text className={`${reading} text-base text-text-muted`}>{copy.modelLoading}</Text>
+                  </View>
+                ) : null}
+              </SceneFrame>
+            )}
+            {ar ? <XrViewLink href={`/products/${product.handle}/ar${variant ? `?variant=${encodeURIComponent(variant.id)}` : ''}`} /> : null}
+          </View>
         </View>
 
         <Section aria-labelledby="configurator-material" className="gap-6 lg:min-w-0 lg:flex-1">

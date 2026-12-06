@@ -197,7 +197,7 @@ test('the sign-in and account screens stay in the pushed Account stack, not the 
   ]);
   const root = nativeRootScreens(BUSINESS_MODULES);
   assert.ok(root.every((screen) => screen.enabled), 'the furniture demo guards no screen');
-  assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom']);
+  assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom', 'products/[slug]/ar']);
   assert.ok(root.every((screen) => !/^(home|shop|spaces|wishlist|bag)(?:\/|$)|^(account|inbox|showroom)\//.test(screen.name)));
 });
 

@@ -1,4 +1,4 @@
-import { fetchPage, type Load } from '../../content/load.ts';
+import { fetchPageDocument, pageLoad, type Load } from '../../content/load.ts';
 import type { ImageRef, PageView, Section, Surface } from '../../content/model.ts';
 import type { Money } from '../../storefront/money.ts';
 import { MATERIALS, type MaterialId } from '../../storefront/materials.ts';
@@ -25,7 +25,7 @@ export interface HomeView {
   readonly incompleteFeaturedProducts: boolean;
 }
 
-type FindStoreProduct = (handle: string) => Promise<HomeOffer | null>;
+type FindStoreProduct = (handle: string, embedded?: Record<string, unknown>) => Promise<HomeOffer | null>;
 
 export function hasShowroomAction(page: PageView): boolean {
   const leadsToShowroom = (href?: string) => !!href && /^\/showroom(?:\/|[?#]|$)/.test(href);
@@ -43,14 +43,23 @@ export async function fetchHome(
   fetcher: typeof fetch = fetch,
 ): Promise<Load<HomeView>> {
   // Home is public even when the same browser is also signed into Payload Admin.
-  const load = await fetchPage(origin, 'home', surface, (input, init) => fetcher(input, { ...init, credentials: 'omit' }));
+  const raw = await fetchPageDocument(origin, 'home', (input, init) => fetcher(input, { ...init, credentials: 'omit' }));
+  if (raw.state !== 'ready') return raw;
+  const load = pageLoad(raw, surface);
   if (load.state !== 'ready') return load;
+  const embedded = new Map<string, Record<string, unknown>>();
+  for (const block of Array.isArray(raw.value.layout) ? raw.value.layout : []) {
+    if (block?.blockType !== 'productRail' || !Array.isArray(block.products)) continue;
+    for (const product of block.products) {
+      if (product?._status === 'published' && Array.isArray(product.variants) && Array.isArray(product.options)) embedded.set(product.handle, product);
+    }
+  }
   const handles = new Set(load.value.sections.flatMap((section) =>
     section.kind === 'productRail' ? section.products.map((product) => product.handle) : [],
   ));
   const results = await Promise.allSettled([...handles].map(async (handle) => ({
     handle,
-    product: await findStoreProduct(handle),
+    product: await findStoreProduct(handle, embedded.get(handle)),
   })));
   const offers = new Map<string, HomeOffer>();
   for (const result of results) {
