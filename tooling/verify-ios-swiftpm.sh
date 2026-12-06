@@ -20,6 +20,9 @@ logs="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/atelier-ios-swiftpm"
 mkdir -p "$logs"
 xcodebuild -version | tee "$logs/xcode.log"
 
+# Catch a regression in the unsigned Square embed phase before compiling iOS.
+node --test plugins/withSquareMobilePayments.test.cjs 2>&1 | tee "$logs/square-setup-preflight.log"
+
 # Match the SDK used by the simulator compile below. Runtime #available alone
 # cannot compile references to APIs absent from the selected SDK.
 simulator_sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
