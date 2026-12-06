@@ -28,6 +28,12 @@ type CatalogState = { spacious: boolean; filtersOpen: boolean; draft: string; re
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
+function orderForQuery(query: string, previous: Filters, browseOrder: CatalogOrder): CatalogSearchOrder {
+  if (!query && previous.order === 'relevance') return browseOrder;
+  if (query && !previous.query && previous.order === browseOrder) return 'relevance';
+  return previous.order;
+}
+
 export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
 
 export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
@@ -92,7 +98,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     if (query.length === 1) return;
     if (query !== filters.query || page.status === 'error') {
       onResultsQueryChange?.(query);
-      apply({ query, order: query ? 'relevance' : browseOrder });
+      apply({ query, order: orderForQuery(query, filters, browseOrder) });
     }
   };
   const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS] : SORTS;
@@ -105,7 +111,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       const next = store.getState().request.filters;
       if (next.query !== query) {
         onResultsQueryChange?.(query);
-        store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, order: query ? 'relevance' : browseOrder }, offset: 0 } });
+        store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, order: orderForQuery(query, next, browseOrder) }, offset: 0 } });
       }
     }, 360);
     return () => clearTimeout(timer);
@@ -118,14 +124,15 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     maxLength={120}
     onChangeText={next => {
       store.setState({ draft: next.slice(0, 120) });
-      if (!next.trim() && filters.query) {
+      if (next.trim().length < 2 && filters.query) {
         onResultsQueryChange?.('');
-        apply({ query: '', order: browseOrder });
+        apply({ query: '', order: orderForQuery('', filters, browseOrder) });
       }
     }}
     onSubmit={search}
   />;
-  const clearFilters = () => {
+  const clearFilters = () => apply({ categoryId: '' });
+  const clearSearchAndFilters = () => {
     onResultsQueryChange?.('');
     store.setState({ draft: '' });
     apply({ query: '', categoryId: '', order: browseOrder });
@@ -161,9 +168,9 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
             <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
               <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
             </Pressable>
-            <Pressable role="button" aria-label="Clear filters" disabled={!filtered} onPress={clearFilters} className={`atelier-catalog-reset ${filters.categoryId ? 'is-active' : ''} h-11 items-center justify-center`}>
+            <Pressable role="button" aria-label="Clear filters" disabled={!filters.categoryId} onPress={clearFilters} className={`atelier-catalog-reset ${filters.categoryId ? 'is-active' : ''} h-11 items-center justify-center`}>
               <View className="atelier-reset-glyph md:hidden"><X size={16} aria-hidden className="text-text"/></View>
-              <Text className={`atelier-reset-label ${filtered ? 'text-text underline' : 'text-text-muted'}`}>Clear filters</Text>
+              <Text className={`atelier-reset-label ${filters.categoryId ? 'text-text underline' : 'text-text-muted'}`}>Clear filters</Text>
             </Pressable>
             <View className="min-w-7 shrink-0 items-center md:ml-auto">
               <Text accessibilityLiveRegion="polite" aria-label={page.total !== undefined ? page.total + ' results' : undefined} className="font-sans text-xs tabular-nums text-text-muted md:text-sm">{page.status === 'loading' ? '…' : page.total ?? page.products.length}<Text className="hidden md:inline"> results</Text></Text>
@@ -184,7 +191,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
             <View className="gap-4">
               {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">Loading categories…</Text> : null}
               <FixedSemanticSelect label="Category" value={filters.categoryId} options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} onValueChange={categoryId => apply({ categoryId })} />
-              {filtered ? <Button variant="outline" title="Clear filters" onPress={clearFilters} /> : null}
+              {filters.categoryId ? <Button variant="outline" title="Clear filters" onPress={clearFilters} /> : null}
               <Button title="Show results" onPress={() => store.setState({ filtersOpen: false })} />
             </View>
           </FilterDialog></Suspense> : null}
@@ -202,7 +209,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || (page.nextOffset !== null && (!discovery || filtered)))) ? (
         <Suspense fallback={null}>
           <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
-            onClear={clearFilters}
+            onClear={clearSearchAndFilters}
             onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
         </Suspense>
       ) : null}
