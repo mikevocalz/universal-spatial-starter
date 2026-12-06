@@ -148,7 +148,7 @@ export function healthLine(
 export const EMPTY = {
   noMerchant: {
     title: "No Square merchant connected",
-    body: "Connect a Square Sandbox merchant from the Square integration settings. Its events, stock and orders show up here once it is linked to Medusa.",
+    body: "Connect a Square merchant from the Square integration settings. Its events, stock and orders show up here once it is linked to Medusa.",
   },
   catalog: { title: "No variations linked yet", body: "Map a storefront sales channel to a Square location to import its products and variations." },
   inventory: { title: "No locations mapped", body: "Map a Square location to a Medusa stock location to choose which side owns its stock." },

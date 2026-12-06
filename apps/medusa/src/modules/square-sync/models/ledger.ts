@@ -13,7 +13,7 @@ export const SquareBinding = model
     id: model.id({ prefix: "sqbind" }).primaryKey(),
     organization_id: model.text(),
     merchant_id: model.text(),
-    environment: model.enum(["sandbox"]),
+    environment: model.enum(["sandbox", "production"]),
     state: model.enum(["active", "disconnected"]),
     connected_at: model.dateTime(),
     disconnected_at: model.dateTime().nullable(),

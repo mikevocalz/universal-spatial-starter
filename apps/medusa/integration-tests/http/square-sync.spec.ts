@@ -19,7 +19,7 @@ import { dispatchOutbox, enqueueSale, processInbox, replayEvent } from "../../sr
 import { signSquarePayload } from "../../src/modules/square-sync/signature"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
-import { medusaPorts, SQUARE_SYNC_API, squareSyncDb } from "../../src/square-sync"
+import { medusaPorts, SQUARE_SYNC_API, SQUARE_TOKEN_BROKER, squareSyncDb } from "../../src/square-sync"
 import { address, adminSession, eventQueueDrained, refused, type Api, type Headers } from "../helpers"
 import { FakeSquare } from "../square-fake"
 
@@ -238,6 +238,40 @@ medusaIntegrationTestRunner({
       expect((await catalog()).data.products).toEqual([])
       const updated = (await api.get(`/admin/products/${product.id}?fields=*variants.prices`, admin)).data.product
       expect(updated).toMatchObject({ status: "draft", variants: [{ id: product.variants[0].id, prices: [expect.objectContaining({ amount: 22.5 })] }] })
+    })
+
+    it("reads only the live catalog of the connected merchant and auto-publishes into its sales channel", async () => {
+      const environment = process.env.SQUARE_ENVIRONMENT
+      const originalFetch = globalThis.fetch
+      const requests: string[] = []
+      process.env.SQUARE_ENVIRONMENT = "production"
+      container.register(SQUARE_TOKEN_BROKER, asValue({ grantedScopes: async () => ["ITEMS_READ"], token: async () => "fixture-catalog-token" }))
+      try {
+        globalThis.fetch = async (url, init) => {
+          const target = new URL(String(url))
+          if (target.origin !== "https://connect.squareup.com") return originalFetch(url, init)
+          expect(init?.method).toBe("GET")
+          expect(target.pathname).toBe("/v2/catalog/list")
+          const type = target.searchParams.get("types")!
+          requests.push(type)
+          return Response.json({ objects: type === "ITEM" ? [{ id: "LIVEITEM", type, version: 1, item_data: {
+            name: "Live catalog bench", variations: [{ id: "LIVEVAR", version: 1, item_variation_data: { name: "Oak", sku: "LIVE-OAK" } }],
+          } }] : [] })
+        }
+        const binding = await connect()
+        await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
+          square_location_id: SQ_STORE, stock_location_id: seeded.stockLocationId, inventory_direction: "none", sales_channel_id: seeded.salesChannels.web,
+        }] }, admin)
+        expect(await runSquareSync(container)).toMatchObject({ catalog: { completed: 1, failed: 0 } })
+        expect(requests).toContain("ITEM")
+        expect((await api.get("/store/products?q=Live%20catalog%20bench", store)).data.products).toMatchObject([{ title: "Live catalog bench" }])
+        expect((await rows("SELECT environment FROM square_binding WHERE id = $1", [binding]))[0]).toEqual({ environment: "production" })
+      } finally {
+        globalThis.fetch = originalFetch
+        container.register(SQUARE_TOKEN_BROKER, asValue(undefined))
+        if (environment === undefined) delete process.env.SQUARE_ENVIRONMENT
+        else process.env.SQUARE_ENVIRONMENT = environment
+      }
     })
 
     it("connects a Sandbox merchant, selects stock locations and imports catalog, customers and orders without charging", async () => {

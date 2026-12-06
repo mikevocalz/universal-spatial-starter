@@ -3,7 +3,7 @@ import { z } from "@medusajs/framework/zod"
 
 import { importCatalog, importCustomers, importOrders } from "../../../../../../modules/square-sync/engine"
 import { audit, PosError } from "../../../../../../modules/square-sync/pos"
-import { medusaPorts, squareSyncApi, squareSyncDb } from "../../../../../../square-sync"
+import { medusaPorts, squareCatalogApi, squareSyncDb } from "../../../../../../square-sync"
 import { actorId, handle, parse, requireManager } from "../../../../../../api/admin/square-pos/http"
 
 const body = z.object({ catalog: z.boolean().default(true), customers: z.boolean().default(false), orders: z.boolean().default(false) })
@@ -22,7 +22,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) =>
     const userId = actorId(req)
     const id = req.params.id as string
     await requireManager(db, userId, id)
-    const api = squareSyncApi(req.scope)
+    const api = squareCatalogApi(req.scope)
     if (!api) throw new PosError("square_unavailable", "Square credentials are not available to Medusa.")
     const ports = medusaPorts(req.scope)
     const result = {

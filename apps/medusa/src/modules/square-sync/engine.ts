@@ -1,3 +1,4 @@
+import { squareEnvironment } from "./environment"
 import { createHash } from "node:crypto"
 
 import type { CatalogObject, CatalogUpsertObject, InventoryAdjustment, SquareApi } from "./api"
@@ -30,6 +31,7 @@ export type Binding = {
   id: string
   organization_id: string
   merchant_id: string
+  environment: "sandbox" | "production"
   state: "active" | "disconnected"
   catalog_stale_at: Date | null
 }
@@ -94,15 +96,15 @@ export async function connectBinding(db: SyncDb, input: { organizationId: string
       [input.merchantId, input.organizationId]
     )
     if (existing) {
-      if (existing.merchant_id === input.merchantId && existing.organization_id === input.organizationId) return existing
+      if (existing.merchant_id === input.merchantId && existing.organization_id === input.organizationId && existing.environment === squareEnvironment()) return existing
       throw new SquareSyncError("binding_taken", "That merchant or organization already has an active Square connection.")
     }
     try {
       const [row] = await tx.query<Binding>(
         `INSERT INTO square_binding (id, organization_id, merchant_id, environment, state, connected_at, catalog_stale_at)
-         VALUES ($1, $2, $3, 'sandbox', 'active', $4, $4)
+         VALUES ($1, $2, $3, $5, 'active', $4, $4)
          RETURNING id, organization_id, merchant_id, state, catalog_stale_at`,
-        [newId("sqbind"), input.organizationId, input.merchantId, now]
+        [newId("sqbind"), input.organizationId, input.merchantId, now, squareEnvironment()]
       )
       return must(row)
     } catch (error) {
@@ -232,7 +234,7 @@ export type ReceiveResult = { id: string; duplicate: boolean; status: string }
 export async function receiveEvent(db: SyncDb, envelope: SquareEnvelope): Promise<ReceiveResult> {
   const [row] = await db.query<{ id: string; inserted: boolean; status: string }>(
     `WITH binding AS (
-       SELECT id FROM square_binding WHERE merchant_id = $2 AND state = 'active' AND deleted_at IS NULL
+       SELECT id FROM square_binding WHERE merchant_id = $2 AND environment = $7 AND state = 'active' AND deleted_at IS NULL
      )
      INSERT INTO square_inbox_event (id, binding_id, merchant_id, event_id, event_type, occurred_at, payload, status, status_reason, attempts, duplicate_count)
      VALUES ($1, (SELECT id FROM binding), $2, $3, $4, $5, $6::jsonb,
@@ -241,7 +243,7 @@ export async function receiveEvent(db: SyncDb, envelope: SquareEnvelope): Promis
      ON CONFLICT (merchant_id, event_id) WHERE deleted_at IS NULL
      DO UPDATE SET duplicate_count = square_inbox_event.duplicate_count + 1, updated_at = now()
      RETURNING id, (xmax = 0) AS inserted, status`,
-    [newId("sqin"), envelope.merchant_id, envelope.event_id, envelope.type, new Date(envelope.created_at), JSON.stringify(envelope)]
+    [newId("sqin"), envelope.merchant_id, envelope.event_id, envelope.type, new Date(envelope.created_at), JSON.stringify(envelope), squareEnvironment()]
   )
   const stored = must(row)
   return { id: stored.id, duplicate: !stored.inserted, status: stored.status }
@@ -278,9 +280,11 @@ export async function processInbox(db: SyncDb, ports: MedusaPorts, options: { li
       const [row] = await tx.query<InboxRow>(
         `SELECT id, binding_id, merchant_id, event_id, occurred_at, payload FROM square_inbox_event
          WHERE deleted_at IS NULL AND attempts < $1
+           AND EXISTS (SELECT 1 FROM square_binding b WHERE b.id = binding_id AND b.environment = $2)
+           AND ($2 <> 'production' OR event_type IN ('catalog.version.updated','oauth.authorization.revoked'))
            AND (status = 'pending' OR (status = 'failed' AND updated_at <= now() - make_interval(mins => attempts)))
          ORDER BY occurred_at, created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`,
-        [MAX_ATTEMPTS]
+        [MAX_ATTEMPTS, squareEnvironment()]
       )
       if (!row) return null
       await tx.query("SAVEPOINT square_apply")
@@ -654,7 +658,7 @@ export async function importCatalog(db: SyncDb, api: SquareApi, ports: MedusaPor
 
 async function importCatalogLocked(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string, startedAt: Date) {
   const binding = await activeBinding(db, bindingId, "update")
-  if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+  if (!binding || binding.environment !== squareEnvironment()) throw new SquareSyncError("not_connected", "This Square connection is not active.")
   const settings = await getSettings(db, bindingId)
   if (settings.catalog_source === "none") throw new SquareSyncError("disabled", "Catalog sync is off for this connection.")
   if (settings.catalog_source === "medusa") throw new SquareSyncError("wrong_direction", "Medusa owns this catalog; export it to Square instead.")

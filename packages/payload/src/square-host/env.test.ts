@@ -37,6 +37,15 @@ test('Square host is opt-in and fail-closed, with fixed Sandbox URLs', () => {
   ]) assert.throws(() => readSquareHostEnv({ ...fixture, ...change }));
 });
 
+test('a production host accepts a live catalog grant and rejects wider permissions', () => {
+  const live = { ...fixture, SQUARE_ENVIRONMENT: 'production', SQUARE_APPLICATION_ID: 'sq0idp-example' };
+  assert.equal(readSquareHostEnv(live)?.oauth.environment, 'production');
+  assert.equal(squareConfigurationValid(checkSquareHostEnv(live)), true);
+  for (const permissions of ['MERCHANT_PROFILE_READ', 'ITEMS_READ,ITEMS_WRITE', 'ITEMS_READ,PAYMENTS_WRITE']) {
+    assert.throws(() => readSquareHostEnv({ ...live, SQUARE_ALLOWED_SCOPES: permissions }));
+  }
+});
+
 test('a Sandbox loopback host takes an HTTPS tunnel webhook on the fixed path; public hosts stay same-origin', () => {
   const local = {
     ...fixture, BETTER_AUTH_URL: 'http://localhost:3000',

@@ -27,9 +27,9 @@ export type SquareHostConfig = {
   serviceSecret: string | undefined;
 };
 
-/** The starter never silently enables Square from a partially configured key.
- * Only sandbox is enabled by this release candidate. Production needs a
- * separate release decision, and never reads a native/public app secret. */
+const liveCatalogScopes = ['MERCHANT_PROFILE_READ', 'ITEMS_READ'];
+
+/** Production authorizes only merchant identity and catalog reads. */
 export function readSquareHostEnv(env: Env): SquareHostConfig | undefined {
   if (env.SQUARE_ENABLED !== 'true') return undefined;
   if (publicLeaks(env).length) throw new Error('Server-only Square configuration must not be public');
@@ -38,7 +38,9 @@ export function readSquareHostEnv(env: Env): SquareHostConfig | undefined {
     if (!value) throw new Error('Square host requires ' + name);
     return value;
   };
-  if (required('SQUARE_ENVIRONMENT') !== 'sandbox') throw new Error('Square host release candidate is sandbox-only');
+  const environment = required('SQUARE_ENVIRONMENT');
+  if (environment !== 'sandbox' && environment !== 'production') throw new Error('Unknown Square environment');
+  if (environment === 'production' && !/^sq0idp-[A-Za-z0-9_-]+$/.test(required('SQUARE_APPLICATION_ID'))) throw new Error('A live Square application ID is required');
   const base = new URL(required('BETTER_AUTH_URL'));
   // Square accepts an http://localhost redirect URL in Sandbox only. This host
   // is Sandbox-only (checked above), so a loopback origin is a local run.
@@ -67,10 +69,14 @@ export function readSquareHostEnv(env: Env): SquareHostConfig | undefined {
     throw new Error('Square callback and webhook must match the fixed Better Auth host routes');
   }
   const oauth: SquareOAuthConfig = {
-    environment: 'sandbox', clientId: required('SQUARE_APPLICATION_ID'),
+    environment, clientId: required('SQUARE_APPLICATION_ID'),
     clientSecret: required('SQUARE_APPLICATION_SECRET'), redirectUri,
     allowedScopes: [...new Set(['MERCHANT_PROFILE_READ', ...(clean(env.SQUARE_ALLOWED_SCOPES)?.split(',').map((s) => s.trim()).filter(Boolean) ?? [])])],
   };
+  if (environment === 'production') {
+    const requested = oauth.allowedScopes ?? [];
+    if (!requested.includes('ITEMS_READ') || requested.some(scope => !liveCatalogScopes.includes(scope))) throw new Error('Live Square catalog access requires ITEMS_READ and MERCHANT_PROFILE_READ');
+  }
   validateSquareConfig(oauth);
   if ((oauth.allowedScopes?.length ?? 0) > 50) throw new Error('Too many Square scopes');
   let keys: Record<string, Uint8Array>;
@@ -132,9 +138,9 @@ export function checkSquareHostEnv(env: Env): SquareConfigCheck[] {
   const role = value('SQUARE_DATABASE_ROLE');
   const validators: Record<(typeof SQUARE_HOST_SETTINGS)[number], (text: string) => boolean> = {
     SQUARE_ENABLED: (text) => text === 'true',
-    SQUARE_ENVIRONMENT: (text) => text === 'sandbox',
+    SQUARE_ENVIRONMENT: (text) => text === 'sandbox' || text === 'production',
     BETTER_AUTH_URL: () => base !== undefined,
-    SQUARE_APPLICATION_ID: (text) => text.length > 0,
+    SQUARE_APPLICATION_ID: (text) => value('SQUARE_ENVIRONMENT') === 'production' ? /^sq0idp-[A-Za-z0-9_-]+$/.test(text) : text.length > 0,
     SQUARE_APPLICATION_SECRET: () => distinct,
     SQUARE_REDIRECT_URI: (text) => base !== undefined && text === new URL(SQUARE_AUTH_PATH + '/callback', base).href,
     SQUARE_WEBHOOK_SIGNATURE_KEY: () => distinct,
@@ -153,6 +159,7 @@ export function checkSquareHostEnv(env: Env): SquareConfigCheck[] {
     SQUARE_DATABASE_ROLE: (text) => /^[a-z][a-z0-9_]{0,62}$/.test(text),
     SQUARE_ALLOWED_SCOPES: (text) => {
       const scopes = text.split(',').map((scope) => scope.trim()).filter(Boolean);
+      if (value('SQUARE_ENVIRONMENT') === 'production') return scopes.includes('ITEMS_READ') && scopes.every(scope => liveCatalogScopes.includes(scope));
       return scopes.length <= 50 && scopes.every((scope) => /^[A-Z][A-Z0-9_]{1,79}$/.test(scope));
     },
     SQUARE_REFRESH_SECRET: (text) => text.length >= 32 && distinct,
