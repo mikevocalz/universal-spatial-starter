@@ -1,7 +1,6 @@
 'use client';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { Card } from '@acme/ui/Card';
@@ -10,19 +9,19 @@ import { Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
 import { photoSource } from '../../content/photo-source';
 import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
+import type { ProductDetail } from '../../storefront/product-detail';
 import { MATERIALS } from '../../storefront/materials';
 import { swatchImage } from '@acme/assets/images';
 
-function CatalogCard({ product }: { product: StoreProductWithContent }) {
-  const { content, priceFrom, variants } = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
+function CatalogCard({ product }: { product: ProductDetail }) {
+  const { content, priceFrom, variants } = product;
   // Material first: the cloths, leathers and woods a piece is sold in, as their swatch photographs, under its name.
   const values = new Set(variants.flatMap(({ options }) => Object.values(options)));
   const swatches = MATERIALS.filter(({ id }) => values.has(id));
   const image = content.gallery[0];
   return (
     <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : "w-full md:w-[47%] xl:w-[30%]"}>
-      <Link href={`/products/${encodeURIComponent(product.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
+      <Link href={`/products/${encodeURIComponent(content.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
             <StorefrontMediaMotion mode="card">
@@ -59,10 +58,10 @@ function CatalogCard({ product }: { product: StoreProductWithContent }) {
  * catalog request after the page has painted: the photographs, the image
  * component and the product mapping load beside that request, not before it.
  */
-export function CatalogGrid({ products }: { products: readonly StoreProductWithContent[] }) {
+export function CatalogGrid({ products }: { products: readonly ProductDetail[] }) {
   return (
     <View role="list" aria-label={catalogCopy.listLabel} className={Platform.OS === 'web' ? "grid grid-cols-1 gap-x-6 gap-y-10 min-[36rem]:grid-cols-2 xl:grid-cols-3" : "gap-8 md:flex-row md:flex-wrap"}>
-      {products.map((product) => <CatalogCard key={product.id} product={product} />)}
+      {products.map((product) => <CatalogCard key={product.content.handle} product={product} />)}
     </View>
   );
 }
