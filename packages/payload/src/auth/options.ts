@@ -11,6 +11,7 @@
 import { passkey } from '@better-auth/passkey';
 import { waitUntil } from '@vercel/functions';
 import type { BetterAuthOptions } from 'better-auth';
+import { profilePhoneAuthField, profilePhoneAuthHooks } from './profile-phone-auth.ts';
 import { bearer } from 'better-auth/plugins/bearer';
 import { jwt } from 'better-auth/plugins/jwt';
 import { twoFactor } from 'better-auth/plugins/two-factor';
@@ -199,6 +200,8 @@ export const betterAuthOptions = {
       // Never set by the client (`input: false`); an admin changes it in
       // Payload, where the field is admin-only.
       role: { type: 'string', defaultValue: DEFAULT_ROLE, input: false },
+      // Optional contact detail, never a login identifier or session/JWT claim.
+      profilePhone: profilePhoneAuthField,
     },
     changeEmail: {
       enabled: sendMail !== undefined,
@@ -254,6 +257,7 @@ export const betterAuthOptions = {
   socialProviders,
   plugins,
   databaseHooks: {
+    user: profilePhoneAuthHooks,
     account: {
       create: {
         after: async (account, ctx) => {

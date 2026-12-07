@@ -216,6 +216,7 @@ export function createAuthCore(
           email: request.email,
           password: request.password,
           name: request.name,
+          ...(request.profilePhone === undefined ? {} : { profilePhone: request.profilePhone }),
           ...(request.callbackURL === undefined ? {} : { callbackURL: request.callbackURL }),
         }),
       );

@@ -1,0 +1,1 @@
+export { BagContents } from './BagContentsBody';

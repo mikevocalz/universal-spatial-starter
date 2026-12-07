@@ -3,6 +3,7 @@ import type { Access, CollectionAfterChangeHook, CollectionBeforeChangeHook, Col
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
 import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { writeAuditLog } from '../audit/log.ts';
+import { profilePhoneEndpoints } from '../auth/profile-phone.ts';
 import { medusaLinkEndpoint } from '../commerce/link.ts';
 import { customerSummaryEndpoint } from '../crm/customer-summary.ts';
 import { crmEndpoints } from '../crm/endpoints.ts';
@@ -116,7 +117,7 @@ export const Users: CollectionConfig = {
   // customer id after Medusa confirms the token is this user's.
   // The CRM (PR #125) extends this collection rather than adding a second
   // customer record; its static paths come before the `/:id` ones.
-  endpoints: [medusaLinkEndpoint(), ...crmEndpoints, customerSummaryEndpoint],
+  endpoints: [medusaLinkEndpoint(), ...crmEndpoints, customerSummaryEndpoint, ...profilePhoneEndpoints],
   hooks: {
     beforeChange: [stampConsent],
     afterChange: [auditConsent],
@@ -151,6 +152,11 @@ export const Users: CollectionConfig = {
     { name: 'emailVerified', type: 'checkbox', defaultValue: false, access: { update: adminOnlyFieldAccess } },
     // Bounded so a sign-up cannot store an arbitrarily large name.
     { name: 'name', type: 'text', maxLength: 120 },
+    {
+      name: 'profilePhone', type: 'text', maxLength: 16,
+      access: { read: () => false, create: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     { name: 'image', type: 'text', maxLength: 2048 },
     // Written by Better Auth's twoFactor plugin when enrolment is verified;
     // nobody sets it over REST, or a user could switch their own 2FA off.

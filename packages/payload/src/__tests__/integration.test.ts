@@ -197,6 +197,37 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(session.user.email, 'first@example.com');
   });
 
+  it('keeps a signup phone private and lets only its owner read, change or clear it', async () => {
+    const path = '/payload-api/users/profile-phone';
+    const jar: Jar = new Map();
+    const email = 'private-phone@example.com';
+    const signup = await call('/payload-api/auth/sign-up/email', { jar, body: {
+      email, password: 'correct horse battery', name: 'Phone Owner', profilePhone: '(212) 555-0123',
+    } });
+    assert.equal(signup.status, 200, await signup.clone().text());
+    assert.equal(Object.hasOwn((await signup.json()).user, 'profilePhone'), false);
+    assert.equal((await call(path)).status, 401);
+    const saved = await call(path, { jar });
+    // The hosted handler also sets max-age=0 on private Payload responses.
+    assert.match(saved.headers.get('cache-control') ?? '', /^private, no-store\b/);
+    assert.deepEqual(await saved.json(), { profilePhone: '+12125550123' });
+    const session = await (await call('/payload-api/auth/get-session', { jar })).json();
+    assert.equal(Object.hasOwn(session.user, 'profilePhone'), false);
+    const me = await (await call('/payload-api/users/me', { jar })).json();
+    assert.equal(Object.hasOwn(me.user, 'profilePhone'), false);
+    const update = (body: Record<string, unknown>) => call(path, { jar, method: 'PATCH', body });
+    assert.equal((await update({ profilePhone: 'test' })).status, 400);
+    assert.equal((await update({ profilePhone: '+442079460000', id: me.user.id })).status, 400);
+    assert.deepEqual(await (await update({ profilePhone: '+44 20 7946 0000' })).json(), { profilePhone: '+442079460000' });
+    const fresh: Jar = new Map();
+    assert.equal((await call('/payload-api/auth/sign-in/email', { jar: fresh, body: { email, password: 'correct horse battery' } })).status, 200);
+    assert.deepEqual(await (await call(path, { jar: fresh })).json(), { profilePhone: '+442079460000' });
+    const { jar: other } = await signUp('other-private-phone@example.com');
+    assert.deepEqual(await (await call(path, { jar: other })).json(), { profilePhone: null });
+    assert.deepEqual(await (await update({ profilePhone: '' })).json(), { profilePhone: null });
+    assert.deepEqual(await (await call(path, { jar: fresh })).json(), { profilePhone: null });
+  });
+
   it('gives a native client a bearer token that works on Better Auth and Payload routes', async () => {
     await signUp('native@example.com');
     const signIn = await call('/payload-api/auth/sign-in/email', {

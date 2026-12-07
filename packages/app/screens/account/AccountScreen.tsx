@@ -1,28 +1,26 @@
 'use client';
 'use no memo';
 import { Suspense, lazy, useCallback, useEffect } from 'react';
-import { Platform } from 'react-native';
 import { useSensitiveScreen } from '@acme/analytics/client';
-import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { semantic } from '@acme/theme';
-import { ChevronRight, KeyRound, Mail } from '@acme/ui/icons';
-import { Link } from 'solito/link';
+import { KeyRound, Mail } from '@acme/ui/icons';
 import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
-import { AppleMark, AuthProviderButton, Avatar, Banner, ErrorMessage, GoogleMark, KeyboardAwareScroll, useInstanceStore, useStore } from '@acme/ui';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { AppleMark, AuthProviderButton, Avatar, Banner, ErrorMessage, GoogleMark, useInstanceStore, useStore } from '@acme/ui';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client';
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
+import type { WebLanguage } from '../../copy/web-language';
 import { membershipEntryCopy } from '../../copy/membership-entry';
 import { useBusinessModule } from '../../business/modules-context';
 import { entryLabel, entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
-import { StorefrontPage } from '../StorefrontPage';
-
-const AccountPage = Platform.OS === 'web' ? StorefrontPage : KeyboardAwareScroll;
+import { ProfilePhone } from './ProfilePhone';
+import { AccountFrame, showOrdersInProfile } from './AccountFrame';
+import { AccountRow } from './AccountRow';
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
@@ -41,56 +39,24 @@ const BusinessPurchasesSection = lazy(() => import('./BusinessPurchases').then((
  * and Wolt stack one full-width button per method with email last; Mesh and
  * ClassPass put a single "create account" text link under the methods.
  */
-export function AccountScreen() {
+export function AccountScreen({ profilePhoneLanguage = 'en' }: { profilePhoneLanguage?: WebLanguage } = {}) {
   useSensitiveScreen(true);
   const session = auth().useSession();
   const user = session.isPending ? null : session.user;
 
-  return (
-    <AccountPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
-      contentContainerClassName="w-full max-w-content-wide gap-8 self-center px-4 pb-24 pt-4 md:gap-12 md:px-10 md:pt-8">
-      <View className="overflow-hidden rounded-media border border-border bg-surface-raised md:flex-row">
-        <View className="relative h-36 overflow-hidden bg-surface-sunken md:h-auto md:min-h-80 md:w-1/2">
-          <StorefrontSectionPhoto asset="heroes/showroom-hero" priority rounded={false}
-            sizes="(min-width: 48rem) 50vw, 100vw" className="absolute inset-0" />
-          {Platform.OS === 'web' ? (
-            <View className="absolute bottom-0 left-0 rounded-tr-control bg-atelier-walnut px-5 py-2 md:px-8 md:py-4">
-              <H1 className="my-0 font-display text-4xl font-bold leading-tight text-atelier-paper md:text-6xl">{accountCopy.title}</H1>
-            </View>
-          ) : null}
-        </View>
-        <View className="min-w-0 justify-center p-5 md:flex-1 md:p-8 lg:p-12">
-          {session.isPending ? (
-            <SessionSkeleton label={accountCopy.loading} />
-          ) : user ? (
-            <Profile user={user} />
-          ) : session.error ? (
-            <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
-              action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
-          ) : <SignedOut />}
-        </View>
-      </View>
-      <View className="gap-8 md:flex-row md:items-start md:gap-12">
-        <View className={user ? 'min-w-0 md:w-1/3' : 'w-full'}>
-          <AccountRows />
-        </View>
-        {user ? <View className="min-w-0 gap-8 md:flex-1"><AccountSettings user={user} /></View> : null}
-      </View>
-    </AccountPage>
-  );
-}
+  const content = session.isPending ? (
+    <SessionSkeleton label={accountCopy.loading} />
+  ) : user ? (
+    <Profile user={user} profilePhoneLanguage={profilePhoneLanguage} showOrders={showOrdersInProfile} />
+  ) : session.error ? (
+    <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
+      action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
+  ) : <SignedOut />;
 
-function AccountRow({ href, label, note }: { href: string; label: string; note: string }) {
   return (
-    <Link href={href}>
-      <View className="min-h-16 flex-row items-center gap-4 border-t border-border py-4 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus">
-        <View className="min-w-0 flex-1 gap-1">
-          <Text className="font-display text-lg font-semibold text-text">{label}</Text>
-          <Text className="font-sans text-sm text-text-muted">{note}</Text>
-        </View>
-        <ChevronRight size={18} aria-hidden className="text-text-muted" />
-      </View>
-    </Link>
+    <AccountFrame signedIn={user !== null} links={<AccountRows />} settings={user ? <AccountSettings user={user} /> : null}>
+      {content}
+    </AccountFrame>
   );
 }
 
@@ -205,7 +171,7 @@ function EmailLink({ disabled }: { disabled: boolean }) {
   );
 }
 
-function Profile({ user }: { user: SessionUser }) {
+function Profile({ user, showOrders, profilePhoneLanguage }: { user: SessionUser; showOrders: boolean; profilePhoneLanguage: WebLanguage }) {
   const params = useSearchParams();
   const justVerified = params?.get('verified') === '1' && user.emailVerified;
   return (
@@ -221,9 +187,10 @@ function Profile({ user }: { user: SessionUser }) {
         <Text selectable className="wrap-anywhere font-sans text-lg text-text">{user.email}</Text>
         {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
       </View>
+      <ProfilePhone key={user.id} language={profilePhoneLanguage} />
       <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
       {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
-      <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink>
+      {showOrders ? <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink> : null}
     </Section>
   );
 }

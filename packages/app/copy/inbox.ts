@@ -17,7 +17,7 @@ export const inboxCopy = {
   listHeading: 'Conversations',
   unread: 'Unread',
   waitingForAdvisor: 'An advisor will reply soon',
-  consultationsLink: 'Book a video consultation',
+  consultationsLink: 'Book',
 
   newHeading: 'Start a conversation',
   newOpen: 'New conversation',

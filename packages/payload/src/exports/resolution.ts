@@ -54,7 +54,21 @@ export function exportFileName(name: string, resolution: ExportResolution): stri
 }
 
 export function pngResponse(png: Uint8Array, fileName: string): Response {
-  return new Response(png as unknown as BodyInit, {
+  // Full-resolution catalog photographs can push a lossless PNG above
+  // Vercel's buffered response cap. Stream the existing bytes without a
+  // Content-Length or a second copy; the PNG, DPI and entitlement are unchanged.
+  // https://vercel.com/kb/guide/how-to-bypass-vercel-body-size-limit-serverless-functions
+  const chunkBytes = 64 * 1024;
+  let offset = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const end = Math.min(offset + chunkBytes, png.byteLength);
+      if (end > offset) controller.enqueue(png.subarray(offset, end));
+      offset = end;
+      if (offset === png.byteLength) controller.close();
+    },
+  });
+  return new Response(body, {
     status: 200,
     headers: {
       'Content-Type': 'image/png',

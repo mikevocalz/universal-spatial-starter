@@ -3,7 +3,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { Button, useInstanceStore, useStore } from '@acme/ui';
 import { ScrollView } from '@acme/ui/scroll-view';
 import { H1, Pressable, Text, View } from '@acme/ui/tw';
-import { staffOrderPaymentLabel, staffOrderTotal, type StaffOrderPage } from '@acme/app/admin/staff-orders';
+import { staffOrderPaymentLabel, staffOrderSalesperson, staffOrderTotal, type StaffOrderPage } from '@acme/app/admin/staff-orders';
 import { payloadTransport } from '@acme/app/account/auth-client';
 
 export default function StaffOrders() {
@@ -41,6 +41,7 @@ export default function StaffOrders() {
         <Pressable role="button" aria-expanded={expanded === key} className="min-h-14 justify-center" onPress={() => store.setState({ expanded: expanded === key ? undefined : key })}>
           <Text className="font-display text-lg text-text">{order.reference} · {staffOrderTotal(order)}</Text>
           <Text className="text-text-muted">{new Date(order.date).toLocaleDateString()} · {staffOrderPaymentLabel(order)}</Text>
+          <Text className="text-text-muted">{staffOrderSalesperson(order)}</Text>
         </Pressable>
         {expanded === key && <View className="gap-1"><Text>Payment · {staffOrderPaymentLabel(order)}{order.origin === 'demo' ? ' · Test card' : ''}</Text><Text>Delivery · {order.fulfillment}</Text>
           {order.items.map((line, index) => <Text key={index}>{line.quantity} × {line.name}</Text>)}</View>}

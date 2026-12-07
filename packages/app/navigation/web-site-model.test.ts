@@ -10,6 +10,11 @@ test('the public ATELIER website has editorial categories, brand utilities and r
   assert.ok(Object.values(anonymous).flat().every((entry) => !('path' in entry) || !entry.path.startsWith('/labs')));
   assert.ok(anonymous.footer.some(({ entries }) => entries.some(({ path }) => path === '/account/privacy')));
   assert.ok(anonymous.footer.every(({ entries }) => entries.every(({ path }) => path !== '/orders')));
+  for (const entries of [anonymous.primary, anonymous.mobile, anonymous.footer.flatMap(group => group.entries)]) {
+    const booking = entries.find(entry => entry.id === 'consultations');
+    assert.equal(booking?.label, 'Book');
+    assert.equal(booking?.path, '/consultations');
+  }
   assert.ok(anonymous.mobile.every(({ status }) => status === 'live'));
 });
 

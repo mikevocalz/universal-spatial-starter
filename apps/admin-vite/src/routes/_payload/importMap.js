@@ -1,3 +1,5 @@
+import { StaffPromotionsView } from '../../../../../packages/payload/src/admin/StaffPromotionsView.tsx'
+import { CommerceAnalyticsView } from '../../../../../packages/payload/src/admin/CommerceAnalyticsView.tsx'
 import { StaffOrdersView } from '../../../../../packages/payload/src/admin/StaffOrdersView.tsx'
 import { AtelierLoginViewWrapperWithPasskey as AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547 } from '../../../../../packages/payload/src/admin/StaffLogin.tsx'
 import { OrdersLink, WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
@@ -46,6 +48,8 @@ export const importMap = {
   "./admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey": AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547,
   "./admin/WorkspaceHome.tsx#WorkspaceHome": WorkspaceHome_3c93e333422e452684e897df3de3b2f3,
   "./admin/StaffOrdersView.tsx#StaffOrdersView": StaffOrdersView,
+  "./admin/StaffPromotionsView.tsx#StaffPromotionsView": StaffPromotionsView,
+  "./admin/CommerceAnalyticsView.tsx#CommerceAnalyticsView": CommerceAnalyticsView,
   "./admin/WorkspaceHome.tsx#OrdersLink": OrdersLink,
   "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
   "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,

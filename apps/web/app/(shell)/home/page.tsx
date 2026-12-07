@@ -11,13 +11,14 @@ async function publishedHome() {
   'use cache';
   cacheLife('hours');
   cacheTag('products', 'page:home');
-  if (!readDatabaseUrl(process.env) || process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY) return undefined;
+  const demoMode = process.env.ATELIER_DEMO_STORE === 'true';
+  if (!readDatabaseUrl(process.env) || (!demoMode && process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY)) return undefined;
   try {
     const { publishedDocument } = await import('@acme/payload/storefront/published');
     const doc = await publishedDocument('pages', 'home');
     if (!doc) return undefined;
     const result = await homeFromDocument({ state: 'ready', value: doc }, 'web', async (_handle, embedded) => {
-      const detail = embedded && catalogProductDetail(embedded, 'web');
+      const detail = embedded && catalogProductDetail(embedded, 'web', demoMode);
       if (!detail) throw new Error('Unpopulated featured product');
       return homeOffer(detail);
     });
