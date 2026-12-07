@@ -1,5 +1,6 @@
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { demoDb as db } from './db.ts';
+import { readDemoTwilio } from './twilio-config.ts';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 const hash = (value: string) =>
   createHmac('sha256', process.env.PAYLOAD_SECRET!)
@@ -9,12 +10,7 @@ const stages = ['Processed', 'On its way', 'Delivered'] as const;
 const minutes = [0, 5, 10] as const;
 const response = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'private, no-store' } });
 export const enabled = () => process.env.ATELIER_DEMO_STORE === 'true';
-const smsReady = () =>
-  !!(
-    process.env.TWILIO_ACCOUNT_SID &&
-    process.env.TWILIO_AUTH_TOKEN &&
-    (process.env.TWILIO_MESSAGING_SERVICE_SID || process.env.TWILIO_FROM_NUMBER)
-  );
+const smsReady = () => readDemoTwilio() !== undefined;
 
 export function newDemoCart(req: Request) {
   if (!enabled() || req.headers.get('x-atelier-demo') !== 'cart') return response({}, 404);
@@ -27,16 +23,15 @@ export function receiptKey(id: string): string | null {
   return timingSafeEqual(Buffer.from(signature), Buffer.from(hash(uuid))) ? hash(id) : null;
 }
 async function sms(to: string, body: string) {
-  const sid = process.env.TWILIO_ACCOUNT_SID!;
-  const sender = process.env.TWILIO_MESSAGING_SERVICE_SID;
+  const config = readDemoTwilio();
+  if (!config) return { status: 503, sid: null };
   const form = new URLSearchParams({ To: to, Body: body });
-  if (sender) form.set('MessagingServiceSid', sender);
-  else form.set('From', process.env.TWILIO_FROM_NUMBER!);
-  const res = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(sid) + '/Messages.json', {
+  form.set(config.sender.field, config.sender.value);
+  const res = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(config.accountSid) + '/Messages.json', {
     method: 'POST',
     body: form,
     signal: AbortSignal.timeout(8000),
-    headers: { authorization: 'Basic ' + Buffer.from(sid + ':' + process.env.TWILIO_AUTH_TOKEN).toString('base64') },
+    headers: { authorization: config.authorization },
   });
   if (!res.ok) return { status: res.status, sid: null };
   const data = (await res.json()) as { sid: string };

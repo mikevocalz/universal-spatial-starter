@@ -23,7 +23,8 @@ test(
     process.env.PAYLOAD_SECRET = 'demo-order-test-only-secret';
     process.env.ATELIER_DEMO_STORE = 'true';
     process.env.TWILIO_ACCOUNT_SID = 'fixture';
-    process.env.TWILIO_AUTH_TOKEN = 'fixture';
+    process.env.TWILIO_API_KEY = 'fixture-key';
+    process.env.TWILIO_API_SECRET = 'fixture-secret';
     process.env.TWILIO_FROM_NUMBER = '+12025550110';
     const client = new pg.Client({ connectionString: database });
     await client.connect();
@@ -32,6 +33,7 @@ test(
     const fetchBefore = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
       assert.equal(String(url), 'https://api.twilio.com/2010-04-01/Accounts/fixture/Messages.json');
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Basic ' + Buffer.from('fixture-key:fixture-secret').toString('base64'));
       received.push(new URLSearchParams(String(init?.body)).get('Body')!);
       if (network === 'reject') return Response.json({}, { status: 400 });
       if (network === 'ambiguous') throw new Error('Twilio response timed out');

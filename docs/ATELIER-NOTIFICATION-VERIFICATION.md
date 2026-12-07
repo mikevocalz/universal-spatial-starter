@@ -7,7 +7,7 @@ Atelier has two SMS flows. Having a Twilio account does not enable either one on
 | Storefront test-card checkout | Atelier web server and `/api/demo-orders/dispatch` | With an opted-in test recipient, verify the code and one text each for Processed, On its way, and Delivered. Close checkout after placing the order: the cron, not the page, sends the later texts. Delivery is simulated. |
 | Medusa business notifications | Medusa notification outbox | Check the authenticated Admin notification health endpoint for configuration and dispatch. Match a controlled message to its provider status and verify STOP suppresses further texts. Configured does not mean delivered. |
 
-The storefront server needs `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`, plus either `TWILIO_MESSAGING_SERVICE_SID` (preferred) or `TWILIO_FROM_NUMBER`. Use an Atelier sender configured to honor STOP. Keep `CRON_SECRET` server-side for the five-minute dispatch schedule. The shopper must still opt in and verify their number for each demo order.
+The storefront server needs `TWILIO_ACCOUNT_SID` and either a complete `TWILIO_API_KEY` / `TWILIO_API_SECRET` pair or the legacy `TWILIO_AUTH_TOKEN`. A complete key pair takes precedence. The account still needs an active SMS sender, referenced by `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_FROM_NUMBER`. Use an Atelier sender configured to honor STOP. Keep `CRON_SECRET` server-side for the five-minute dispatch schedule. The shopper must still opt in and verify their number for each demo order.
 
 The production probe below creates only a signed cart identifier: it does not store an order or send a text.
 
