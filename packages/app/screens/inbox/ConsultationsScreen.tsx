@@ -6,7 +6,8 @@ import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, cale
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { appointmentCounts, appointmentsOnDay, consultationJoinState } from '../../inbox/appointment-calendar';
-import { consultationsCopy as copy } from '../../copy/consultations';
+import { bookingCopyFor, formatSpanishBookingTime, spanishBookingError } from '../../copy/consultations-localized';
+import type { WebLanguage } from '../../copy/web-language';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
 import type { Slot, Topic } from '../../inbox/types';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
@@ -16,14 +17,28 @@ import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInbo
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 
-const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
+type BookingFailure = { message: string; status?: number };
+
+const failure = (error: unknown): BookingFailure => error instanceof InboxError
+  ? { message: error.message, status: error.status }
+  : { message: String(error) };
+
+function failureMessage(error: BookingFailure | undefined, language: WebLanguage) {
+  if (!error) return undefined;
+  return language === 'es' ? spanishBookingError(error.status) : error.message;
+}
+
+function formatBookingWhen(iso: string, language: WebLanguage) {
+  return language === 'es' ? formatSpanishBookingTime(iso) : formatWhen(iso);
+}
 
 /** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
-function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: number; onChanged: () => void }) {
-  const [{ confirming, busy, error }, set] = useFields<{ confirming: boolean; busy: boolean; error: string | undefined }>(() => ({ confirming: false, busy: false, error: undefined }));
+function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; observedAt: number; onChanged: () => void; language: WebLanguage }) {
+  const copy = bookingCopyFor(language);
+  const [{ confirming, busy, error }, set] = useFields<{ confirming: boolean; busy: boolean; error: BookingFailure | undefined }>(() => ({ confirming: false, busy: false, error: undefined }));
   const setConfirming = (value: boolean) => set('confirming', value);
   const setBusy = (value: boolean) => set('busy', value);
-  const setError = (value: string | undefined) => set('error', value);
+  const setError = (value: BookingFailure | undefined) => set('error', value);
   const other = slot.you === 'customer' ? slot.staff : slot.customer;
   const join = consultationJoinState(slot, observedAt);
 
@@ -34,19 +49,19 @@ function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: n
       await cancelSlot(slot.id);
       onChanged();
     } catch (caught) {
-      setError(message(caught));
+      setError(failure(caught));
       setBusy(false);
     }
   };
 
   return (
     <View role="listitem" className="gap-3 border-t border-border py-4">
-      <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
+      <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatBookingWhen(slot.startsAt, language)}</Text>
       <Text className="font-sans text-base text-text-muted">{slot.status === 'open' ? copy.openSlotStaff : other ? copy.withPerson(other.name) : ''}</Text>
       {slot.note ? <Text className="font-sans text-base text-text">{slot.note}</Text> : null}
       {slot.customerNote ? <Text className="font-sans text-base text-text">{slot.customerNote}</Text> : null}
       <LiveStatus>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={failureMessage(error, language)} />
         {confirming ? <P className="my-0 font-sans text-base text-text">{copy.confirmCancel}</P> : null}
       </LiveStatus>
       <View className="flex-row flex-wrap items-center gap-3">
@@ -55,7 +70,7 @@ function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: n
         ) : null}
         {join.kind === 'early' ? <View className="items-start gap-1">
           <Button title={copy.join} variant="outline" size="lg" disabled />
-          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(join.opensAt))}</Text>
+          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatBookingWhen(join.opensAt, language))}</Text>
         </View> : null}
         {confirming ? (
           <>
@@ -79,13 +94,14 @@ function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: n
 }
 
 /** A customer picks a topic and books one of the open times. */
-function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
+function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; language: WebLanguage }) {
+  const copy = bookingCopyFor(language);
   const [{ topic, available, retry, busy, error, confirmed }, set] = useFields<{
     topic: Topic;
-    available: { topic: Topic; slots?: Slot[]; error?: string } | undefined;
+    available: { topic: Topic; slots?: Slot[]; error?: BookingFailure } | undefined;
     retry: number;
     busy: string | undefined;
-    error: string | undefined;
+    error: BookingFailure | undefined;
     confirmed: Slot | undefined;
   }>(() => ({ topic: 'design', available: undefined, retry: 0, busy: undefined, error: undefined, confirmed: undefined }));
   const booking = useRef(false);
@@ -97,7 +113,7 @@ function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
     let live = true;
     listOpenSlots(topic).then(
       (found) => { if (live) set('available', { topic, slots: found }); },
-      (caught: unknown) => { if (live) set('available', { topic, error: message(caught) }); },
+      (caught: unknown) => { if (live) set('available', { topic, error: failure(caught) }); },
     );
     return () => { live = false; };
   }, [topic, retry, set]);
@@ -114,7 +130,7 @@ function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
       refresh();
     } catch (caught) {
       const conflict = caught instanceof InboxError && caught.status === 409;
-      set('error', message(caught));
+      set('error', failure(caught));
       if (conflict) refresh();
     } finally {
       booking.current = false;
@@ -132,11 +148,11 @@ function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
         {confirmed ? (
           <View className="gap-2 border border-border bg-surface-sunken p-4 md:p-5">
             <Text className="font-display text-lg font-semibold text-text">{copy.booked}</Text>
-            <Text className="font-sans text-sm text-text">{formatWhen(confirmed.startsAt)}{confirmed.staff ? ` · ${copy.withPerson(confirmed.staff.name)}` : ''}</Text>
+            <Text className="font-sans text-sm text-text">{formatBookingWhen(confirmed.startsAt, language)}{confirmed.staff ? ` · ${copy.withPerson(confirmed.staff.name)}` : ''}</Text>
             <Text className="font-sans text-sm text-text-muted">{copy.bookedNext}</Text>
           </View>
         ) : null}
-        <ErrorMessage message={error} />
+        <ErrorMessage message={failureMessage(error, language)} />
       </LiveStatus>
       {confirmed ? (
         <View className="items-start">
@@ -163,7 +179,7 @@ function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
             <Text className="font-sans text-sm text-text-muted">{copy.localTimes}</Text>
             {current?.error ? (
               <View className="items-start gap-3">
-                <LiveStatus><ErrorMessage message={current.error} /></LiveStatus>
+                <LiveStatus><ErrorMessage message={failureMessage(current.error, language)} /></LiveStatus>
                 <ActionButton title={copy.retryTimes} look="secondary" onPress={refresh} />
               </View>
             ) : !slots ? <SessionSkeleton label={copy.loadingTimes} /> : slots.length === 0 ? (
@@ -176,7 +192,7 @@ function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
                 {slots.map((slot) => (
                   <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-t border-border py-4">
                     <View className="min-w-0 flex-1 gap-1">
-                      <Text className="wrap-anywhere font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
+                      <Text className="wrap-anywhere font-display text-lg font-semibold tabular-nums text-text">{formatBookingWhen(slot.startsAt, language)}</Text>
                       <Text className="font-sans text-sm text-text-muted">
                         {copy.minutes(Math.round((Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000))}
                         {slot.staff ? ` · ${copy.withPerson(slot.staff.name)}` : ''}
@@ -202,36 +218,37 @@ function localStart(date:string,time:string):Date|undefined {
 function initialOfferDate(){const date=new Date();date.setDate(date.getDate()+1);return calendarDayKey(date);}
 
 /** An advisor offers a time customers can book. */
-function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: boolean }) {
+function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; primary: boolean; language: WebLanguage }) {
+  const copy = bookingCopyFor(language);
   const [{ date, time, minutes, note, busy, status }, set] = useFields<{
     date: string;
     time: string;
     minutes: number;
     note: string;
     busy: boolean;
-    status: { error?: string; done?: string };
+    status: { error?: BookingFailure; done?: boolean; invalid?: boolean };
   }>(() => ({ date: initialOfferDate(), time: '09:00', minutes: 45, note: '', busy: false, status: {} }));
   const setDate = (value: string) => set('date', value);
   const setTime = (value: string) => set('time', value);
   const setNote = (value: string) => set('note', value);
   const setBusy = (value: boolean) => set('busy', value);
-  const setStatus = (value: { error?: string; done?: string }) => set('status', value);
+  const setStatus = (value: { error?: BookingFailure; done?: boolean; invalid?: boolean }) => set('status', value);
 
   const offer = async () => {
     if (busy) return;
     const start = localStart(date, time);
-    if (!start) return setStatus({ error: copy.invalidTime });
+    if (!start) return setStatus({ invalid: true });
     setBusy(true);
     setStatus({});
     try {
       await offerSlot({ startsAt: start.toISOString(), endsAt: new Date(start.getTime() + minutes * 60_000).toISOString(), note: note.trim() || undefined });
-      setStatus({ done: copy.offered });
+      setStatus({ done: true });
       setDate(initialOfferDate());
       setTime('09:00');
       setNote('');
       onOffered();
     } catch (caught) {
-      setStatus({ error: message(caught) });
+      setStatus({ error: failure(caught) });
     } finally {
       setBusy(false);
     }
@@ -258,8 +275,8 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
       />
       <TextField surface="raised" label={copy.noteLabel} value={note} onChangeText={setNote} maxLength={240} />
       <LiveStatus>
-        <ErrorMessage message={status.error} />
-        {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
+        <ErrorMessage message={status.invalid ? copy.invalidTime : failureMessage(status.error, language)} />
+        {status.done ? <Text className="font-sans text-base font-semibold text-text">{copy.offered}</Text> : null}
       </LiveStatus>
       <ActionButton title={busy ? copy.offering : copy.offer} look={primary ? 'primary' : 'secondary'} loading={busy} onPress={() => void offer()} />
     </Section>
@@ -271,9 +288,11 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
  * book open times, advisors offer them. The call itself is
  * /consultations/[id]/call.
  */
-export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefrontTitle?: string } = {}) {
+export function ConsultationsScreen({ language = 'en', storefront = false }: { language?: WebLanguage; storefront?: boolean } = {}) {
+  const copy = bookingCopyFor(language);
+  const storefrontTitle = storefront ? copy.book : copy.title;
   const { signedIn, pending, role } = useInboxSession();
-  const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
+  const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: BookingFailure | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
   const bookingRevision = useRef(0);
   const mine = bookings?.slots;
   const firstBooking = mine?.[0];
@@ -288,7 +307,7 @@ export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefro
       set('bookings', { slots, observedAt: Date.now() });
       set('error', undefined);
     } catch (caught) {
-      if (revision === bookingRevision.current) set('error', message(caught));
+      if (revision === bookingRevision.current) set('error', failure(caught));
     }
   }, [set]);
 
@@ -326,13 +345,13 @@ export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefro
         {copy.mineHeading}
       </H2>
       <LiveStatus>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={failureMessage(error, language)} />
       </LiveStatus>
       {error ? <ActionButton title={copy.retryMine} look="secondary" onPress={() => void load()} /> : null}
       {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
       <View role="list">
         {bookings ? visibleSlots.map((slot) => (
-          <BookingRow key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
+          <BookingRow language={language} key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
         )) : null}
       </View>
       {firstBooking ? (
@@ -355,7 +374,7 @@ export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefro
     return (
       <InboxPage title={copy.title}>
         {upcoming}
-        <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} />
+        <OfferPanel language={language} primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} />
       </InboxPage>
     );
   }
@@ -379,7 +398,7 @@ export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefro
         <View className="min-w-0 gap-6 lg:flex-row lg:items-start lg:gap-8">
           {role === 'customer' ? (
             <View className="min-w-0 border border-border bg-surface-raised p-5 md:p-8 lg:flex-[3]">
-              <BookPanel onBooked={confirmBooking} />
+              <BookPanel language={language} onBooked={confirmBooking} />
             </View>
           ) : null}
           {upcoming}

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { signUpCopy } from '@acme/app/copy/account';
-import { SignUpScreen } from '@acme/app/screens/account/SignUpScreen';
+import { LocalizedSignUp } from './LocalizedSignUp';
 
 export const metadata: Metadata = { title: signUpCopy.title, robots: { index: false } };
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: signUpCopy.title, robots: { index: fa
 export default function Page() {
   return (
     <Suspense>
-      <SignUpScreen />
+      <LocalizedSignUp />
     </Suspense>
   );
 }

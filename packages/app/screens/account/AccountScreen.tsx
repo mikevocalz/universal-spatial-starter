@@ -15,6 +15,7 @@ import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client'
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
+import type { WebLanguage } from '../../copy/web-language';
 import { membershipEntryCopy } from '../../copy/membership-entry';
 import { useBusinessModule } from '../../business/modules-context';
 import { entryLabel, entryPath } from '../../navigation/registry';
@@ -40,7 +41,7 @@ const BusinessPurchasesSection = lazy(() => import('./BusinessPurchases').then((
  * and Wolt stack one full-width button per method with email last; Mesh and
  * ClassPass put a single "create account" text link under the methods.
  */
-export function AccountScreen() {
+export function AccountScreen({ profilePhoneLanguage = 'en' }: { profilePhoneLanguage?: WebLanguage } = {}) {
   useSensitiveScreen(true);
   const session = auth().useSession();
   const user = session.isPending ? null : session.user;
@@ -48,7 +49,7 @@ export function AccountScreen() {
   const content = session.isPending ? (
     <SessionSkeleton label={accountCopy.loading} />
   ) : user ? (
-    <Profile user={user} showOrders={Platform.OS !== 'web'} />
+    <Profile user={user} profilePhoneLanguage={profilePhoneLanguage} showOrders={Platform.OS !== 'web'} />
   ) : session.error ? (
     <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
       action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
@@ -261,7 +262,7 @@ function EmailLink({ disabled }: { disabled: boolean }) {
   );
 }
 
-function Profile({ user, showOrders }: { user: SessionUser; showOrders: boolean }) {
+function Profile({ user, showOrders, profilePhoneLanguage }: { user: SessionUser; showOrders: boolean; profilePhoneLanguage: WebLanguage }) {
   const params = useSearchParams();
   const justVerified = params?.get('verified') === '1' && user.emailVerified;
   return (
@@ -277,7 +278,7 @@ function Profile({ user, showOrders }: { user: SessionUser; showOrders: boolean 
         <Text selectable className="wrap-anywhere font-sans text-lg text-text">{user.email}</Text>
         {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
       </View>
-      <ProfilePhone key={user.id} />
+      <ProfilePhone key={user.id} language={profilePhoneLanguage} />
       <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
       {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
       {showOrders ? <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink> : null}
