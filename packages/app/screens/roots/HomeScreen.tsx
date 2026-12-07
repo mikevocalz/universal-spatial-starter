@@ -12,7 +12,7 @@ import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { usesMedusaCatalog } from '../../storefront/commerce-env';
 import { catalogProductDetail } from '../../storefront/product-detail';
-import { homeCopy } from '../../storefront/copy/home';
+import { homeRuntimeCopy as homeCopy } from '../../storefront/copy/home-runtime';
 import { homeOffer } from './home-offer';
 import type { Load } from '../../content/load';
 import { fetchHome, type HomeView } from './home-model';

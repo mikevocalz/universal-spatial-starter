@@ -6,30 +6,17 @@
  * carries only its own strings.
  */
 
+import { homeRuntimeCopy } from './home-runtime';
+
 export const homeCopy = {
-  heroHeading: 'Furniture made to stay',
+  ...homeRuntimeCopy,
   heroBody: 'Sofas, tables and lamps in oak, walnut, travertine and wool, built to order and delivered to the room.',
-  heroAction: 'Explore the Arc Modular Sofa',
-  previousSeedHeroAction: 'Shop the Soft Forms collection',
   heroImageAlt: 'A limewashed living room in late-afternoon light, with the Arc Modular Sofa in ivory bouclé and a leather lounge chair',
-  bookHeading: 'The book, page by page',
-  bookBody: 'Explore each material at close range, beside a piece made in it.',
   leadHeading: 'Six pieces to start with',
-  leadAction: 'See the piece',
-  materialsHeading: 'Start with the material',
   materialsBody: 'Every upholstered piece comes in the cloth you choose. Pick one to see what it covers.',
-  materialsShowing: 'Pieces in',
-  materialsClear: 'Show every piece',
   serviceHeading: 'Delivered to the room',
   serviceImageAlt: 'A long skylit showroom with pieces set on low travertine plinths',
   serviceBody: 'In New York, Los Angeles, the Bay Area and Chicago, two people carry it in, unwrap it and take the packing away. Choose a four-hour window at checkout.',
-  fromPrefix: 'From',
-  missingHeading: 'Atelier',
-  missingBody: 'The latest edit is not published yet.',
-  featuredFailed: 'Some featured pieces did not load.',
-  featuredRetry: 'Load them again',
-  shopAction: 'Shop furniture',
-  showroomAction: 'Visit the showroom',
   /** B1, the home's editorial bento (STORE-CONTRACT.md §5). Facts come from the seed's design notes. */
   b1: {
     heading: 'From the collections',

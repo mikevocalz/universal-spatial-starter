@@ -11,7 +11,7 @@ import { PageSections, SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { swatchImage } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
-import { homeCopy } from '../../storefront/copy/home';
+import { homeRuntimeCopy as homeCopy } from '../../storefront/copy/home-runtime';
 import { MATERIALS, type Material, type MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { HomeBentoMotion, HomeChapter, HomeChapterBackdrop, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';

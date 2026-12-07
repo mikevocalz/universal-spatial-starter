@@ -9,6 +9,14 @@ import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 import { AccountRow } from './AccountRow';
 import type { AccountFrameProps } from './AccountFrame.types';
 
+const workspaceCopy = {
+  ordersHeading: 'Orders and delivery',
+  ordersRowNote: 'Find receipts and open your order history.',
+  trackingRowNote: 'Check the status of pieces on their way.',
+  returnsRowNote: 'See eligible orders and start a return.',
+  settingsHeading: 'Account settings',
+} as const;
+
 export const showOrdersInProfile = false;
 
 export function AccountFrame({ signedIn, links, settings, children }: AccountFrameProps) {
@@ -33,7 +41,7 @@ export function AccountFrame({ signedIn, links, settings, children }: AccountFra
           <View className="min-w-0 gap-10">
             <AccountOrderLinks />
             <Section aria-labelledby="account-settings" className="min-w-0 gap-6">
-              <H2 id="account-settings" className="my-0 font-display text-2xl font-semibold text-text md:text-3xl">{accountCopy.settingsHeading}</H2>
+              <H2 id="account-settings" className="my-0 font-display text-2xl font-semibold text-text md:text-3xl">{workspaceCopy.settingsHeading}</H2>
               {settings}
             </Section>
           </View>
@@ -61,11 +69,11 @@ function AccountOrderLinks() {
   const returns = useBusinessModule('returns');
   return (
     <Section aria-labelledby="account-orders" className="min-w-0 gap-3">
-      <H2 id="account-orders" className="my-0 font-display text-3xl font-semibold leading-tight text-text md:text-4xl">{accountCopy.ordersHeading}</H2>
+      <H2 id="account-orders" className="my-0 font-display text-3xl font-semibold leading-tight text-text md:text-4xl">{workspaceCopy.ordersHeading}</H2>
       <View className="border-b border-border">
-        <AccountRow href={entryPath('orders')} label={entryLabel('orders')} note={accountCopy.ordersRowNote} />
-        {tracking ? <AccountRow href={entryPath('order-tracking')} label={entryLabel('order-tracking')} note={accountCopy.trackingRowNote} /> : null}
-        {returns ? <AccountRow href={entryPath('returns')} label={entryLabel('returns')} note={accountCopy.returnsRowNote} /> : null}
+        <AccountRow href={entryPath('orders')} label={entryLabel('orders')} note={workspaceCopy.ordersRowNote} />
+        {tracking ? <AccountRow href={entryPath('order-tracking')} label={entryLabel('order-tracking')} note={workspaceCopy.trackingRowNote} /> : null}
+        {returns ? <AccountRow href={entryPath('returns')} label={entryLabel('returns')} note={workspaceCopy.returnsRowNote} /> : null}
       </View>
     </Section>
   );
