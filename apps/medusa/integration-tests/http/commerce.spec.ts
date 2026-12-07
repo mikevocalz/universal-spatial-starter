@@ -432,8 +432,12 @@ medusaIntegrationTestRunner({
         const headers = { headers: { authorization: `Basic ${secret.token}` } }
         const promotions = (await api.get("/admin/promotions?limit=20&offset=0&fields=id,code,status,type,is_automatic,campaign.name", headers)).data
         const campaigns = (await api.get("/admin/campaigns?limit=20&offset=0&fields=id,name,campaign_identifier,starts_at,ends_at", headers)).data
-        expect(promotions.promotions).toEqual(expect.arrayContaining([expect.objectContaining({ code: "WELCOME10", campaign: { name: "Welcome to Atelier" } })]))
-        expect(campaigns.campaigns).toEqual(expect.arrayContaining([expect.objectContaining({ name: "Welcome to Atelier", campaign_identifier: "welcome" })]))
+        const campaign = campaigns.campaigns.find((entry: { campaign_identifier: string }) => entry.campaign_identifier === "welcome")
+        expect(campaign).toMatchObject({ id: expect.any(String), name: "Welcome to Atelier" })
+        expect(promotions.promotions).toEqual(expect.arrayContaining([expect.objectContaining({
+          code: "WELCOME10",
+          campaign: expect.objectContaining({ id: campaign.id, name: campaign.name }),
+        })]))
         const withCode = (await api.post(`/store/carts/${cart.id}/promotions`, { promo_codes: ["WELCOME10"] }, store)).data.cart
         expect(withCode.discount_total).toBe(125)
         await ship(cart.id, seeded.shippingOptionId)
