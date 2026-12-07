@@ -6,7 +6,7 @@
  * carries only its own strings.
  */
 
-import { homeRuntimeCopy } from './home-runtime';
+import { homeRuntimeCopy } from './home-runtime.ts';
 
 export const homeCopy = {
   ...homeRuntimeCopy,
