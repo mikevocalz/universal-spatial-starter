@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 
 type Sender = { field: 'MessagingServiceSid' | 'From'; value: string };
 
-export function readDemoTwilio(env: NodeJS.ProcessEnv = process.env) {
+export function readDemoTwilio(env: Readonly<Record<string, string | undefined>> = process.env) {
   const accountSid = env.TWILIO_ACCOUNT_SID?.trim();
   const service = env.TWILIO_MESSAGING_SERVICE_SID?.trim();
   const number = env.TWILIO_FROM_NUMBER?.trim();
