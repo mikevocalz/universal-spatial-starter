@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadRaster } from './canvaskit.ts';
 import { renderPieceSheet, type PieceInput } from './piece-sheet.ts';
+import { pngResponse } from './resolution.ts';
 import { renderRoomPlan, type PlanPiece } from './room-plan.ts';
 
 function pngDimensions(data: Uint8Array): readonly [number, number] {
@@ -34,4 +36,32 @@ test('piece sheet renders standard and high resolution without optional images',
   const sheet: PieceInput = { title: 'Oak chair', collection: 'Living', material: 'Natural oak', premium: false, photo: null, swatch: null, dimensionsMm: { width: 600, depth: 620, height: 900 }, exportedAt };
   assert.deepEqual(pngDimensions(renderPieceSheet(raster, sheet, 'standard')), [1600, 1067]);
   assert.deepEqual(pngDimensions(renderPieceSheet(raster, sheet, 'high')), [4800, 3200]);
+});
+
+test('a high-resolution catalog photo streams beyond the buffered response cap without changing PNG bytes', async () => {
+  const raster = await loadRaster();
+  const photo = readFileSync(new URL('../../../assets/seed/media/products/arc-sofa-lifestyle.jpg', import.meta.url));
+  const png = renderPieceSheet(raster, { title: 'The Arc Sofa', collection: 'Living', material: 'Natural oak', premium: false, photo, swatch: null, dimensionsMm: null, exportedAt }, 'high');
+
+  assert.ok(png.byteLength > 4_500_000);
+  const response = pngResponse(png, 'the-arc-sofa-hires.png');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Length'), null);
+  assert.equal(response.headers.get('Content-Disposition'), 'attachment; filename="the-arc-sofa-hires.png"');
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  const reader = response.body!.getReader();
+  const chunks: Uint8Array[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    assert.ok(value.byteLength <= 64 * 1024);
+    chunks.push(value);
+  }
+
+  assert.ok(chunks.length > 1);
+  const received = Buffer.concat(chunks);
+  assert.ok(received.equals(Buffer.from(png)));
+  assert.deepEqual(pngDimensions(received), [4800, 3200]);
+  assert.equal(received.toString('ascii', 37, 41), 'pHYs');
+  assert.equal(received.readUInt32BE(41), 11811); // 300 DPI in pixels/metre
 });

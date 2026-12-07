@@ -3,7 +3,6 @@ import { readUserId, userHasRole } from '../access/roles.ts';
 import { medusaAdminCall, readMedusaAdminEnv } from '../inbox/medusa-admin.ts';
 import { COMMERCE_ANALYTICS_ROLES, type CommerceAnalytics, type Period, orderCap, orderReport, ordersPath, pageSize, reportWindow } from './commerce-analytics-report.ts';
 
-export { COMMERCE_ANALYTICS_ROLES };
 const reply = (body: unknown, status = 200) => Response.json(body, {
   status, headers: { 'cache-control': 'private, no-store', vary: 'Cookie, Authorization' },
 });

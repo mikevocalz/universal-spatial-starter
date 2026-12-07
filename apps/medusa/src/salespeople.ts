@@ -3,8 +3,10 @@ type Sale = { order_id: string; staff_id: string }
 type ReadDb = { query<T>(sql: string, params?: readonly unknown[]): Promise<T[]> }
 
 export function parseSalesOrderIds(input: unknown): string[] | null {
-  if (typeof input !== "string" || input.length > 2800) return null
-  const ids = input.split(",")
+  const parts: unknown[] = Array.isArray(input) ? input : [input]
+  if (parts.length === 0 || parts.length > 21 ||
+      !parts.every((part): part is string => typeof part === "string" && part.length <= 2800)) return null
+  const ids = parts.flatMap((part) => part.split(","))
   if (ids.length > 21 || !ids.every((id) => /^order_[a-z0-9]{1,128}$/i.test(id))) return null
   return [...new Set(ids)]
 }

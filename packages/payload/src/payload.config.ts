@@ -1,3 +1,4 @@
+import { staffPromotionsEndpoint } from './admin/staff-promotions.ts';
 import { commerceAnalyticsEndpoint } from './admin/commerce-analytics.ts';
 import { staffOrdersEndpoint } from './admin/staff-orders.ts';
 // ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
@@ -99,6 +100,7 @@ export default buildConfig({
       beforeNavLinks: ['./admin/WorkspaceHome.tsx#OrdersLink'],
       views: {
         commerceAnalytics: { Component: './admin/CommerceAnalyticsView.tsx#CommerceAnalyticsView', path: '/analytics', exact: true },
+        staffPromotions: { Component: './admin/StaffPromotionsView.tsx#StaffPromotionsView', path: '/promotions', exact: true },
         staffOrders: { Component: './admin/StaffOrdersView.tsx#StaffOrdersView', path: '/orders', exact: true },
         // The login form's "Forgot password" asks Better Auth to send the
         // reset link to `${routes.admin}/reset-password?token=…`. The auth
@@ -187,6 +189,7 @@ export default buildConfig({
     businessCapabilitiesEndpoint(business),
     staffOrdersEndpoint,
     commerceAnalyticsEndpoint,
+    staffPromotionsEndpoint,
     adminWorkspaceAccessEndpoint,
     adminWorkspaceEndpoint(on('consultations')),
     adminWorkspaceCustomersEndpoint,

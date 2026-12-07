@@ -9,9 +9,14 @@ const destinations = [
 
 export function OrdersLink({ permissions, payload }: { permissions: SanitizedPermissions; payload: Payload }) {
   if (!permissions.collections?.['webhook-events']?.read) return null;
-  return <Link href={payload.config.routes.admin + '/orders'} className="atelier-order-nav">
-    <Text>Orders</Text><DirectionIcon direction="right" />
-  </Link>;
+  return <>
+    <Link href={payload.config.routes.admin + '/orders'} className="atelier-order-nav">
+      <Text>Orders</Text><DirectionIcon direction="right" />
+    </Link>
+    <Link href={payload.config.routes.admin + '/promotions'} className="atelier-order-nav">
+      <Text>Promotions</Text><DirectionIcon direction="right" />
+    </Link>
+  </>;
 }
 
 /** Payload provides the same collection permissions used by its own sidebar. */

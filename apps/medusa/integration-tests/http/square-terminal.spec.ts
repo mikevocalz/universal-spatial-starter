@@ -129,7 +129,7 @@ medusaIntegrationTestRunner({
       const users = container.resolve(Modules.USER)
       const [cashier] = await users.listUsers({ email: "manager@atelier.test" })
       await users.updateUsers({ id: cashier!.id, first_name: "Avery", last_name: "Lee" })
-      const path = `/admin/order-salespeople?ids=${sale.medusa_order_id},order_not_requested`
+      const path = "/admin/order-salespeople?" + new URLSearchParams({ ids: `${sale.medusa_order_id},order_notrequested` })
       expect((await refused(api.get(path))).status).toBe(401)
       const secret = (await api.post("/admin/api-keys", { title: "CRM test", type: "secret" }, manager)).data.api_key
       const list = (await api.get(path, { headers: { authorization: `Basic ${secret.token}` } })).data
