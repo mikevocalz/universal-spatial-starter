@@ -80,3 +80,12 @@ export function spanishBookingError(status?: number): string {
   if (status === 401 || status === 403) return 'No se pudo completar la acción. Comprueba que tu sesión siga activa.';
   return 'No se pudo completar la acción. Vuelve a intentarlo.';
 }
+
+export function bookingFailureMessage(error: { message: string; status?: number } | undefined, language: WebLanguage) {
+  if (!error) return undefined;
+  return language === 'es' ? spanishBookingError(error.status) : error.message;
+}
+
+export function bookingDisplayTime(iso: string, language: WebLanguage, formatEnglish: (iso: string) => string) {
+  return language === 'es' ? formatSpanishBookingTime(iso) : formatEnglish(iso);
+}

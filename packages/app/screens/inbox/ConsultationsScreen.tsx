@@ -6,7 +6,7 @@ import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, cale
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { appointmentCounts, appointmentsOnDay, consultationJoinState } from '../../inbox/appointment-calendar';
-import { bookingCopyFor, formatSpanishBookingTime, spanishBookingError } from '../../copy/consultations-localized';
+import { bookingCopyFor, bookingDisplayTime, bookingFailureMessage } from '../../copy/consultations-localized';
 import type { WebLanguage } from '../../copy/web-language';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
 import type { Slot, Topic } from '../../inbox/types';
@@ -22,15 +22,6 @@ type BookingFailure = { message: string; status?: number };
 const failure = (error: unknown): BookingFailure => error instanceof InboxError
   ? { message: error.message, status: error.status }
   : { message: String(error) };
-
-function failureMessage(error: BookingFailure | undefined, language: WebLanguage) {
-  if (!error) return undefined;
-  return language === 'es' ? spanishBookingError(error.status) : error.message;
-}
-
-function formatBookingWhen(iso: string, language: WebLanguage) {
-  return language === 'es' ? formatSpanishBookingTime(iso) : formatWhen(iso);
-}
 
 /** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
 function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; observedAt: number; onChanged: () => void; language: WebLanguage }) {
@@ -56,12 +47,12 @@ function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; obs
 
   return (
     <View role="listitem" className="gap-3 border-t border-border py-4">
-      <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatBookingWhen(slot.startsAt, language)}</Text>
+      <Text className="font-display text-lg font-semibold tabular-nums text-text">{bookingDisplayTime(slot.startsAt, language, formatWhen)}</Text>
       <Text className="font-sans text-base text-text-muted">{slot.status === 'open' ? copy.openSlotStaff : other ? copy.withPerson(other.name) : ''}</Text>
       {slot.note ? <Text className="font-sans text-base text-text">{slot.note}</Text> : null}
       {slot.customerNote ? <Text className="font-sans text-base text-text">{slot.customerNote}</Text> : null}
       <LiveStatus>
-        <ErrorMessage message={failureMessage(error, language)} />
+        <ErrorMessage message={bookingFailureMessage(error, language)} />
         {confirming ? <P className="my-0 font-sans text-base text-text">{copy.confirmCancel}</P> : null}
       </LiveStatus>
       <View className="flex-row flex-wrap items-center gap-3">
@@ -70,7 +61,7 @@ function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; obs
         ) : null}
         {join.kind === 'early' ? <View className="items-start gap-1">
           <Button title={copy.join} variant="outline" size="lg" disabled />
-          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatBookingWhen(join.opensAt, language))}</Text>
+          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(bookingDisplayTime(join.opensAt, language, formatWhen))}</Text>
         </View> : null}
         {confirming ? (
           <>
@@ -148,11 +139,11 @@ function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; lan
         {confirmed ? (
           <View className="gap-2 border border-border bg-surface-sunken p-4 md:p-5">
             <Text className="font-display text-lg font-semibold text-text">{copy.booked}</Text>
-            <Text className="font-sans text-sm text-text">{formatBookingWhen(confirmed.startsAt, language)}{confirmed.staff ? ` · ${copy.withPerson(confirmed.staff.name)}` : ''}</Text>
+            <Text className="font-sans text-sm text-text">{bookingDisplayTime(confirmed.startsAt, language, formatWhen)}{confirmed.staff ? ` · ${copy.withPerson(confirmed.staff.name)}` : ''}</Text>
             <Text className="font-sans text-sm text-text-muted">{copy.bookedNext}</Text>
           </View>
         ) : null}
-        <ErrorMessage message={failureMessage(error, language)} />
+        <ErrorMessage message={bookingFailureMessage(error, language)} />
       </LiveStatus>
       {confirmed ? (
         <View className="items-start">
@@ -179,7 +170,7 @@ function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; lan
             <Text className="font-sans text-sm text-text-muted">{copy.localTimes}</Text>
             {current?.error ? (
               <View className="items-start gap-3">
-                <LiveStatus><ErrorMessage message={failureMessage(current.error, language)} /></LiveStatus>
+                <LiveStatus><ErrorMessage message={bookingFailureMessage(current.error, language)} /></LiveStatus>
                 <ActionButton title={copy.retryTimes} look="secondary" onPress={refresh} />
               </View>
             ) : !slots ? <SessionSkeleton label={copy.loadingTimes} /> : slots.length === 0 ? (
@@ -192,7 +183,7 @@ function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; lan
                 {slots.map((slot) => (
                   <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-t border-border py-4">
                     <View className="min-w-0 flex-1 gap-1">
-                      <Text className="wrap-anywhere font-display text-lg font-semibold tabular-nums text-text">{formatBookingWhen(slot.startsAt, language)}</Text>
+                      <Text className="wrap-anywhere font-display text-lg font-semibold tabular-nums text-text">{bookingDisplayTime(slot.startsAt, language, formatWhen)}</Text>
                       <Text className="font-sans text-sm text-text-muted">
                         {copy.minutes(Math.round((Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000))}
                         {slot.staff ? ` · ${copy.withPerson(slot.staff.name)}` : ''}
@@ -275,7 +266,7 @@ function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; p
       />
       <TextField surface="raised" label={copy.noteLabel} value={note} onChangeText={setNote} maxLength={240} />
       <LiveStatus>
-        <ErrorMessage message={status.invalid ? copy.invalidTime : failureMessage(status.error, language)} />
+        <ErrorMessage message={status.invalid ? copy.invalidTime : bookingFailureMessage(status.error, language)} />
         {status.done ? <Text className="font-sans text-base font-semibold text-text">{copy.offered}</Text> : null}
       </LiveStatus>
       <ActionButton title={busy ? copy.offering : copy.offer} look={primary ? 'primary' : 'secondary'} loading={busy} onPress={() => void offer()} />
@@ -345,7 +336,7 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
         {copy.mineHeading}
       </H2>
       <LiveStatus>
-        <ErrorMessage message={failureMessage(error, language)} />
+        <ErrorMessage message={bookingFailureMessage(error, language)} />
       </LiveStatus>
       {error ? <ActionButton title={copy.retryMine} look="secondary" onPress={() => void load()} /> : null}
       {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
