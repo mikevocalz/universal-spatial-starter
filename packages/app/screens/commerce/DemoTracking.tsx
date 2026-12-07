@@ -2,6 +2,7 @@
 'use no memo';
 import { useEffect } from 'react';
 import { Button, ErrorMessage, Switch, TextField, useInstanceStore, useStore } from '@acme/ui';
+import { Link } from '@acme/ui/html';
 import { Text, View } from '@acme/ui/tw';
 import { contentOrigin } from '../../content/origin';
 import { PanelBlock } from './parts';
@@ -82,8 +83,13 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
       {open || status.verified || status.pending ? (
         <>
           <Text className="font-sans text-base text-text-secondary">
-            Atelier will send a verification code and up to three delivery texts. Message and data rates may apply. Reply STOP to opt out.
+            Optional. Atelier sends one verification code and up to three simulated delivery updates per demo order. Message and data rates may apply. Reply HELP for help or STOP to opt out.
           </Text>
+          <View className="flex-row flex-wrap gap-x-4 gap-y-2">
+            <Link href={contentOrigin() + '/legal/privacy'} className="text-sm text-accent underline">Privacy policy</Link>
+            <Link href={contentOrigin() + '/legal/terms'} className="text-sm text-accent underline">SMS terms</Link>
+            <Link href={contentOrigin() + '/legal/terms#policy-contact'} className="text-sm text-accent underline">Contact Atelier</Link>
+          </View>
           {status.verified ? (
             <Text accessibilityLiveRegion="polite">Your number is verified for this order.</Text>
           ) : status.pending || codeSent ? (
