@@ -1,3 +1,4 @@
+import { commerceAnalyticsEndpoint } from './admin/commerce-analytics.ts';
 import { staffOrdersEndpoint } from './admin/staff-orders.ts';
 // ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
 // Auth on Payload through @delmaredigital/payload-better-auth, Bunny for media
@@ -95,8 +96,9 @@ export default buildConfig({
       // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
       beforeDashboard: ['./admin/WorkspaceHome.tsx#WorkspaceHome'],
-      afterNavLinks: ['./admin/WorkspaceHome.tsx#OrdersLink'],
+      beforeNavLinks: ['./admin/WorkspaceHome.tsx#OrdersLink'],
       views: {
+        commerceAnalytics: { Component: './admin/CommerceAnalyticsView.tsx#CommerceAnalyticsView', path: '/analytics', exact: true },
         staffOrders: { Component: './admin/StaffOrdersView.tsx#StaffOrdersView', path: '/orders', exact: true },
         // The login form's "Forgot password" asks Better Auth to send the
         // reset link to `${routes.admin}/reset-password?token=…`. The auth
@@ -184,6 +186,7 @@ export default buildConfig({
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
     staffOrdersEndpoint,
+    commerceAnalyticsEndpoint,
     adminWorkspaceAccessEndpoint,
     adminWorkspaceEndpoint(on('consultations')),
     adminWorkspaceCustomersEndpoint,

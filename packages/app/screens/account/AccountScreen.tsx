@@ -1,6 +1,6 @@
 'use client';
 'use no memo';
-import { Suspense, lazy, useCallback, useEffect } from 'react';
+import { Suspense, lazy, useCallback, useEffect, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { useSensitiveScreen } from '@acme/analytics/client';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
@@ -21,8 +21,6 @@ import { entryLabel, entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
 import { StorefrontPage } from '../StorefrontPage';
-
-const AccountPage = Platform.OS === 'web' ? StorefrontPage : KeyboardAwareScroll;
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
@@ -46,29 +44,26 @@ export function AccountScreen() {
   const session = auth().useSession();
   const user = session.isPending ? null : session.user;
 
+  const content = session.isPending ? (
+    <SessionSkeleton label={accountCopy.loading} />
+  ) : user ? (
+    <Profile user={user} showOrders={Platform.OS !== 'web'} />
+  ) : session.error ? (
+    <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
+      action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
+  ) : <SignedOut />;
+
+  if (Platform.OS === 'web') return <WebAccount user={user}>{content}</WebAccount>;
+
   return (
-    <AccountPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
+    <KeyboardAwareScroll className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
       contentContainerClassName="w-full max-w-content-wide gap-8 self-center px-4 pb-24 pt-4 md:gap-12 md:px-10 md:pt-8">
       <View className="overflow-hidden rounded-media border border-border bg-surface-raised md:flex-row">
         <View className="relative h-36 overflow-hidden bg-surface-sunken md:h-auto md:min-h-80 md:w-1/2">
           <StorefrontSectionPhoto asset="heroes/showroom-hero" priority rounded={false}
             sizes="(min-width: 48rem) 50vw, 100vw" className="absolute inset-0" />
-          {Platform.OS === 'web' ? (
-            <View className="absolute bottom-0 left-0 rounded-tr-control bg-atelier-walnut px-5 py-2 md:px-8 md:py-4">
-              <H1 className="my-0 font-display text-4xl font-bold leading-tight text-atelier-paper md:text-6xl">{accountCopy.title}</H1>
-            </View>
-          ) : null}
         </View>
-        <View className="min-w-0 justify-center p-5 md:flex-1 md:p-8 lg:p-12">
-          {session.isPending ? (
-            <SessionSkeleton label={accountCopy.loading} />
-          ) : user ? (
-            <Profile user={user} />
-          ) : session.error ? (
-            <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
-              action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
-          ) : <SignedOut />}
-        </View>
+        <View className="min-w-0 justify-center p-5 md:flex-1 md:p-8 lg:p-12">{content}</View>
       </View>
       <View className="gap-8 md:flex-row md:items-start md:gap-12">
         <View className={user ? 'min-w-0 md:w-1/3' : 'w-full'}>
@@ -76,7 +71,67 @@ export function AccountScreen() {
         </View>
         {user ? <View className="min-w-0 gap-8 md:flex-1"><AccountSettings user={user} /></View> : null}
       </View>
-    </AccountPage>
+    </KeyboardAwareScroll>
+  );
+}
+
+function WebAccount({ user, children }: { user: SessionUser | null; children: ReactNode }) {
+  return (
+    <StorefrontPage className="bg-bg"
+      contentContainerClassName="mx-auto w-full max-w-content-wide gap-8 px-4 pb-20 pt-8 md:gap-12 md:px-10 md:pt-12">
+      <H1 className="my-0 font-display text-5xl font-bold leading-none tracking-tight text-text md:text-7xl">{accountCopy.title}</H1>
+      {user ? (
+        <View className="grid min-w-0 gap-10 border-t border-border pt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:pt-8">
+          <View className="min-w-0 gap-8">
+            <View className="min-w-0">
+              <View className="relative h-32 overflow-hidden bg-atelier-walnut md:h-40">
+                <StorefrontSectionPhoto asset="products/arc-sofa-lifestyle" priority rounded={false}
+                  sizes="(min-width: 64rem) 34vw, 100vw" className="absolute inset-0" />
+              </View>
+              <View className="z-10 -mt-6 mr-4 min-w-0 border border-border bg-surface-raised p-4 md:mr-8 md:p-6">
+                {children}
+              </View>
+            </View>
+            <AccountRows />
+          </View>
+          <View className="min-w-0 gap-10">
+            <AccountOrderLinks />
+            <Section aria-labelledby="account-settings" className="min-w-0 gap-6">
+              <H2 id="account-settings" className="my-0 font-display text-2xl font-semibold text-text md:text-3xl">{accountCopy.settingsHeading}</H2>
+              <AccountSettings user={user} />
+            </Section>
+          </View>
+        </View>
+      ) : (
+        <>
+          <View className="grid min-w-0 gap-0 border-y border-border md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <View className="relative h-40 min-w-0 overflow-hidden bg-atelier-walnut md:h-full md:min-h-96">
+              <StorefrontSectionPhoto asset="heroes/showroom-hero" priority rounded={false}
+                sizes="(min-width: 48rem) 58vw, 100vw" className="absolute inset-0" />
+            </View>
+            <View className="min-w-0 justify-center bg-surface-raised px-4 py-6 sm:px-8 md:px-8 md:py-10 lg:px-12">
+              <View className="w-full max-w-content-measure gap-5 self-center">{children}</View>
+            </View>
+          </View>
+          <View className="w-full max-w-content-measure"><AccountRows /></View>
+        </>
+      )}
+    </StorefrontPage>
+  );
+}
+
+function AccountOrderLinks() {
+  const tracking = useBusinessModule('delivery-tracking');
+  const returns = useBusinessModule('returns');
+  return (
+    <Section aria-labelledby="account-orders" className="min-w-0 gap-3">
+      <H2 id="account-orders" className="my-0 font-display text-3xl font-semibold leading-tight text-text md:text-4xl">{accountCopy.ordersHeading}</H2>
+      <View className="border-b border-border">
+        <AccountRow href={entryPath('orders')} label={entryLabel('orders')} note={accountCopy.ordersRowNote} />
+        {tracking ? <AccountRow href={entryPath('order-tracking')} label={entryLabel('order-tracking')} note={accountCopy.trackingRowNote} /> : null}
+        {returns ? <AccountRow href={entryPath('returns')} label={entryLabel('returns')} note={accountCopy.returnsRowNote} /> : null}
+      </View>
+    </Section>
   );
 }
 
@@ -205,7 +260,7 @@ function EmailLink({ disabled }: { disabled: boolean }) {
   );
 }
 
-function Profile({ user }: { user: SessionUser }) {
+function Profile({ user, showOrders }: { user: SessionUser; showOrders: boolean }) {
   const params = useSearchParams();
   const justVerified = params?.get('verified') === '1' && user.emailVerified;
   return (
@@ -223,7 +278,7 @@ function Profile({ user }: { user: SessionUser }) {
       </View>
       <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
       {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
-      <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink>
+      {showOrders ? <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink> : null}
     </Section>
   );
 }

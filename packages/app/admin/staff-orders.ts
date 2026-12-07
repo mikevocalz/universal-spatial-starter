@@ -1,6 +1,7 @@
 export type StaffOrderSource = 'medusa' | 'demo';
 export interface StaffOrder {
   origin: StaffOrderSource;
+  salesperson?: { kind: 'online' } | { kind: 'staff'; name: string | null };
   id: string;
   reference: string;
   date: string;
@@ -31,4 +32,10 @@ export function staffOrderPaymentLabel(order: StaffOrder) {
   if (order.payment === 'awaiting') return 'Awaiting payment';
   const label = order.payment?.replaceAll('_', ' ');
   return label ? label[0]!.toUpperCase() + label.slice(1) : 'Not available';
+}
+
+export function staffOrderSalesperson(order: StaffOrder) {
+  if (order.salesperson?.kind === 'online' || order.origin === 'demo') return 'Online';
+  if (order.salesperson?.kind === 'staff') return order.salesperson.name ?? 'Name unavailable';
+  return 'Not verified';
 }

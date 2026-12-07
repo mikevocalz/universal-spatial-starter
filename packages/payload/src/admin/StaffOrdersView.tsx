@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useConfig } from '@payloadcms/ui';
 import { Button, Details, DirectionIcon, Heading, Link, List, ListItem, Paragraph, Section, Summary, Text, View } from '@acme/ui/html/host';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { staffOrderPaymentLabel, staffOrderTotal, type StaffOrderPage } from '@acme/app/admin/staff-orders';
+import { staffOrderPaymentLabel, staffOrderSalesperson, staffOrderTotal, type StaffOrderPage } from '@acme/app/admin/staff-orders';
 
 export function StaffOrdersView() {
   const { config } = useConfig();
@@ -40,10 +40,11 @@ export function StaffOrdersView() {
       </Paragraph>
       : !data.orders.length ? <Paragraph className="atelier-order-message" role="status">No orders yet. Completed checkouts will appear here.</Paragraph> : null}
     {!!data?.orders.length && <>
-      <View className="atelier-order-columns" aria-hidden><Text>Order</Text><Text>Placed</Text><Text>Payment</Text><Text>Total</Text></View>
+      <View className="atelier-order-columns" aria-hidden><Text>Order</Text><Text>Placed</Text><Text>Salesperson</Text><Text>Payment</Text><Text>Total</Text></View>
       <List className="atelier-order-list">{data.orders.map(order => <ListItem key={order.origin + ':' + order.id}>
       <Details><Summary><Text className="atelier-order-reference">{order.reference}</Text>
         <Text className="atelier-order-date">{new Date(order.date).toLocaleDateString()}</Text>
+        <Text className="atelier-order-salesperson">{staffOrderSalesperson(order)}</Text>
         <Text className="atelier-order-payment">{staffOrderPaymentLabel(order)}</Text>
         <Text className="atelier-order-amount">{staffOrderTotal(order)}</Text>
         <DirectionIcon direction="down" /></Summary>

@@ -126,6 +126,15 @@ medusaIntegrationTestRunner({
       expect(sale).toMatchObject({ status: "completed", medusa_order_id: expect.any(String) })
       expect(sale.payments).toHaveLength(1)
 
+      const users = container.resolve(Modules.USER)
+      const [cashier] = await users.listUsers({ email: "manager@atelier.test" })
+      await users.updateUsers({ id: cashier!.id, first_name: "Avery", last_name: "Lee" })
+      const path = `/admin/order-salespeople?ids=${sale.medusa_order_id},order_not_requested`
+      expect((await refused(api.get(path))).status).toBe(401)
+      const secret = (await api.post("/admin/api-keys", { title: "CRM test", type: "secret" }, manager)).data.api_key
+      const list = (await api.get(path, { headers: { authorization: `Basic ${secret.token}` } })).data
+      expect(list).toEqual({ salespeople: [{ order_id: sale.medusa_order_id, name: "Avery Lee" }] })
+
       // Replaying the same event is a no-op.
       const [event] = await rows<{ id: string }>(`SELECT id FROM square_inbox_event WHERE event_type = 'terminal.checkout.updated' ORDER BY created_at DESC LIMIT 1`)
       await rows(`UPDATE square_inbox_event SET status = 'pending', attempts = 0 WHERE id = $1`, [event!.id])

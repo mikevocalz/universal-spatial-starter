@@ -12,6 +12,11 @@
 export const accountCopy = {
   title: 'Account',
   linksHeading: 'Account preferences',
+  ordersHeading: 'Orders and delivery',
+  ordersRowNote: 'Find receipts and open your order history.',
+  trackingRowNote: 'Check the status of pieces on their way.',
+  returnsRowNote: 'See eligible orders and start a return.',
+  settingsHeading: 'Account settings',
 
   /** Signed out: the account tab is the sign-in chooser. */
   signedOutHeading: 'Sign in to ATELIER',
