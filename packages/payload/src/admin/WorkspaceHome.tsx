@@ -11,7 +11,7 @@ export function OrdersLink({ permissions, payload }: { permissions: SanitizedPer
   if (!permissions.collections?.['webhook-events']?.read) return null;
   return <Link href={payload.config.routes.admin + '/orders'} className="atelier-workspace-link">
     <View className="atelier-workspace-link-head"><Text>Orders</Text><DirectionIcon direction="right" /></View>
-    <Paragraph>Order details, payments and delivery status</Paragraph>
+    <Paragraph>Payments and delivery</Paragraph>
   </Link>;
 }
 
@@ -24,14 +24,14 @@ export function WorkspaceHome({ permissions, payload }: { permissions: Sanitized
     <Section className="acme-admin atelier-workspace" aria-label="Studio workspace">
       <View className="atelier-workspace-hero">
         <View className="atelier-workspace-intro">
-          <Text className="atelier-wordmark">ATELIER</Text>
+          <Text className="atelier-wordmark">ATELIER / STAFF</Text>
           <Heading className="atelier-workspace-title">Studio workspace</Heading>
-          {links.length > 0 && <Link className="atelier-workspace-primary" href={`${root}/collections/${links[0]!.slug}`}>{links[0]!.action}<DirectionIcon direction="right" /></Link>}
+          {canReadOrders ? <Link className="atelier-workspace-primary" href={root + '/orders'}>Open orders<DirectionIcon direction="right" /></Link>
+            : links.length > 0 && <Link className="atelier-workspace-primary" href={`${root}/collections/${links[0]!.slug}`}>{links[0]!.action}<DirectionIcon direction="right" /></Link>}
         </View>
         <View aria-hidden className="atelier-workspace-image" />
       </View>
-      {(canReadOrders || links.length > 0) && <View className="atelier-workspace-links">
-        <OrdersLink permissions={permissions} payload={payload} />
+      {links.length > 0 && <View className="atelier-workspace-links">
         {links.map(({ slug, title, description }) => <Link key={slug} href={`${root}/collections/${slug}`} className="atelier-workspace-link">
           <View className="atelier-workspace-link-head"><Text>{title}</Text><DirectionIcon direction="right" /></View>
           <Paragraph>{description}</Paragraph>

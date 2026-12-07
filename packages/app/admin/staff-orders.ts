@@ -27,5 +27,8 @@ export function staffOrderTotal(order: StaffOrder) {
 }
 
 export function staffOrderPaymentLabel(order: StaffOrder) {
-  return order.payment === 'paid' || order.payment === 'captured' ? 'Paid' : order.payment?.replaceAll('_', ' ') || 'Not available';
+  if (order.payment === 'paid' || order.payment === 'captured') return 'Paid';
+  if (order.payment === 'awaiting') return 'Awaiting payment';
+  const label = order.payment?.replaceAll('_', ' ');
+  return label ? label[0]!.toUpperCase() + label.slice(1) : 'Not available';
 }
