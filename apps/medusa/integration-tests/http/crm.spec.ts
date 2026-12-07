@@ -115,6 +115,14 @@ medusaIntegrationTestRunner({
       const boOrders = (await api.get(ordersPath(bo.customer_id), payloadKey)).data
       expect(boOrders.orders.map((o: { id: string }) => o.id)).toEqual([bo.id])
 
+      // The staff Orders list uses an exclusive cutoff so new orders don't shift its next page.
+      const ordersBeforeBo = new URLSearchParams({ limit: "21", offset: "0", order: "-created_at", fields: "id,created_at" })
+      ordersBeforeBo.set("created_at[$lt]", boOrders.orders[0].created_at)
+      const { orders: earlierOrders } = (await api.get(`/admin/orders?${ordersBeforeBo}`, payloadKey)).data
+      const earlierIds = earlierOrders.map((o: { id: string }) => o.id)
+      expect(earlierIds).toContain(ada.id)
+      expect(earlierIds).not.toContain(bo.id)
+
       const adaReturns = (await api.get(returnsPath([ada.id]), payloadKey)).data.returns
       expect(adaReturns.map((r: { id: string; order_id: string }) => [r.id, r.order_id])).toEqual([[ret.id, ada.id]])
       expect(adaReturns[0].status).toBe("requested")

@@ -105,7 +105,7 @@ test(
 );
 
 
-test('staff Orders interleaves both sources without dropping rows, and keeps demo orders if Medusa is offline', {
+test('staff Orders keeps paging steady when new orders arrive and shows demo orders when Medusa is offline', {
   skip: !process.env.ATELIER_TEST_DATABASE_URL,
 }, async () => {
   const database = process.env.ATELIER_TEST_DATABASE_URL!;
@@ -129,8 +129,10 @@ test('staff Orders interleaves both sources without dropping rows, and keeps dem
     const params = new URL(req.url ?? '/', 'http://localhost').searchParams;
     const offset = Number(params.get('offset') ?? 0);
     const limit = Number(params.get('limit') ?? 21);
+    const before = params.get('created_at[$lt]');
+    const visible = before ? medusa.filter(order => order.created_at < before) : medusa;
     res.writeHead(unavailable ? 503 : 200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(unavailable ? { message: 'fixture unavailable' } : { orders: medusa.slice(offset, offset + limit) }));
+    res.end(JSON.stringify(unavailable ? { message: 'fixture unavailable' } : { orders: visible.slice(offset, offset + limit) }));
   }).listen(0, '127.0.0.1');
   try {
     await once(server, 'listening');
@@ -146,7 +148,11 @@ test('staff Orders interleaves both sources without dropping rows, and keeps dem
     assert.equal(first.source, 'all');
     assert.equal(first.medusaStatus, 'available');
     assert.equal(first.orders.length, 20);
-    assert.equal(first.nextCursor, '10:10');
+    assert.match(first.nextCursor, /^10:10:\d{13}$/);
+    const arrivals = new Date(Number(first.nextCursor.split(':')[2])).toISOString();
+    medusa.unshift({ ...medusa[0]!, id: 'new-order', display_id: 999, created_at: arrivals });
+    await client.query('INSERT INTO payload.demo_orders(receipt,placed_at,lines) VALUES ($1,$2,$3)',
+      ['all-orders-test-new', arrivals, JSON.stringify([{ handle: 'form-lounge-chair', quantity: 1 }])]);
     const second = await (await staffOrders(new URLSearchParams({ cursor: first.nextCursor }))).json();
     const all = [...first.orders, ...second.orders];
     assert.equal(second.hasNext, false);
@@ -155,10 +161,15 @@ test('staff Orders interleaves both sources without dropping rows, and keeps dem
     assert.ok(all.filter(o => o.origin === 'demo').every(o => o.payment === 'paid'));
     assert.equal((await staffOrders(new URLSearchParams({ cursor: 'bad' }))).status, 400);
 
+    const refreshed = await (await staffOrders(new URLSearchParams())).json();
+    assert.equal(refreshed.orders[0].reference, '#999');
+    assert.equal(refreshed.orders[1].origin, 'demo');
+    assert.equal(refreshed.orders[1].date, arrivals);
+
     unavailable = true;
     const partial = await (await staffOrders(new URLSearchParams())).json();
     assert.equal(partial.medusaStatus, 'unavailable');
-    assert.equal(partial.orders.length, 13);
+    assert.equal(partial.orders.length, 14);
     assert.ok(partial.orders.every((o: { origin: string }) => o.origin === 'demo'));
   } finally {
     const reset = (key: string, value: string | undefined) => value === undefined ? delete process.env[key] : (process.env[key] = value);
