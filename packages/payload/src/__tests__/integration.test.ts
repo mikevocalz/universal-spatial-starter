@@ -208,7 +208,8 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(Object.hasOwn((await signup.json()).user, 'profilePhone'), false);
     assert.equal((await call(path)).status, 401);
     const saved = await call(path, { jar });
-    assert.equal(saved.headers.get('cache-control'), 'private, no-store');
+    // The hosted handler also sets max-age=0 on private Payload responses.
+    assert.match(saved.headers.get('cache-control') ?? '', /^private, no-store\b/);
     assert.deepEqual(await saved.json(), { profilePhone: '+12125550123' });
     const session = await (await call('/payload-api/auth/get-session', { jar })).json();
     assert.equal(Object.hasOwn(session.user, 'profilePhone'), false);
