@@ -4,4 +4,6 @@ import { StorefrontShellLayout, storefrontMetadata } from '../storefront-shell';
 // shell so published slugs can resolve without a new storefront build.
 export const ensureStatic = 'navigation';
 export const metadata = storefrontMetadata;
-export default StorefrontShellLayout;
+export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <StorefrontShellLayout>{children}</StorefrontShellLayout>;
+}
