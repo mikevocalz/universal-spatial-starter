@@ -20,6 +20,7 @@ import { useBusinessModule } from '../../business/modules-context';
 import { entryLabel, entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+import { ProfilePhone } from './ProfilePhone';
 import { StorefrontPage } from '../StorefrontPage';
 
 // Loads the Medusa session client only once someone is signed in.
@@ -276,6 +277,7 @@ function Profile({ user, showOrders }: { user: SessionUser; showOrders: boolean 
         <Text selectable className="wrap-anywhere font-sans text-lg text-text">{user.email}</Text>
         {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
       </View>
+      <ProfilePhone key={user.id} />
       <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
       {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
       {showOrders ? <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink> : null}

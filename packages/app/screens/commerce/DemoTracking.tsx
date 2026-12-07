@@ -35,14 +35,14 @@ function useDemoStatus(receipt: string, poll: boolean) {
 
 export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready: boolean) => void }) {
   const { status, reload, error: loadError } = useDemoStatus(receipt, false);
-  const local = useInstanceStore(() => ({ open: false, codeSent: false, phone: '', code: '', busy: false, error: '' }));
-  const { open, codeSent, phone, code, busy, error } = useStore(local);
+  const local = useInstanceStore(() => ({ open: false, codeSent: false, phone: '', code: '', busy: false, error: '', notice: '' }));
+  const { open, codeSent, phone, code, busy, error, notice } = useStore(local);
   useEffect(() => {
     onReady(!status?.smsAvailable || status.verified || !(open || status.pending || codeSent));
   }, [status, open, codeSent, onReady]);
   async function submit(intent: string, body: object) {
     if (local.getState().busy) return;
-    local.setState({ busy: true, error: '' });
+    local.setState({ busy: true, error: '', notice: '' });
     try {
       const res = await fetch(path(receipt), {
         method: 'POST',
@@ -53,7 +53,12 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
         const error = (await res.json()) as { error?: string };
         throw new Error(error.error || 'Could not save your text preferences.');
       }
-      local.setState({ codeSent: intent === 'send-code', open: intent !== 'stop-texts', code: '' });
+      local.setState({
+        codeSent: intent === 'send-code',
+        open: intent !== 'stop-texts',
+        code: '',
+        notice: res.status === 202 ? 'We couldn’t confirm the text went out. If the code arrives, enter it here, or turn off texts to continue.' : '',
+      });
       reload();
     } catch (err) {
       local.setState({ error: err instanceof Error ? err.message : 'Try again.' });
@@ -116,6 +121,7 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
           )}
         </>
       ) : null}
+      {notice ? <Text accessibilityLiveRegion="polite" className="text-text-secondary">{notice}</Text> : null}
       <ErrorMessage message={error || undefined} />
     </View>
   );

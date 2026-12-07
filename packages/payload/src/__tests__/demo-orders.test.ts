@@ -28,10 +28,13 @@ test(
     const client = new pg.Client({ connectionString: database });
     await client.connect();
     const received: string[] = [];
+    let network: 'ok' | 'reject' | 'ambiguous' = 'ok';
     const fetchBefore = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
       assert.equal(String(url), 'https://api.twilio.com/2010-04-01/Accounts/fixture/Messages.json');
       received.push(new URLSearchParams(String(init?.body)).get('Body')!);
+      if (network === 'reject') return Response.json({}, { status: 400 });
+      if (network === 'ambiguous') throw new Error('Twilio response timed out');
       return Response.json({ sid: 'fixture-' + received.length }, { status: 201 });
     };
     const request = (intent: string, body: object) =>
@@ -90,6 +93,38 @@ test(
       } finally {
         await client.query('DELETE FROM payload.demo_sms_requests WHERE receipt=$1', [otherKey]);
         await client.query('DELETE FROM payload.demo_sms_consent WHERE receipt=$1', [otherKey]);
+      }
+      const attempt = await cart();
+      const attemptKey = receiptKey(attempt.id)!;
+      const sendVerification = (phone: string) => demoOrder(request('send-code', { phone, consent: true }), attempt.id);
+      const readAttempt = () => demoOrder(new Request('https://demo.example'), attempt.id).then(r => r.json());
+      try {
+        delete process.env.TWILIO_FROM_NUMBER;
+        assert.equal((await readAttempt()).smsAvailable, false);
+        assert.equal((await sendVerification('+12025550124')).status, 503);
+        process.env.TWILIO_FROM_NUMBER = '+12025550110';
+
+        network = 'reject';
+        assert.equal((await sendVerification('+12025550124')).status, 503);
+        assert.equal((await readAttempt()).pending, false);
+        assert.equal((await sendVerification('+12025550124')).status, 429, 'provider rejection cannot bypass rate limits');
+        const rejectedCode = received.at(-1)?.match(/\b\d{6}\b/)?.[0];
+        assert.ok(rejectedCode);
+        assert.equal((await demoOrder(request('verify-code', { code: rejectedCode }), attempt.id)).status, 400);
+
+        network = 'ambiguous';
+        const uncertain = await sendVerification('+12025550125');
+        assert.equal(uncertain.status, 202);
+        assert.deepEqual(await uncertain.json(), { sent: false, pending: true });
+        assert.equal((await readAttempt()).pending, true);
+        assert.equal((await sendVerification('+12025550125')).status, 429, 'ambiguous send cannot immediately duplicate a text');
+        const possibleCode = received.at(-1)?.match(/\b\d{6}\b/)?.[0];
+        assert.ok(possibleCode);
+        assert.equal((await demoOrder(request('verify-code', { code: possibleCode }), attempt.id)).status, 200);
+      } finally {
+        network = 'ok';
+        await client.query('DELETE FROM payload.demo_sms_requests WHERE receipt=$1', [attemptKey]);
+        await client.query('DELETE FROM payload.demo_sms_consent WHERE receipt=$1', [attemptKey]);
       }
       process.env.ATELIER_DEMO_STORE = 'false';
       assert.equal((await demoOrder(request('order', { lines }), id)).status, 404);

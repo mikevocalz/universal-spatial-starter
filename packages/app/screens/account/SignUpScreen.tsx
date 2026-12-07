@@ -10,7 +10,7 @@ import { authErrorMessage, fieldCopy, signUpCopy } from '../../copy/account';
 import { emailFieldError, newPasswordFieldError } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
 
-type SignUpForm = { name: string; email: string; password: string; errors: { name?: string; email?: string; password?: string; form?: string }; busy: boolean };
+type SignUpForm = { name: string; email: string; phone: string; password: string; errors: { name?: string; email?: string; password?: string; form?: string }; busy: boolean };
 
 /**
  * Email sign-up: name, address, password. The verification link returns to
@@ -20,8 +20,8 @@ type SignUpForm = { name: string; email: string; password: string; errors: { nam
 export function SignUpScreen() {
   const router = useRouter();
   const from = authContinuation(useSearchParams()?.get('from'));
-  const form = useInstanceStore<SignUpForm>(() => ({ name: '', email: '', password: '', errors: {}, busy: false }));
-  const { name, email, password, errors, busy } = useStore(form);
+  const form = useInstanceStore<SignUpForm>(() => ({ name: '', email: '', phone: '', password: '', errors: {}, busy: false }));
+  const { name, email, phone, password, errors, busy } = useStore(form);
   const setName = (value: string) => form.setState({ name: value });
   const setEmail = (value: string) => form.setState({ email: value });
   const setPassword = (value: string) => form.setState({ password: value });
@@ -46,6 +46,7 @@ export function SignUpScreen() {
       name: name.trim(),
       email: address,
       password,
+      ...(phone.trim() === '' ? {} : { profilePhone: phone.trim() }),
       callbackURL: appURL(authOrigin(), webReturnPath(from), { verified: '1' }),
     });
     setBusy(false);
@@ -53,7 +54,9 @@ export function SignUpScreen() {
       router.replace(withContinuation(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(address)}`, from));
       return;
     }
-    setErrors({ form: authErrorMessage(result.error) });
+    setErrors({ form: result.error.code === 'INVALID_PROFILE_PHONE'
+      ? 'Enter a 10-digit U.S. or Canadian number, or use + with an international country code.'
+      : authErrorMessage(result.error) });
   };
 
   return (
@@ -84,6 +87,16 @@ export function SignUpScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="next"
+          />
+          <TextField
+            surface="raised"
+            label="Phone number (optional)"
+            hint="Private to your profile. Use + and the country code outside the U.S. and Canada."
+            value={phone}
+            onChangeText={(value) => form.setState({ phone: value })}
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            maxLength={40}
           />
           <TextField
             ref={passwordRef}

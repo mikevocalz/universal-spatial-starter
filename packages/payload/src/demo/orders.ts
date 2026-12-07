@@ -48,6 +48,7 @@ async function requestCode(key: string, req: Request, raw: unknown, consent: unk
   const number = /^1?[2-9]\d{9}$/.test(digits) ? '+1' + digits.slice(-10) : '';
   if (!number || consent !== true) return response({ error: 'Enter a US phone number and opt in to delivery texts.' }, 400);
   const code = String(randomInt(100000, 1000000));
+  const codeHash = hash(key + code);
   const phoneHash = hash(number);
   const address = req.headers.get('x-vercel-forwarded-for')?.split(',')[0] ?? 'local';
   const ip = hash(address);
@@ -70,7 +71,7 @@ async function requestCode(key: string, req: Request, raw: unknown, consent: unk
       `INSERT INTO payload.demo_sms_consent(receipt,phone,phone_hash,ip_hash,code_hash)
       VALUES($1,$2,$3,$4,$5) ON CONFLICT(receipt) DO UPDATE SET code_hash=EXCLUDED.code_hash, requested_at=now(), tries=0, phone=EXCLUDED.phone, phone_hash=EXCLUDED.phone_hash, ip_hash=EXCLUDED.ip_hash
       WHERE demo_sms_consent.verified_at IS NULL AND (demo_sms_consent.phone IS NULL OR (demo_sms_consent.phone_hash=EXCLUDED.phone_hash AND demo_sms_consent.requested_at<now()-interval '10 minutes')) RETURNING receipt`,
-      [key, number, phoneHash, ip, hash(key + code)],
+      [key, number, phoneHash, ip, codeHash],
     );
     if (inserted.rowCount)
       await client.query('INSERT INTO payload.demo_sms_requests(receipt,phone_hash,ip_hash) VALUES($1,$2,$3)', [key, phoneHash, ip]);
@@ -82,8 +83,20 @@ async function requestCode(key: string, req: Request, raw: unknown, consent: unk
   } finally {
     client.release();
   }
-  const sent = await sms(number, 'Atelier demo: your verification code is ' + code + '. It expires in 10 minutes. Reply STOP to opt out.');
-  return sent.sid ? response({ sent: true }) : response({ error: 'The verification text could not be sent.' }, 503);
+  const sent = await sms(number, 'Atelier demo: your verification code is ' + code + '. It expires in 10 minutes. Reply STOP to opt out.')
+    .catch(() => ({ status: 0, sid: null }));
+  if (sent.sid) return response({ sent: true });
+  if (sent.status >= 400 && sent.status < 500) {
+    // Twilio rejected it. Keep the rate-limit record but don't ask for a code that was never sent.
+    // Match the original code so a late answer can't clear a newer request or opt-in.
+    await db().query(
+      'UPDATE payload.demo_sms_consent SET phone=NULL,code_hash=NULL WHERE receipt=$1 AND code_hash=$2 AND verified_at IS NULL',
+      [key, codeHash],
+    );
+    return response({ error: 'The verification text could not be sent. You can continue without texts.' }, 503);
+  }
+  // A timeout or server error might still have queued the SMS. Keep that code usable without resending.
+  return response({ sent: false, pending: true }, 202);
 }
 async function checkCode(key: string, code: unknown) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return response({ error: 'Enter the six-digit code.' }, 400);

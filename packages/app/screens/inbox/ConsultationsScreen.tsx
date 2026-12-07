@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { AUTH_SCREENS } from '@acme/auth';
 import { Link } from 'solito/link';
 import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
@@ -13,7 +13,8 @@ import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
 import { RouteButton } from '../account/route-button';
 import { useFields } from './local-state';
 import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
-import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
 
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
 
@@ -78,88 +79,118 @@ function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: n
 }
 
 /** A customer picks a topic and books one of the open times. */
-function BookPanel({ onBooked }: { onBooked: () => void }) {
-  // `loaded` is keyed by topic, so switching topics shows the skeleton until the new list arrives.
-  const [{ topic, loaded, busy, status }, set] = useFields<{
+function BookPanel({ onBooked }: { onBooked: (slot: Slot) => void }) {
+  const [{ topic, available, retry, busy, error, confirmed }, set] = useFields<{
     topic: Topic;
-    loaded: { topic: Topic; slots: Slot[] } | undefined;
+    available: { topic: Topic; slots?: Slot[]; error?: string } | undefined;
+    retry: number;
     busy: string | undefined;
-    status: { error?: string; done?: string };
-  }>(() => ({ topic: 'design', loaded: undefined, busy: undefined, status: {} }));
-  const slots = loaded?.topic === topic ? loaded.slots : undefined;
-  const setBusy = (value: string | undefined) => set('busy', value);
-  const setStatus = (value: { error?: string; done?: string }) => set('status', value);
-
-  const load = useCallback(async () => {
-    try {
-      set('loaded', { topic, slots: await listOpenSlots(topic) });
-    } catch (caught) {
-      set('status', { error: message(caught) });
-    }
-  }, [topic, set]);
+    error: string | undefined;
+    confirmed: Slot | undefined;
+  }>(() => ({ topic: 'design', available: undefined, retry: 0, busy: undefined, error: undefined, confirmed: undefined }));
+  const booking = useRef(false);
+  const current = available?.topic === topic ? available : undefined;
+  const slots = current?.slots;
+  const refresh = () => { set('available', undefined); set('retry', (n) => n + 1); };
 
   useEffect(() => {
     let live = true;
-    listOpenSlots(topic)
-      .then((found) => {
-        if (live) set('loaded', { topic, slots: found });
-      })
-      .catch((caught: unknown) => {
-        if (live) set('status', { error: message(caught) });
-      });
-    return () => {
-      live = false;
-    };
-  }, [topic, set]);
+    listOpenSlots(topic).then(
+      (found) => { if (live) set('available', { topic, slots: found }); },
+      (caught: unknown) => { if (live) set('available', { topic, error: message(caught) }); },
+    );
+    return () => { live = false; };
+  }, [topic, retry, set]);
 
   const book = async (slot: Slot) => {
-    if (busy) return;
-    setBusy(slot.id);
-    setStatus({});
+    if (booking.current) return;
+    booking.current = true;
+    set('busy', slot.id);
+    set('error', undefined);
     try {
-      await bookSlot(slot.id);
-      setStatus({ done: copy.booked });
-      onBooked();
-      await load();
+      const booked = await bookSlot(slot.id);
+      set('confirmed', booked);
+      onBooked(booked);
+      refresh();
     } catch (caught) {
-      setStatus({ error: message(caught) });
-      await load();
+      const conflict = caught instanceof InboxError && caught.status === 409;
+      set('error', message(caught));
+      if (conflict) refresh();
     } finally {
-      setBusy(undefined);
+      booking.current = false;
+      set('busy', undefined);
     }
   };
 
   return (
-    <Section aria-labelledby="consult-book-heading" className="gap-4 border-t border-border pt-8">
-      <H2 id="consult-book-heading" className="my-0 font-display text-2xl font-semibold text-text">
-        {copy.bookHeading}
-      </H2>
-      <ChoiceGroup
-        label={copy.topicLabel}
-        options={(['design', 'sales'] as const).map((value) => ({ value, label: copy.topics[value] }))}
-        value={topic}
-        onChange={(value) => { setStatus({}); set('topic', value as Topic); }}
-      />
-      <LiveStatus>
-        <ErrorMessage message={status.error} />
-        {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
-      </LiveStatus>
-      {status.error && <ActionButton title="Retry available times" look="secondary" onPress={() => { setStatus({}); void load(); }} />}
-      {slots === undefined && !status.error ? <SessionSkeleton label={copy.loading} /> : null}
-      {slots !== undefined && slots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noSlots}</P> : null}
-      {slots?.length === 0 && <RouteButton href="/inbox" title="Message Atelier" look="secondary" />}
-      <View role="list" className="border-t border-border">
-        {(slots ?? []).map((slot) => (
-          <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border py-3">
-            <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
-              {slot.staff ? <Text className="font-sans text-sm text-text-muted">{copy.withPerson(slot.staff.name)}</Text> : null}
-              {slot.note ? <Text className="font-sans text-sm text-text-muted">{slot.note}</Text> : null}
-            </View>
-            <ActionButton title={busy === slot.id ? copy.booking : copy.book} look="secondary" loading={busy === slot.id} onPress={() => void book(slot)} />
-          </View>
-        ))}
+    <Section aria-labelledby="consult-book-heading" className="min-w-0 gap-6">
+      <View className="gap-2">
+        <H2 id="consult-book-heading" className="my-0 font-display text-3xl font-semibold text-text md:text-4xl">{copy.bookHeading}</H2>
+        <P className="my-0 font-sans text-base text-text-muted">{copy.bookIntro}</P>
       </View>
+      <LiveStatus>
+        {confirmed ? (
+          <View className="gap-2 border border-border bg-surface-sunken p-4 md:p-5">
+            <Text className="font-display text-lg font-semibold text-text">{copy.booked}</Text>
+            <Text className="font-sans text-sm text-text">{formatWhen(confirmed.startsAt)}{confirmed.staff ? ` · ${copy.withPerson(confirmed.staff.name)}` : ''}</Text>
+            <Text className="font-sans text-sm text-text-muted">{copy.bookedNext}</Text>
+          </View>
+        ) : null}
+        <ErrorMessage message={error} />
+      </LiveStatus>
+      {confirmed ? (
+        <View className="items-start">
+          <ActionButton title={copy.moreTimes} look="secondary" onPress={() => set('confirmed', undefined)} />
+        </View>
+      ) : (
+        <>
+          <ChoiceGroup
+            label={copy.topicLabel}
+            options={[
+              { value: 'design', label: copy.topics.design, hint: copy.designHint },
+              { value: 'sales', label: copy.topics.sales, hint: copy.salesHint },
+            ]}
+            value={topic}
+            onChange={(value) => {
+              if (booking.current || value === topic) return;
+              set('error', undefined);
+              set('available', undefined);
+              set('topic', value as Topic);
+            }}
+          />
+          <View className="min-w-0 gap-3 border-t border-border pt-5">
+            <Text className="font-display text-lg font-semibold text-text">{copy.timesHeading}</Text>
+            <Text className="font-sans text-sm text-text-muted">{copy.localTimes}</Text>
+            {current?.error ? (
+              <View className="items-start gap-3">
+                <LiveStatus><ErrorMessage message={current.error} /></LiveStatus>
+                <ActionButton title={copy.retryTimes} look="secondary" onPress={refresh} />
+              </View>
+            ) : !slots ? <SessionSkeleton label={copy.loadingTimes} /> : slots.length === 0 ? (
+              <View className="items-start gap-4 border border-border bg-surface-sunken p-4 md:p-5">
+                <P className="my-0 font-sans text-base text-text-muted">{copy.noSlots}</P>
+                <RouteButton href="/inbox" title={copy.messageAtelier} look="secondary" />
+              </View>
+            ) : (
+              <View role="list" className="border-b border-border">
+                {slots.map((slot) => (
+                  <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-t border-border py-4">
+                    <View className="min-w-0 flex-1 gap-1">
+                      <Text className="wrap-anywhere font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
+                      <Text className="font-sans text-sm text-text-muted">
+                        {copy.minutes(Math.round((Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000))}
+                        {slot.staff ? ` · ${copy.withPerson(slot.staff.name)}` : ''}
+                      </Text>
+                      {slot.note ? <Text className="font-sans text-sm text-text-muted">{slot.note}</Text> : null}
+                    </View>
+                    <ActionButton title={busy === slot.id ? copy.booking : copy.book} look="secondary" disabled={busy !== undefined} loading={busy === slot.id} onPress={() => void book(slot)} />
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </>
+      )}
     </Section>
   );
 }
@@ -243,87 +274,116 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
 export function ConsultationsScreen() {
   const { signedIn, pending, role } = useInboxSession();
   const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
+  const bookingRevision = useRef(0);
   const mine = bookings?.slots;
   const calendarEntries = appointmentCounts(mine ?? []);
   const visibleSlots = selectedDay === undefined ? (mine ?? []) : appointmentsOnDay(mine ?? [], selectedDay);
 
   const load = useCallback(async () => {
+    const revision = ++bookingRevision.current;
     try {
       const slots = await listMySlots();
+      if (revision !== bookingRevision.current) return;
       set('bookings', { slots, observedAt: Date.now() });
       set('error', undefined);
     } catch (caught) {
-      set('error', message(caught));
+      if (revision === bookingRevision.current) set('error', message(caught));
     }
   }, [set]);
 
   useEffect(() => {
-    if (!signedIn) return;
-    let live = true;
-    const read = () =>
-      listMySlots()
-        .then((slots) => {
-          if (!live) return;
-          set('bookings', { slots, observedAt: Date.now() });
-          set('error', undefined);
-        })
-        .catch((caught: unknown) => {
-          if (live) set('error', message(caught));
-        });
-    void read();
-    // Join opens ten minutes before the start; re-read so the button appears without a reload.
-    const timer = setInterval(() => void read(), 60_000);
+    if (!signedIn) {
+      set('bookings', undefined);
+      set('error', undefined);
+      set('selectedDay', undefined);
+      return;
+    }
+    void load();
+    // Join opens ten minutes before the start; refresh without a page reload.
+    const timer = setInterval(() => void load(), 60_000);
     return () => {
-      live = false;
+      bookingRevision.current++;
       clearInterval(timer);
     };
-  }, [signedIn, set]);
+  }, [signedIn, load, set]);
 
-  if (pending) {
+  const confirmBooking = (slot: Slot) => {
+    bookingRevision.current++;
+    set('error', undefined);
+    set('selectedDay', undefined);
+    set('bookings', (previous) => ({
+      slots: [...(previous?.slots ?? []).filter((existing) => existing.id !== slot.id), slot]
+        .sort((left, right) => Date.parse(left.startsAt) - Date.parse(right.startsAt)),
+      observedAt: Date.now(),
+    }));
+  };
+
+  const advisor = isAdvisor(role);
+  const upcoming = (
+    <Section aria-labelledby="consult-mine-heading" className={advisor ? "min-w-0 gap-4" : "min-w-0 gap-4 border border-border bg-surface-raised p-5 md:p-8 lg:flex-[2]"}>
+      <H2 id="consult-mine-heading" className="my-0 font-display text-2xl font-semibold text-text">
+        {copy.mineHeading}
+      </H2>
+      <LiveStatus>
+        <ErrorMessage message={error} />
+      </LiveStatus>
+      {error ? <ActionButton title={copy.retryMine} look="secondary" onPress={() => void load()} /> : null}
+      {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
+      <View role="list">
+        {bookings ? visibleSlots.map((slot) => (
+          <BookingRow key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
+        )) : null}
+      </View>
+      {mine !== undefined && mine.length > 0 ? (
+        <View className="gap-3">
+          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(mine[0]?.startsAt ?? Date.now()))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
+          <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
+          {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
+        </View>
+      ) : null}
+      {mine !== undefined && mine.length === 0 ? (
+        <View className="gap-2 border-t border-border pt-4">
+          <Text className="font-display text-lg font-semibold text-text">{copy.mineEmpty}</Text>
+          <P className="my-0 font-sans text-sm text-text-muted">{copy.mineEmptyBody}</P>
+        </View>
+      ) : null}
+    </Section>
+  );
+
+  if (advisor && signedIn && !pending) {
     return (
       <InboxPage title={copy.title}>
-        <SessionSkeleton label={copy.loading} />
-      </InboxPage>
-    );
-  }
-  if (!signedIn) {
-    return (
-      <InboxPage title={copy.title}>
-        <SignedOutNotice id="consult-signed-out" href={AUTH_SCREENS.signIn + '?from=consultations'} heading={copy.signedOutHeading} body={copy.intro} action={copy.signIn} />
+        {upcoming}
+        <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} />
       </InboxPage>
     );
   }
 
   return (
-    <InboxPage title={copy.title}>
-      <P className="my-0 font-sans text-lg text-text-muted">{copy.intro}</P>
-      {role === 'customer' && !mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
-      <Section aria-labelledby="consult-mine-heading" className="gap-2 border-t border-border pt-8">
-        <H2 id="consult-mine-heading" className="my-0 font-display text-2xl font-semibold text-text">
-          {copy.mineHeading}
-        </H2>
-        <LiveStatus>
-          <ErrorMessage message={error} />
-        </LiveStatus>
-        {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
-        {mine !== undefined && mine.length > 0 ? (
-          <View className="gap-3">
-            <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date())} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
-            <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
-            {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
-          </View>
-        ) : null}
-        {mine !== undefined && mine.length === 0 ? <EmptyState motif="empty" title={copy.mineEmpty} description={copy.mineEmptyBody} /> : null}
-        <View role="list">
-          {bookings ? visibleSlots.map((slot) => (
-            <BookingRow key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
-          )) : null}
+    <StorefrontSectionPage title={copy.title} wide>
+      <View className="gap-6 overflow-hidden border border-border bg-surface-raised md:min-h-52 md:flex-row md:items-stretch md:gap-0">
+        <View className="justify-center gap-3 px-5 pt-6 md:w-5/12 md:px-8 md:py-7">
+          <Text className="font-sans text-xs font-semibold tracking-[0.16em] text-text-muted">{copy.sectionLabel}</Text>
+          <P className="my-0 font-display text-2xl font-semibold leading-tight text-text md:text-3xl">{copy.intro}</P>
         </View>
-      </Section>
-
-      {role === 'customer' && mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
-      {/* One solid action per view: a call that can be joined now outranks offering a new time. */}
-      {isAdvisor(role) ? <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} /> : null}
-    </InboxPage>
+        <View className="relative h-36 overflow-hidden bg-surface-sunken md:h-auto md:flex-1">
+          <StorefrontSectionPhoto asset="heroes/showroom-hero" priority rounded={false} className="absolute inset-0" sizes="(min-width: 48rem) 55vw, 100vw" />
+        </View>
+      </View>
+      {pending ? <SessionSkeleton label={copy.loading} /> : !signedIn ? (
+        <View className="border border-border bg-surface-raised p-5 md:max-w-content-measure md:p-8">
+          <SignedOutNotice id="consult-signed-out" href={AUTH_SCREENS.signIn + '?from=consultations'} heading={copy.signedOutHeading} action={copy.signIn} />
+        </View>
+      ) : (
+        <View className="min-w-0 gap-6 lg:flex-row lg:items-start lg:gap-8">
+          {role === 'customer' ? (
+            <View className="min-w-0 border border-border bg-surface-raised p-5 md:p-8 lg:flex-[3]">
+              <BookPanel onBooked={confirmBooking} />
+            </View>
+          ) : null}
+          {upcoming}
+        </View>
+      )}
+    </StorefrontSectionPage>
   );
 }

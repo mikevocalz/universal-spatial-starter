@@ -21,7 +21,7 @@ function CatalogCard({ product, spacious, discovery }: { product: ProductDetail;
   const image = content.gallery[0];
   return (
     <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : discovery || spacious ? "w-full md:w-[47%]" : "w-[47%] md:w-[31%] xl:w-[23%]"}>
-      <Link href={`/products/${encodeURIComponent(content.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
+      <Link href={`/products/${encodeURIComponent(content.handle)}`} prefetch={false} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
             <StorefrontMediaMotion mode="card">

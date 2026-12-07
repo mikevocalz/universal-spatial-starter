@@ -3,7 +3,7 @@
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import type { ProductCard } from '../../content/model';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -161,14 +161,14 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
               <Text className={`${display} text-base font-bold`}>{page.piece.title}</Text>
               <Price money={price} />
             </View>
-            <Link href={productHref(page.piece.handle, page.material.id)} className={`rounded-control ${FOCUS_RING}`}>
+            <Link prefetch={false} href={productHref(page.piece.handle, page.material.id)} className={`rounded-control ${FOCUS_RING}`}>
               <View className={`${CONTROL_BASE} min-h-12 px-5 ${LOOK_FACE.solid.face}`}>
                 <Text className="font-sans text-base font-semibold text-on-cta">{homeCopy.leadAction}</Text>
               </View>
             </Link>
           </View>
           {hero?.action ? (
-            <Link href={hero.action.href}><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label}</Text></View></Link>
+            <Link prefetch={false} href={hero.action.href}><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label}</Text></View></Link>
           ) : null}
         </View>
 
@@ -208,6 +208,37 @@ function useCentredRow(onRow: (id: MaterialId) => void) {
  * it crosses the row it belongs to and no column stands empty. On a phone the
  * active row carries the plate inline.
  */
+function LazyBookPlate({ children }: { children: ReactNode }) {
+  const node = useRef<HTMLElement | null>(null);
+  const store = useInstanceStore(() => ({ mounted: !web }));
+  const mounted = useStore(store, (state) => state.mounted);
+  useEffect(() => {
+    if (!web || mounted || !node.current) return;
+    const show = () => store.setState({ mounted: true });
+    if (typeof IntersectionObserver === 'undefined') {
+      show();
+      return;
+    }
+    // Chrome's built-in lazy window lets several large swatches compete with
+    // the cover. Start each plate just before it comes into view instead.
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      show();
+    }, { rootMargin: '280px 0px' });
+    observer.observe(node.current);
+    return () => observer.disconnect();
+  }, [mounted, store]);
+  return (
+    <View ref={node as never} className="w-full max-w-sm lg:hidden">
+      {mounted ? children : <View aria-hidden className="w-full">
+        <View className="aspect-square w-[84%] rounded-surface bg-surface-sunken" />
+        <View className="w-full pb-[18%]" />
+      </View>}
+    </View>
+  );
+}
+
 function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
   const copy = homeCopy;
   const active = useStore(store, (s) => s.active) ?? pages[0]?.material.id;
@@ -243,7 +274,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
             return (
               <View key={p.material.id} {...({ dataSet: { row: p.material.id } } as object)} className={`border-t border-border lg:min-h-[22vh] lg:pl-[30%] ${on ? 'rounded-card bg-surface-raised' : ''}`}>
                 <View className="gap-4 py-6 lg:flex-row lg:items-baseline lg:gap-8 lg:pl-[14%] lg:pr-4">
-                  <View className="w-full max-w-sm lg:hidden">{plate(p, '80vw')}</View>
+                  <LazyBookPlate>{plate(p, '80vw')}</LazyBookPlate>
                   <View className="min-w-0 flex-1 gap-2">
                     <Text className={`${display} text-3xl font-black leading-none md:text-4xl`}>{p.material.name}</Text>
                     <View className="flex-row flex-wrap gap-x-4 gap-y-1">
@@ -252,7 +283,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
                     </View>
                   </View>
                   <View className="gap-1 lg:w-64 lg:items-end">
-                    <Link href={productHref(p.piece.handle, p.material.id)}>
+                    <Link prefetch={false} href={productHref(p.piece.handle, p.material.id)}>
                       <View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{p.piece.title}</Text></View>
                     </Link>
                     <Price money={p.offer?.priceFrom} />
@@ -311,7 +342,7 @@ export function SampleBook({ home }: { home: HomeView }) {
                     const image = (active && offer?.photos?.[active.id]) || product.image;
                     return (
                       <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
-                        <Link href={productHref(product.handle, active?.id ?? null)}>
+                        <Link prefetch={false} href={productHref(product.handle, active?.id ?? null)}>
                           <View className="group gap-3">
                             {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
                             <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>

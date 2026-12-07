@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect, useId } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
@@ -38,12 +38,16 @@ export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'
 export function CatalogSection({ title = 'Shop', collection, defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; collection?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categoriesLoading: !initial?.categories.length, categoryAttempt: 0, categories: initial?.categories ?? [] }));
+  const starter = defaultOrder === 'newest' && !collection && !resultsQuery ? initial : undefined;
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: starter ? { ...starter, status: 'ready' } : INITIAL_PAGE, categoriesLoading: !initial?.categories.length, categoryAttempt: 0, categories: initial?.categories ?? [] }));
   const filterTriggerId = useId();
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
+  // The server gave this exact CMS query's page, including its next offset.
+  // Recognize it through Strict Mode replay; any deliberate request is a new object.
+  const serverRequest = useRef(starter ? request : undefined);
   const page = useStore(store, (s) => s.page);
   const categories = useStore(store, (s) => s.categories);
   const categoriesLoading = useStore(store, s => s.categoriesLoading);
@@ -68,24 +72,45 @@ export function CatalogSection({ title = 'Shop', collection, defaultOrder = 'new
     let current = true;
     const { filters: { categoryId }, offset } = request;
     const surface = Platform.OS === 'web' ? 'web' : 'app';
-    void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
-      catalogPage({ ...request.filters, offset, collection }, surface),
-    ).then(
-      ({ products, nextOffset, mode, total }) => {
-        if (current && store.getState().request === request && mode && offset === 0) {
-          void import('@acme/analytics/client').then(({ analytics }) => {
-            if (current && store.getState().request === request) {
-              analytics.capture('product_searched', { result_count: products.length, filtered: !!categoryId, engine: mode });
-            }
-          }).catch(() => { /* Search does not depend on analytics. */ });
+    const load = () => {
+      if (!current || store.getState().request !== request) return;
+      void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
+        catalogPage({ ...request.filters, offset, collection }, surface),
+      ).then(
+        ({ products, nextOffset, mode, total }) => {
+          if (current && store.getState().request === request && mode && offset === 0) {
+            void import('@acme/analytics/client').then(({ analytics }) => {
+              if (current && store.getState().request === request) {
+                analytics.capture('product_searched', { result_count: products.length, filtered: !!categoryId, engine: mode });
+              }
+            }).catch(() => { /* Search does not depend on analytics. */ });
+          }
+          if (current && store.getState().request === request) store.setState(({ page: previous }) => {
+            const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.content.handle, product]));
+            return { page: { products: [...entries.values()], nextOffset, mode, total, status: 'ready' } };
+          });
+        },
+        () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
+      );
+    };
+    if (request === serverRequest.current) {
+      // Cached server data paints immediately. Refresh in the background only
+      // after the first-screen image work has had time to start.
+      let idle: number | undefined;
+      const timer = setTimeout(() => {
+        if (typeof globalThis.requestIdleCallback === 'function') {
+          idle = globalThis.requestIdleCallback(load, { timeout: 1500 });
+        } else {
+          load();
         }
-        if (current && store.getState().request === request) store.setState(({ page: previous }) => {
-          const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.content.handle, product]));
-          return { page: { products: [...entries.values()], nextOffset, mode, total, status: 'ready' } };
-        });
-      },
-      () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
-    );
+      }, 2500);
+      return () => {
+        current = false;
+        clearTimeout(timer);
+        if (idle !== undefined) globalThis.cancelIdleCallback(idle);
+      };
+    }
+    load();
     return () => { current = false; };
   }, [collection, request, store]);
 

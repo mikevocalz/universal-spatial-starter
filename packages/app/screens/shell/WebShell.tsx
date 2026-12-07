@@ -39,9 +39,11 @@ function markConsentDock(node: unknown) {
   if (node instanceof HTMLElement) node.setAttribute('data-consent-dock-ready', 'true');
 }
 
+// Full Home and catalog payloads are costly. Keep the shell links interactive
+// without silently fetching other pages alongside the current route.
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
-    <Link href="/home" aria-label={navigationCopy.brandLink} className={focus}>
+    <Link href="/home" prefetch={false} aria-label={navigationCopy.brandLink} className={focus}>
       {footer ? <Text className="font-display font-bold leading-none tracking-wider text-text text-4xl md:text-6xl">{navigationCopy.brand}</Text> :
         <Svg aria-hidden="true" width={138} height={24} viewBox="0 0 5838 1000" className="block text-text md:h-[30px] md:w-[173px]" fill="currentColor">
           <SvgPath d="M21 800 362 113H556L897 800H709L649 676H258L198 800ZM321 543H586L513 386Q509 376 500 356Q491 336 483 315Q474 294 467 277Q460 260 458 256H450Q442 276 431 301Q420 326 411 349Q401 373 394 387ZM1296 800V259H993V113H1770V259H1468V800ZM1938 800V113H2642V249H2111V384H2580V518H2111V663H2650V800ZM2853 800V113H3026V654H3464V800ZM3633 800V113H3806V800ZM4040 800V113H4744V249H4213V384H4682V518H4213V663H4752V800ZM4955 800V113H5510Q5584 113 5632 143Q5679 173 5703 222Q5727 271 5727 331Q5727 393 5695 447Q5664 500 5600 531L5743 800H5549L5428 562H5128V800ZM5128 426H5459Q5501 426 5525 400Q5550 375 5550 335Q5550 307 5539 288Q5528 269 5508 259Q5488 249 5459 249H5128Z" />
@@ -55,7 +57,7 @@ function Utility({ entry, current, count }: { entry: NavEntry; current: boolean;
   const isBag = entry.id === 'bag';
   const label = isBag ? count === 0 ? navigationCopy.bagEmpty : count === 1 ? navigationCopy.bagOne : navigationCopy.bagMany(count) : entry.label;
   return (
-    <Link href={entry.path} aria-label={label} aria-current={current ? 'page' : undefined} className={`relative flex text-text ${iconControl} ${entry.id === 'wishlist' || entry.id === 'account' ? 'hidden md:flex' : ''}`}>
+    <Link href={entry.path} prefetch={false} aria-label={label} aria-current={current ? 'page' : undefined} className={`relative flex text-text ${iconControl} ${entry.id === 'wishlist' || entry.id === 'account' ? 'hidden md:flex' : ''}`}>
       {Glyph ? <Glyph size={21} strokeWidth={1.6} aria-hidden /> : null}
       {/* Badge's inverse xs face, drawn here: the kit Badge brings Kinetrell's GSAP runtime into every route's first load. */}
       {isBag && count > 0 ? <Text aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-sm border border-text bg-text px-1 text-center font-sans text-xs font-semibold tabular-nums text-text-inverse">{count}</Text> : null}
@@ -77,7 +79,7 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
             {model.footer.map(({ title, entries }) => (
               <Nav key={title} aria-label={title} className="gap-2">
                 <H2 className="my-0 pb-1 font-display text-sm font-semibold text-text">{title}</H2>
-                {entries.map((entry) => <Link href={entry.path} key={entry.id} className={`min-h-8 self-start rounded-xs py-1 font-sans text-sm text-text-muted underline-offset-4 hover:text-text hover:underline ${focus}`}>{entry.label}</Link>)}
+                {entries.map((entry) => <Link href={entry.path} prefetch={false} key={entry.id} className={`min-h-8 self-start rounded-xs py-1 font-sans text-sm text-text-muted underline-offset-4 hover:text-text hover:underline ${focus}`}>{entry.label}</Link>)}
               </Nav>
             ))}
           </View>
@@ -138,7 +140,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
               </View>
             </View>
             <Nav aria-label="Main navigation" className="hidden flex-row items-center lg:flex lg:gap-6 xl:gap-9">
-              {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
+              {model.primary.map((entry) => <Link key={entry.id} href={entry.path} prefetch={false} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
             </Nav>
             <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
               {model.utilities.map((entry) => entry.id === 'search' ? <Pressable key={entry.id} role="button" aria-label="Search" aria-haspopup="dialog" aria-expanded={searchOpen} onPress={() => drawer.setState({ search: true })} className={iconControl}><Search size={21} strokeWidth={1.6} aria-hidden /></Pressable> : <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
@@ -165,7 +167,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
               <Pressable role="button" aria-label={navigationCopy.closeMenu} onPress={() => setMenu(false)} className={iconControl}><X size={22} aria-hidden /></Pressable>
             </View>
             <Nav aria-label="Main navigation" className="gap-1">
-              {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
+              {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} prefetch={false} aria-current={current === entry.id ? 'page' : undefined} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
               {menu && adminHref ? <WebAdminEntry href={adminHref} mobile /> : null}
             </Nav>
           </WebView>
