@@ -276,6 +276,7 @@ export function ConsultationsScreen() {
   const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
   const bookingRevision = useRef(0);
   const mine = bookings?.slots;
+  const firstBooking = mine?.[0];
   const calendarEntries = appointmentCounts(mine ?? []);
   const visibleSlots = selectedDay === undefined ? (mine ?? []) : appointmentsOnDay(mine ?? [], selectedDay);
 
@@ -334,9 +335,9 @@ export function ConsultationsScreen() {
           <BookingRow key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
         )) : null}
       </View>
-      {mine !== undefined && mine.length > 0 ? (
+      {firstBooking ? (
         <View className="gap-3">
-          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(mine[0]?.startsAt ?? Date.now()))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
+          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(firstBooking.startsAt))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
           <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
           {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
         </View>
