@@ -96,7 +96,7 @@ export function JournalIndex({ stories }: { stories: readonly ArticleData[] }) {
         {!!(lead.deck || lead.excerpt) && <Paragraph className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-secondary lg:text-lg">{lead.deck || lead.excerpt}</Paragraph>}
         <Byline authors={lead.authors} />
         <PublishedLine story={lead} />
-        <Link href={`/blog/${lead.slug}`} className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}>Read the story <Text aria-hidden="true">→</Text></Link>
+        <Link href={`/blog/${lead.slug}`} className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}>Read the story <Text aria-hidden={true}>→</Text></Link>
       </View>
     </Article> : <Paragraph className="font-sans text-text-secondary">No stories have been published yet.</Paragraph>}
     <Stories stories={rest} />
@@ -120,7 +120,7 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
   const contents = story.body.flatMap((section, index) => section.heading ? [{ title: section.heading, id: `journal-section-${index + 1}` }] : []);
   return <LocalizedArticle className={`${page} space-y-8 md:space-y-12`} lang={story.language}>
     <Header className="mx-auto w-full max-w-4xl space-y-5 text-left sm:text-center md:space-y-7">
-      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden="true">←</Text> Atelier Journal</Link>
+      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> Atelier Journal</Link>
       <Heading className={title}>{story.title}</Heading>
       {!!story.deck && <Paragraph className="mx-auto my-0 max-w-2xl text-pretty font-sans text-lg leading-relaxed text-text-secondary md:text-2xl">{story.deck}</Paragraph>}
       <View className="flex flex-col flex-wrap gap-x-7 gap-y-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-center">
@@ -149,7 +149,7 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
           {story.authors.map(author => author.bio ? <Paragraph key={author.slug} className="my-0 whitespace-pre-line font-sans text-base leading-relaxed text-text-secondary">{author.bio}</Paragraph> : null)}
         </Section>
         {thread && <Discussion thread={thread}/>}
-        <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}><Text aria-hidden="true">←</Text> All stories</Link>
+        <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> All stories</Link>
       </View>
     </View>
   </LocalizedArticle>;
@@ -157,7 +157,7 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
 export function JournalAuthor({ author, stories }: { author: AuthorData; stories: readonly ArticleData[] }) {
   return <Section className={`${page} space-y-10`}>
     <Header className="space-y-5">
-      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden="true">←</Text> Atelier Journal</Link>
+      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> Atelier Journal</Link>
       <View className="flex flex-wrap items-center gap-4 sm:gap-6">
         <AuthorMark author={author} large />
         <View className="min-w-0 space-y-1">
