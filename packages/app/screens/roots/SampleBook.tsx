@@ -14,7 +14,7 @@ import { Photo } from '@acme/ui/Photo';
 import { homeCopy } from '../../storefront/copy/home';
 import { MATERIALS, type Material, type MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
-import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
+import { HomeBentoMotion, HomeChapter, HomeChapterBackdrop, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, matchesHomeMaterial, type HomeOffer, type HomeView } from './home-model';
 import { CONTROL_BASE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
 
@@ -289,48 +289,54 @@ export function SampleBook({ home }: { home: HomeView }) {
     <View className="w-full">
       <Cover home={home} pages={pages} store={picker} />
       <Book pages={pages} store={picker} />
-      {image ? <HomeEditorialMotion className="aspect-[3/2] w-full overflow-hidden rounded-surface md:aspect-[21/9]"><Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" /></HomeEditorialMotion> : null}
-      <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
-        {collection ? (
-          <HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion>
-        ) : null}
-        <Section aria-labelledby="atelier-featured-heading" className="gap-6">
-          <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
-            <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
-              {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
-            </H2>
-            {active ? <Pressable role="button" onPress={() => { setSelected(null); writeUrl(null); }} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text></Pressable> : null}
-          </View>
-          <HomeMaterialMotion selection={active?.id ?? null}>
-            <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
-              {cards.map((product) => {
-                const offer = home.offers.get(product.handle);
-                const price = offer?.priceFrom;
-                const image = (active && offer?.photos?.[active.id]) || product.image;
-                return (
-                  <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
-                    <Link href={productHref(product.handle, active?.id ?? null)}>
-                      <View className="group gap-3">
-                        {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
-                        <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
-                        <View className="flex-row flex-wrap justify-between gap-2">
-                          <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
-                          {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
-                        </View>
+      <HomeChapterBackdrop>
+        {image ? <HomeChapter tone="walnut"><HomeEditorialMotion className="aspect-[3/2] w-full overflow-hidden rounded-surface md:aspect-[21/9]"><Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" /></HomeEditorialMotion></HomeChapter> : null}
+        <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
+          {collection ? (
+            <HomeChapter tone="linen"><HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion></HomeChapter>
+          ) : null}
+          <HomeChapter tone="walnut">
+            <Section aria-labelledby="atelier-featured-heading" className="gap-6">
+              <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
+                <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
+                  {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
+                </H2>
+                {active ? <Pressable role="button" onPress={() => { setSelected(null); writeUrl(null); }} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text></Pressable> : null}
+              </View>
+              <HomeMaterialMotion selection={active?.id ?? null}>
+                <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
+                  {cards.map((product) => {
+                    const offer = home.offers.get(product.handle);
+                    const price = offer?.priceFrom;
+                    const image = (active && offer?.photos?.[active.id]) || product.image;
+                    return (
+                      <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
+                        <Link href={productHref(product.handle, active?.id ?? null)}>
+                          <View className="group gap-3">
+                            {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
+                            <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
+                            <View className="flex-row flex-wrap justify-between gap-2">
+                              <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
+                              {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
+                            </View>
+                          </View>
+                        </Link>
                       </View>
-                    </Link>
-                  </View>
-                );
-              })}
-            </View>
-          </HomeMaterialMotion>
-        </Section>
-        {afterHero.filter((section) => section.key !== collection?.key).map((section) => (
-          section.kind === 'bento' && section.register === 'B1'
-            ? <HomeBentoMotion key={section.key}><SectionList sections={[section]} /></HomeBentoMotion>
-            : <SectionList key={section.key} sections={[section]} />
-        ))}
-      </View>
+                    );
+                  })}
+                </View>
+              </HomeMaterialMotion>
+            </Section>
+          </HomeChapter>
+          {afterHero.filter((section) => section.key !== collection?.key).map((section, index) => (
+            <HomeChapter key={section.key} tone={index % 2 === 0 ? 'linen' : 'paper'}>
+              {section.kind === 'bento' && section.register === 'B1'
+                ? <HomeBentoMotion><SectionList sections={[section]} /></HomeBentoMotion>
+                : <SectionList sections={[section]} />}
+            </HomeChapter>
+          ))}
+        </View>
+      </HomeChapterBackdrop>
     </View>
   );
 }

@@ -45,7 +45,7 @@ export function ForgotPasswordScreen() {
   return (
     <AuthPage title={forgotPasswordCopy.title}>
       {/* One section whose live region stays mounted, so the sent message is announced. */}
-      <AuthSection id="forgot-password" heading={sentTo ? forgotPasswordCopy.sentHeading : forgotPasswordCopy.heading} body={sentTo ? undefined : forgotPasswordCopy.body}>
+      <AuthSection lead id="forgot-password" heading={sentTo ? forgotPasswordCopy.sentHeading : forgotPasswordCopy.heading} body={sentTo ? undefined : forgotPasswordCopy.body}>
         <LiveStatus>{sentTo ? <Banner tone="success" title={forgotPasswordCopy.sentBody(sentTo)} /> : null}</LiveStatus>
         {sentTo ? null : (
           <View className="gap-5">

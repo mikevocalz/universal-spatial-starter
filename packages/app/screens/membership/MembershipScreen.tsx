@@ -3,10 +3,10 @@
 // Out of the React Compiler: this renders a few times per visit, and its memo
 // caches added about a quarter to this file in the iOS bundle, which is at its
 // budget (docs/perf/budgets.json, ADR 0014).
-import { Platform } from 'react-native';
+import { atelierDemo } from '../../storefront/demo-mode';
 import { Banner, useInstanceStore, useStore } from '@acme/ui';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import type { EntitlementView } from '@acme/entitlements';
 import { useEntitlementAccess, useEntitlementsStore, useMembership } from '@acme/entitlements/react';
 import { formatMembershipDate, membershipCopy as copy } from '../../copy/membership';
@@ -20,6 +20,8 @@ function statusText(view: EntitlementView): { heading: string; body: string | nu
   const until = date(view.expiresAt) ?? '';
   switch (view.state) {
     case 'active':
+      if (atelierDemo && view.isSandbox && !view.store) return { heading: 'Your demo Studio+ membership is active', body: view.expiresAt ? 'Access ends on ' + until + '. No renewal or charge.' : null };
+      if (view.store === 'promotional') return { heading: copy.gift.heading, body: copy.gift.body };
       return { heading: copy.status.active.heading, body: view.expiresAt ? copy.status.active.renews(until) : null };
     case 'grace_period':
       return { heading: copy.status.grace_period.heading, body: copy.status.grace_period.body(until) };
@@ -36,10 +38,10 @@ function statusText(view: EntitlementView): { heading: string; body: string | nu
 
 function details(view: EntitlementView): DetailRow[] {
   const rows: DetailRow[] = [{ key: 'plan', label: copy.details.plan, value: PLAN.name }];
-  if (view.store) rows.push({ key: 'store', label: copy.details.billed, value: copy.details.stores[view.store] ?? copy.details.stores.other ?? '' });
+  if (view.store) rows.push({ key: 'store', label: view.store === 'promotional' ? copy.gift.access : copy.details.billed, value: copy.details.stores[view.store] ?? copy.details.stores.other ?? '' });
   if (view.expiresAt !== null) {
     const label =
-      view.state === 'expired' || view.state === 'billing_issue' ? copy.details.ended : view.state === 'active' || view.state === 'grace_period' ? copy.details.renews : copy.details.ends;
+      view.state === 'expired' || view.state === 'billing_issue' ? copy.details.ended : (view.state === 'active' || view.state === 'grace_period') && view.willRenew ? copy.details.renews : copy.details.ends;
     rows.push({ key: 'date', label, value: formatMembershipDate(view.expiresAt) });
   }
   if (view.isSandbox) rows.push({ key: 'env', label: copy.details.environment, value: copy.details.environmentSandbox });
@@ -68,10 +70,11 @@ export function MembershipScreen() {
 
   const surface = capabilities?.surface;
   const headset = surface === 'xr_account_only';
-  const unconfigured = billingStatus === 'unconfigured' || billingStatus === 'error' || surface === 'none';
+  const billingUnavailable = billingStatus === 'unconfigured' || billingStatus === 'error' || surface === 'none';
+  const unconfigured = !atelierDemo && billingUnavailable && view.state === 'none';
   const checking = view.source === 'none' && (billingStatus === 'configuring' || serverPhase === 'loading');
   const member = view.state !== 'none' && view.state !== 'expired';
-  const canManage = !headset && !unconfigured && (capabilities?.customerCenter || capabilities?.customerInfo);
+  const canManage = view.store !== 'promotional' && !headset && !billingUnavailable && (capabilities?.customerCenter || capabilities?.customerInfo);
   const storeKind = storeKindForView(view, storeKindForSurface(surface));
   const { heading, body } = statusText(view);
 
@@ -88,8 +91,7 @@ export function MembershipScreen() {
   const plansHref = entryPath('account-membership-plans');
 
   return (
-    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{copy.title}</H1> : null}
+    <StorefrontSectionPage title={copy.title} wide>
 
       {view.state === 'billing_issue' || view.state === 'grace_period' ? (
         <Banner
@@ -107,8 +109,8 @@ export function MembershipScreen() {
         </H2>
         {unconfigured ? (
           <>
-            <P className="my-0 font-sans text-lg text-text-secondary">{copy.unconfigured.body}</P>
-            {/* Billing being off is no reason to hide what the plan adds. */}
+            <P className="my-0 font-sans text-lg text-text-secondary">{signedIn ? copy.unconfigured.memberBody : copy.unconfigured.body}</P>
+            {!signedIn ? signIn ? <ActionButton label={copy.signedOut.action} onPress={signIn} /> : <ActionLink href={entryPath('sign-in') + '?from=membership'} label={copy.signedOut.action} /> : null}
             <ActionLink href={entryPath('account-membership-plans')} label={copy.actions.seePlans} variant="secondary" />
           </>
         ) : checking ? (
@@ -126,7 +128,8 @@ export function MembershipScreen() {
 
         {!unconfigured && !checking ? (
           <View className="flex-row flex-wrap items-center gap-4 pt-2">
-            {!member && !headset && capabilities?.purchase ? (
+            {view.active ? <ActionLink href={entryPath('spaces')} label={copy.actions.openStudio} /> : null}
+            {!member && !headset && (atelierDemo || capabilities?.purchase) ? (
               <ActionLink href={plansHref} label={view.state === 'expired' ? copy.status.expired.action : copy.actions.seePlans} />
             ) : null}
             {view.state === 'cancelled_active_until' && canManage ? (
@@ -139,7 +142,7 @@ export function MembershipScreen() {
               <ActionButton variant="quiet" label={copy.actions.restore} busy={restorePhase === 'restoring'} busyLabel={copy.restore.restoring} onPress={() => void restore()} />
             ) : null}
             {!signedIn ? (
-              signIn ? <ActionButton variant="quiet" label={copy.signedOut.action} onPress={signIn} /> : <ActionLink href={entryPath('sign-in')} label={copy.signedOut.action} variant="secondary" />
+              signIn ? <ActionButton variant="quiet" label={copy.signedOut.action} onPress={signIn} /> : <ActionLink href={entryPath('sign-in') + '?from=membership'} label={copy.signedOut.action} variant="secondary" />
             ) : null}
             {serverPhase === 'error' ? <ActionButton variant="quiet" label={copy.actions.tryAgain} onPress={() => void refreshServer()} /> : null}
           </View>
@@ -151,6 +154,6 @@ export function MembershipScreen() {
       </Section>
 
       {!member && !unconfigured && !checking ? <PlanComparison /> : null}
-    </StorefrontPage>
+    </StorefrontSectionPage>
   );
 }

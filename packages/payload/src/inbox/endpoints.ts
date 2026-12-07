@@ -91,7 +91,9 @@ export function pushToOtherSide(req: PayloadRequest, thread: Doc, fromSide: 'cus
 
 /** The advisor of `role` with the fewest open threads, or `undefined` when there is none. */
 async function leastBusyAdvisor(req: PayloadRequest, role: (typeof ADVISOR_ROLES)[number]): Promise<number | string | undefined> {
-  const advisors = await req.payload.find({ collection: 'users', where: { role: { equals: role } }, limit: 50, depth: 0, overrideAccess: true, req });
+  const advisors = await req.payload.find({ collection: 'users', where: { and: [
+    { role: { equals: role } }, { email: { not_in: ['design-consultations@atelier.example.invalid', 'sales-consultations@atelier.example.invalid'] } },
+  ] }, limit: 50, depth: 0, overrideAccess: true, req });
   let best: { id: number | string; open: number } | undefined;
   for (const advisor of advisors.docs) {
     const { totalDocs } = await req.payload.count({ collection: 'conversations', where: { and: [{ staff: { equals: advisor.id } }, { status: { equals: 'open' } }] }, overrideAccess: true, req });

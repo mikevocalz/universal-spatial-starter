@@ -6,6 +6,8 @@
 // no published Payload document, or Payload did not answer
 // (apps/medusa/src/modules/payload/service.ts `list`); the page then falls
 // back to Medusa's own title, description and images.
+import { atelierDemo } from './demo-mode.ts';
+import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import { readMaterialMappings, type MaterialMapping } from '@acme/commerce/storefront/spatial';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { imageRef, productView, type ImageRef, type ProductView, type Surface } from '../content/model.ts';
@@ -120,6 +122,8 @@ export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail 
   const content = productView(doc, surface);
   if (!content) return null;
   const rows = (input: unknown): Doc[] => Array.isArray(input) ? input.filter(isDoc) : [];
+  const seed = atelierDemo ? SEED_PRODUCTS.find((p) => p.slug === content.handle) : null;
+  const demoPrice: Money | null = seed ? { amount: seed.priceFromUSDCents, currency: 'USD' } : null;
   const optionRows = rows(doc.options);
   const optionsById = new Map(optionRows.map((option) => [String(option.id), text(option.medusaId)]));
   const variants: VariantView[] = rows(doc.variants).filter((row) => text(row.medusaId)).map((row) => {
@@ -132,7 +136,7 @@ export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail 
       picks[id] = text(value.value);
       if (text(value.medusaId)) ids.push(text(value.medusaId));
     }
-    return { id: text(row.medusaId), title: text(row.title), options: picks, optionValueIds: ids, price: null, stock: null, available: false };
+    return { id: text(row.medusaId), title: text(row.title), options: picks, optionValueIds: ids, price: demoPrice, stock: null, available: demoPrice !== null };
   });
   const labels = valueLabels(doc);
   const options = optionRows.map((row) => {
@@ -140,9 +144,18 @@ export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail 
     const values = [...new Set(variants.map((variant) => variant.options[id]).filter((value): value is string => Boolean(value)))];
     return { id, title: text(row.title), values: values.map((value) => ({ value, label: labels.get(value)?.label ?? value, swatch: labels.get(value)?.swatch ?? null })) };
   }).filter((option) => option.values.length > 0);
+  if (seed && demoPrice && variants.length === 0) {
+    const finishes = seed.materialOptions;
+    const values = finishes.map(value => ({ value, label: value.replaceAll('-', ' '), swatch: null }));
+    options.push({ id: 'demo-finish', title: 'Finish', values });
+    for (const finish of finishes) variants.push({
+      id: 'demo:' + seed.slug + ':' + finish, title: finish, options: { 'demo-finish': finish },
+      optionValueIds: [], price: demoPrice, stock: null, available: true,
+    });
+  }
   return {
-    id: text(doc.medusaId), contentSource: 'payload', catalogOnly: true, content: withCatalogPhotography(content, surface), options, variants,
-    priceFrom: null, materialMappings: readMaterialMappings(doc), galleryEntries: galleryEntries(doc),
+    id: text(doc.medusaId), contentSource: 'payload', catalogOnly: demoPrice === null, content: withCatalogPhotography(content, surface), options, variants,
+    priceFrom: demoPrice, materialMappings: readMaterialMappings(doc), galleryEntries: galleryEntries(doc),
   };
 }
 

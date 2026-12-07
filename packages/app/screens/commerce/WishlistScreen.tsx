@@ -1,7 +1,11 @@
 'use client';
+'use no memo';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { commerceConfig } from '../../storefront/commerce-env';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
+import { useBusinessModule } from '../../business/modules-context';
+import { usesMedusaCatalog } from '../../storefront/commerce-env';
 import { imageRef } from '../../content/model';
 import { contentOrigin } from '../../content/origin';
 import { catalogProductDetail, productDetail, type ProductDetail } from '../../storefront/product-detail';
@@ -22,7 +26,7 @@ export type SavedProduct = ProductDetail & { thumbnailFallback?: boolean };
 async function savedProducts(ids: string[]): Promise<SavedProduct[]> {
   if (!ids.length) return [];
   const surface = Platform.OS === 'web' ? 'web' : 'app';
-  if (commerceConfig().publishableKey) {
+  if (usesMedusaCatalog()) {
     const found = await (await commerceClient()).products.byIds(ids);
     return found.map((item) => {
       const detail = productDetail(item, surface);
@@ -80,18 +84,20 @@ export function WishlistScreen() {
     };
   }, [status, key, attempt, store]);
 
+  const showroom = useBusinessModule('showroom');
   const title = Platform.OS === 'web' ? wishlistCopy.webTitle : wishlistCopy.title;
   if (session.isPending) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
   if (!signedIn || status === 'signed-out') {
     return (
-      <CommercePage title={title}>
+      <StorefrontSectionPage title={title}
+        cover={showroom ? <StorefrontSectionPhoto asset="products/form-lounge-chair-lifestyle" /> : undefined}>
         <EmptyState
           titleLevel={2}
           title={wishlistCopy.signedOutHeading}
           description={wishlistCopy.signedOutBody}
           action={<LinkButton href={entryPath('sign-in')} title={wishlistCopy.signIn} />}
         />
-      </CommercePage>
+      </StorefrontSectionPage>
     );
   }
   if ((status === 'error' || failed) && !products) {

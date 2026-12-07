@@ -1,6 +1,7 @@
 'use client';
 import { useId, type ComponentPropsWithRef } from 'react';
-import { Input, Textarea as DomTextarea, Button as DomButton, Text } from './html/elements.web';
+import { Input, Textarea as DomTextarea, Button as DomButton, Text, View as FieldWrap } from './html/elements.web';
+import { DirectionIcon } from './html/direction-icon.web';
 import { SelectBase } from './html/dom.web';
 import { FormField, type HostFormFieldProps } from './FormField.host';
 
@@ -43,7 +44,7 @@ export function Select({ id: suppliedId, label, error, hint, required, className
   const entries = options.some(option => option.value === current) ? options : [{ value: current, label: current || 'Select an option', disabled: true }, ...options];
   const described = [error && !errorSlot ? id + '-error' : undefined, hint && !descriptionSlot ? id + '-hint' : undefined].filter(Boolean).join(' ') || undefined;
   return <FormField id={id} label={label} error={error} hint={hint} required={required} className={className} labelSlot={labelSlot} errorSlot={errorSlot} descriptionSlot={descriptionSlot} beforeInput={beforeInput} afterInput={afterInput}>
-    <SelectBase id={id} name={name} className="acme-control" value={current} options={entries} required={required} disabled={disabled || readOnly} aria-invalid={Boolean(error)} aria-describedby={described} onValueChange={onValueChange} />
+    <FieldWrap className="acme-select-wrap"><SelectBase id={id} name={name} className="acme-control" value={current} options={entries} required={required} disabled={disabled || readOnly} aria-invalid={Boolean(error)} aria-describedby={described} onValueChange={onValueChange} /><DirectionIcon direction="down" className="acme-select-glyph" /></FieldWrap>
   </FormField>;
 }
 

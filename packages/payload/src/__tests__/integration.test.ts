@@ -923,6 +923,47 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       return { response, body: (await response.json()) as { userId: string; checkedAt: string; entitlements: Record<string, Record<string, unknown>> } };
     }
 
+    it('activates demo Studio+ only for the signed-in account on a demo host', async () => {
+      const before = process.env.ATELIER_DEMO_STORE;
+      const previousSandbox = process.env.REVENUECAT_ALLOW_SANDBOX;
+      const { demoDb } = await import('../demo/db.ts');
+      const { readFile } = await import('node:fs/promises');
+      await demoDb().query(await readFile(new URL('../demo/schema.sql', import.meta.url), 'utf8'));
+      const { jar } = await customer('studio-demo-order@example.com');
+      const enroll = (session?: Jar) => call('/payload-api/entitlements/demo-enrollment', {
+        method: 'POST', headers: { 'x-atelier-demo': 'studio-plus' }, ...(session ? { jar: session } : {}),
+      });
+      try {
+        process.env.ATELIER_DEMO_STORE = 'false';
+        assert.equal((await enroll(jar)).status, 404);
+        process.env.ATELIER_DEMO_STORE = 'true';
+        assert.equal((await enroll()).status, 401);
+        assert.equal((await enroll(jar)).status, 204);
+        const first = (await me(jar)).body.entitlements.studio_plus!;
+        assert.equal(first.active, true);
+        assert.equal(first.environment, 'sandbox');
+        assert.equal(first.willRenew, false);
+        assert.equal((await enroll(jar)).status, 204);
+        assert.equal((await me(jar)).body.entitlements.studio_plus!.expiresAt, first.expiresAt);
+        const legacy = await customer('studio-demo-legacy@example.com');
+        const endsAt = day(100);
+        await payload.create({ collection: 'subscription-projections', overrideAccess: true, data: {
+          user: legacy.id, entitlementId: 'studio_plus', environment: 'sandbox', state: 'active',
+          productId: 'atelier_demo_year', periodEndsAt: endsAt, syncedAt: new Date().toISOString(),
+        } });
+        process.env.REVENUECAT_ALLOW_SANDBOX = 'false';
+        assert.equal((await me(legacy.jar)).body.entitlements.studio_plus!.expiresAt, endsAt);
+        process.env.ATELIER_DEMO_STORE = 'false';
+        assert.equal((await me(legacy.jar)).body.entitlements.studio_plus!.active, false);
+        assert.equal((await me(jar)).body.entitlements.studio_plus!.active, false);
+      } finally {
+        if (previousSandbox === undefined) delete process.env.REVENUECAT_ALLOW_SANDBOX;
+        else process.env.REVENUECAT_ALLOW_SANDBOX = previousSandbox;
+        if (before === undefined) delete process.env.ATELIER_DEMO_STORE;
+        else process.env.ATELIER_DEMO_STORE = before;
+      }
+    });
+
     it('refuses a RevenueCat webhook without the exact Authorization header and stores nothing', async () => {
       const body = rcEvent('INITIAL_PURCHASE', 1);
       const callsBefore = rc.calls;

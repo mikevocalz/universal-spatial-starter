@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useInstanceStore, useStore } from '@acme/ui';
-import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
+import { Button } from '@acme/ui/Button';
+import { H2, P, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
 import { CloseRoom } from '../screens/CloseRoom';
@@ -14,7 +15,7 @@ import { bagStore } from '../storefront/bag';
 import { initialChoice, rememberChoice, variantLabel } from '../storefront/picked-variant';
 import { variantFor, type ProductDetail, type VariantView } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
-import { ARGate, TrackingHint, primaryAction, secondaryAction, useARPhase } from './gate.native';
+import { ARGate, TrackingHint, useARPhase } from './gate.native';
 
 type Notice = { readonly tone: 'ok' | 'problem'; readonly text: string } | null;
 
@@ -83,7 +84,7 @@ function Controls({ product, variant, materialName, store, stage, ask }: {
   return (
     <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-24">
       <TrackingHint text={hint} />
-      <View className="gap-3 bg-surface-raised p-4">
+      <View className="gap-3 rounded-media border border-border bg-surface-raised p-4">
         <View className="gap-1">
           <Text className="font-display text-lg font-semibold text-text">{product.title}</Text>
           {materialName ? <Text className="font-sans text-base text-text-muted">{arCopy.material(materialName)}</Text> : null}
@@ -94,15 +95,9 @@ function Controls({ product, variant, materialName, store, stage, ask }: {
           </Text>
         ) : null}
         <View className="flex-row flex-wrap gap-3">
-          <Pressable role="button" disabled={busy || !canAdd} onPress={() => void addToBag()} className={`${primaryAction} ${busy || !canAdd ? 'opacity-50' : ''}`}>
-            <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.addToBag}</Text>
-          </Pressable>
-          <Pressable role="button" disabled={busy || !placed} onPress={() => void snapshot()} className={`${secondaryAction} ${busy || !placed ? 'opacity-50' : ''}`}>
-            <Text className="font-sans text-base font-semibold text-text">{arCopy.snapshot}</Text>
-          </Pressable>
-          <Pressable role="button" disabled={!placed} onPress={() => store.getState().reset()} className={`${secondaryAction} ${placed ? '' : 'opacity-50'}`}>
-            <Text className="font-sans text-base font-semibold text-text">{arCopy.placeAgain}</Text>
-          </Pressable>
+          <Button size="lg" variant="solid" title={arCopy.addToBag} disabled={busy || !canAdd} onPress={() => void addToBag()} />
+          <Button size="lg" variant="outline" title={arCopy.snapshot} disabled={busy || !placed} onPress={() => void snapshot()} />
+          <Button size="lg" variant="outline" title={arCopy.placeAgain} disabled={!placed} onPress={() => store.getState().reset()} />
         </View>
       </View>
     </View>

@@ -1,5 +1,6 @@
 'use client';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { atelierDemo } from '../../storefront/demo-mode';
 import { Linking } from 'react-native';
 import type { DigitalGrant, OrderPickup, OrderStatus, ReturnReason } from '@acme/commerce/storefront/client';
 import type { StoreOrder } from '@acme/commerce/storefront/types';
@@ -77,7 +78,12 @@ function statusTone(order: StoreOrder): StatusDotTone {
  * order with a status line; the detail opens on a status, date, total and
  * number strip; Track delivery shows the four-step tracker.
  */
-export function OrdersScreen({ mode, orderId }: { mode: OrdersMode; orderId?: string }) {
+const DemoOrderHistory = lazy(() => import('./DemoOrderHistory').then(m => ({ default: m.DemoOrderHistory })));
+
+export function OrdersScreen(props: { mode: OrdersMode; orderId?: string }) {
+  return atelierDemo ? <Suspense fallback={null}><DemoOrderHistory {...props} /></Suspense> : <MerchantOrders {...props} />;
+}
+function MerchantOrders({ mode, orderId }: { mode: OrdersMode; orderId?: string }) {
   const session = auth().useSession();
   const signedIn = session.user !== null;
   const userId = session.user?.id ?? null;

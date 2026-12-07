@@ -2,6 +2,7 @@
 import { Platform } from 'react-native';
 import { createCommerceSession, type CommerceSession } from '@acme/auth';
 import { auth, authOrigin } from '../account/auth-client';
+import { atelierDemo } from './demo-mode';
 import { commerceConfig } from './commerce-env';
 
 let session: CommerceSession | null = null;
@@ -11,8 +12,9 @@ let session: CommerceSession | null = null;
  * someone signs in, so a guest's bundle never carries the auth client for it.
  */
 export function commerceSession(): CommerceSession {
+  if (session) return session;
   const { baseUrl, publishableKey } = commerceConfig();
-  session ??= createCommerceSession({
+  const active = createCommerceSession({
     medusaURL: baseUrl,
     publishableKey,
     payloadURL: authOrigin(),
@@ -20,7 +22,9 @@ export function commerceSession(): CommerceSession {
     // Web sends the first-party Better Auth cookie; native sends the bearer token in sessionHeaders.
     credentials: Platform.OS === 'web' ? 'include' : 'omit',
   });
-  return session;
+  // Demo carts never sign in to Medusa. Reauthenticate each account-settings request.
+  if (!atelierDemo) session = active;
+  return active;
 }
 
 export async function customerToken(): Promise<string | null> {

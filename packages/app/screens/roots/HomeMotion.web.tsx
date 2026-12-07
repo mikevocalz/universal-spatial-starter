@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
 import { View } from '@acme/ui/tw';
+import { homeChapterReadingLine, homeChapterToneAt, type HomeChapterTone } from './home-chapter-tone';
 
 type Runtime = typeof import('./home-motion-kinetrell.web');
 type Playing = { revert(): void };
@@ -28,7 +29,7 @@ function useReducedMotion() {
 
 // React Native Web forwards dataSet to data-*; Expo's portable View type omits it.
 const MotionView: ComponentType<ComponentProps<typeof View> & {
-  dataSet?: { readonly atelierMotion: string };
+  dataSet?: { readonly atelierMotion?: string; readonly atelierChapter?: HomeChapterTone };
 }> = View;
 
 /**
@@ -119,4 +120,80 @@ export function HomeMaterialMotion({ children, selection }: { children: ReactNod
       {children}
     </MotionView>
   );
+}
+
+
+/** Only the backdrop moves. Chapter content, focus, and normal scroll stay put. */
+export function HomeChapterBackdrop({ children }: { children: ReactNode }) {
+  const backdrop = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const node = backdrop.current;
+    if (!node) return;
+    const chapters = Array.from(node.querySelectorAll<HTMLElement>('[data-atelier-chapter]'));
+    let tone = node.dataset.atelierTone ?? 'paper';
+    let frame = 0;
+    let revision = 0;
+    let stop: (() => void) | undefined;
+
+    function sync(animate: boolean) {
+      if (!node) return;
+      const scroller = document.scrollingElement;
+      const remainingScroll = scroller && scroller.scrollHeight > scroller.clientHeight
+        ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+        : Number.POSITIVE_INFINITY;
+      const next = homeChapterToneAt(
+        chapters.length,
+        (index) => chapters[index]!.getBoundingClientRect().top,
+        (index) => chapters[index]?.dataset.atelierChapter,
+        homeChapterReadingLine(window.innerHeight, remainingScroll),
+      );
+      if (next === tone) return;
+      const from = getComputedStyle(node).backgroundColor;
+      const version = ++revision;
+      stop?.();
+      stop = undefined;
+      node.style.removeProperty('background-color');
+      node.dataset.atelierTone = tone = next;
+      if (!animate || reduced) return;
+      const to = getComputedStyle(node).backgroundColor;
+      if (from === to) return;
+      node.style.backgroundColor = from;
+      void loadMotion().then(({ playChapterTone }) => {
+        if (version !== revision) return;
+        const tween = playChapterTone(node, to, () => node.style.removeProperty('background-color'));
+        stop = () => tween?.kill();
+      }).catch(() => {
+        if (version === revision) node.style.removeProperty('background-color');
+      });
+    }
+
+    const queue = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; sync(true); });
+    };
+    sync(false);
+    // Capture also covers a nested scrolling preview. Geometry reads are
+    // coalesced, with no React renders and no extra animation ticker.
+    window.addEventListener('scroll', queue, { passive: true, capture: true });
+    window.addEventListener('resize', queue);
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(queue);
+    chapters.forEach((chapter) => observer?.observe(chapter));
+    return () => {
+      ++revision;
+      stop?.();
+      node.style.removeProperty('background-color');
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue, true);
+      window.removeEventListener('resize', queue);
+      observer?.disconnect();
+    };
+  }, [reduced]);
+
+  return <View ref={backdrop as Ref<never>} className="atelier-chapter-backdrop relative w-full">{children}</View>;
+}
+
+export function HomeChapter({ children, tone }: { children: ReactNode; tone: HomeChapterTone }) {
+  return <MotionView className="w-full" dataSet={{ atelierChapter: tone }}>{children}</MotionView>;
 }

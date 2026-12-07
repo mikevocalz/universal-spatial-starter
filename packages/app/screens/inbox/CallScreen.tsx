@@ -43,7 +43,7 @@ export function CallScreen({ id }: { id: string }) {
   if (!signedIn) {
     return (
       <InboxPage title={callCopy.title}>
-        <SignedOutNotice id="call-signed-out" heading={consultationsCopy.signedOutHeading} action={consultationsCopy.signIn} />
+        <SignedOutNotice id="call-signed-out" href={'/account/sign-in?from=' + (/^\d+$/.test(id) ? 'call-' + id : 'consultations')} heading={consultationsCopy.signedOutHeading} action={consultationsCopy.signIn} />
       </InboxPage>
     );
   }
@@ -58,6 +58,7 @@ export function CallScreen({ id }: { id: string }) {
             {state.kind === 'error' ? <ErrorMessage message={state.message} /> : null}
             {state.kind === 'left' ? <P className="my-0 font-sans text-base text-text">{callCopy.left}</P> : null}
           </LiveStatus>
+          {state.kind === 'error' && <Link href="/inbox"><Text className={`min-h-11 font-sans text-base font-semibold ${LINK_TEXT}`}>Open Inbox</Text></Link>}
           <View className="flex-row flex-wrap items-center gap-4">
             <ActionButton
               title={state.kind === 'joining' ? callCopy.connecting : state.kind === 'left' ? callCopy.rejoin : consultationsCopy.join}

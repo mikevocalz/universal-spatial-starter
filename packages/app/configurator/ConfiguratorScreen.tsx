@@ -1,4 +1,5 @@
 'use client';
+import { StorefrontPage } from '../screens/StorefrontPage';
 import { useRouteFinish } from '../storefront/route-finish';
 import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
@@ -20,7 +21,6 @@ import { useRoomModel } from '../ar/use-room-model';
 import { XrViewLink } from '../screens/XrViewLink';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { ScrollView } from '@acme/ui/scroll-view';
 import { useBusinessModule } from '../business/modules-context';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/photo-source';
@@ -238,8 +238,8 @@ export function ConfiguratorScreen({ handle, requested }: { handle: string; requ
   else if (load.state === 'error') body = <LoadFailed onRetry={retry} />;
   else body = <PageSkeleton />;
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {body}
-    </ScrollView>
+    </StorefrontPage>
   );
 }

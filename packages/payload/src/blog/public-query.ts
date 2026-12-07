@@ -20,7 +20,7 @@ export async function listJournalPosts(payload: Payload, now: Date, filter: { sl
     sort:['-publishedAt','-id'],
     where:{ and },
     select:{ _status:true, slug:true, title:true, language:true, publishedAt:true, contentModifiedAt:true,
-      authors:true, sections:true, deck:true, excerpt:true },
+      authors:true, cover:true, sections:true, deck:true, excerpt:true },
   });
   return result.docs.flatMap(row => {
     const story = projectJournalArticle(row, now);

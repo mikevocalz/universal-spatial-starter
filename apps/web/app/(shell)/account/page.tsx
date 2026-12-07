@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { accountCopy } from '@acme/app/copy/account';
-import { AccountScreen } from '@acme/app/screens/account/AccountScreen';
+import { AccountEntry } from './AccountEntry';
 
 import { SquareAccountEntryLazy } from './square/SquareAccountEntryLazy';
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: accountCopy.title };
 export default function Page() {
   return (
     <Suspense>
-      <AccountScreen />
+      <AccountEntry />
       <SquareAccountEntryLazy />
     </Suspense>
   );

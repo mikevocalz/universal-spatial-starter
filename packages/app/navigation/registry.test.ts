@@ -37,7 +37,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]', '/customers/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans', '/account/square',
-    '/account/privacy',
+    '/legal/terms', '/legal/privacy', '/account/privacy', '/collections/[slug]',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call', '/pos',
   ]);
@@ -53,7 +53,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   }
   for (const entry of live.filter((e) => !e.flag)) {
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'pos';
-    const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
+    const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author', 'terms-of-use', 'privacy-policy'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
 });
@@ -122,7 +122,7 @@ test('the spec destinations are listed on the right surfaces, in order', () => {
   assert.deepEqual(on('action'), ['Search']);
   const group = (id: string) => NAV_REGISTRY.filter((entry) => 'group' in entry && entry.group === id).map((entry) => entry.label);
   assert.deepEqual(group('shopping'), ['My orders', 'Track delivery', 'Returns and exchanges', 'Material samples', 'Recently viewed']);
-  assert.deepEqual(group('design'), ['Consultations', 'My quotes', 'Store locator', 'Studio+']);
+  assert.deepEqual(group('design'), ['Video consultations', 'My quotes', 'Store locator', 'Studio+']);
   assert.deepEqual(group('customer'), ['Account', 'Inbox', 'Gift cards', 'Customer care', 'Settings']);
   assert.deepEqual(DRAWER_GROUPS.map((g) => g.id), ['shopping', 'design', 'customer', 'labs']);
 });
@@ -262,7 +262,7 @@ test('admin route is a signed-in administrator-only native workspace outside the
   }
 });
 
-test('Journal reading routes stay web-only and do not expose navigation before launch', () => {
+test('Journal articles and author pages use the web reading routes', () => {
   const journal = NAV_REGISTRY.filter(entry => entry.path === '/blog' || entry.path.startsWith('/blog/'));
   assert.equal(journal.length, 3);
   for (const entry of journal) {

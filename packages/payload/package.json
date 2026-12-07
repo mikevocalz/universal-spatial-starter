@@ -5,6 +5,9 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./demo/consultations": "./src/demo/consultations.ts",
+    "./demo/account": "./src/demo/account.ts",
+    "./demo/orders": "./src/demo/orders.ts",
     "./storefront/published": "./src/storefront/published.ts",
     "./admin-theme.css": "./src/admin/admin-theme.css",
     "./config": "./src/payload.config.ts",
@@ -35,6 +38,7 @@
     "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types",
     "reconcile:entitlements": "node src/scripts/reconcile-entitlements.ts",
     "test:square": "node --test --test-concurrency=1 'src/auth/square/*.test.ts' 'src/square-host/*.test.ts'",
+    "seed:journal": "node src/seed/journal-cli.ts",
     "migrate:journal": "node src/scripts/migrate-journal.ts",
     "migrate:square-host": "node src/scripts/migrate-square-host.ts"
   },

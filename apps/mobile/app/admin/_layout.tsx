@@ -14,14 +14,14 @@ type Result = { principalId: string; overview: AdminOverview | null };
 function AdminDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
   const selected = props.state.routeNames[props.state.index];
-  const select = (name: 'index' | 'customers' | 'products') => {
+  const select = (name: 'index' | 'customers' | 'products' | 'orders') => {
     props.navigation.navigate(name);
     props.navigation.closeDrawer();
   };
   return (
     <DrawerContentScrollView {...props}>
       <View className="gap-1 px-3 py-4">
-        {([['index', 'Overview'], ['products', 'Products'], ['customers', 'Customers']] as const).map(([name, label]) => (
+        {([['index', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['customers', 'Customers']] as const).map(([name, label]) => (
           <Pressable key={name} role="button" accessibilityState={{ selected: selected === name }}
             className={`min-h-11 justify-center rounded-control px-4 ${selected === name ? 'bg-cta' : 'bg-surface'}`}
             onPress={() => select(name)}>
@@ -103,6 +103,7 @@ export default function AdminLayout() {
       <AdminPrincipalContext value={result.principalId}>
         <Drawer drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
           <Drawer.Screen name="index" options={{ title: 'Atelier Admin' }} />
+          <Drawer.Screen name="orders" options={{ title: 'Orders' }} />
           <Drawer.Screen name="products" options={{ title: 'Products' }} />
           <Drawer.Screen name="customers" options={{ title: 'Customers' }} />
         </Drawer>

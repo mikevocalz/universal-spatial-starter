@@ -1,6 +1,7 @@
 'use client';
+import { authContinuation, withContinuation, webReturnPath } from '../../account/room-return';
 import { useRef } from 'react';
-import { useRouter } from 'solito/navigation';
+import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, PASSWORD_MIN_LENGTH, appURL } from '@acme/auth';
 import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
@@ -18,6 +19,7 @@ type SignUpForm = { name: string; email: string; password: string; errors: { nam
  */
 export function SignUpScreen() {
   const router = useRouter();
+  const from = authContinuation(useSearchParams()?.get('from'));
   const form = useInstanceStore<SignUpForm>(() => ({ name: '', email: '', password: '', errors: {}, busy: false }));
   const { name, email, password, errors, busy } = useStore(form);
   const setName = (value: string) => form.setState({ name: value });
@@ -44,11 +46,11 @@ export function SignUpScreen() {
       name: name.trim(),
       email: address,
       password,
-      callbackURL: appURL(authOrigin(), AUTH_SCREENS.account, { verified: '1' }),
+      callbackURL: appURL(authOrigin(), webReturnPath(from), { verified: '1' }),
     });
     setBusy(false);
     if (result.ok) {
-      router.replace(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(address)}`);
+      router.replace(withContinuation(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(address)}`, from));
       return;
     }
     setErrors({ form: authErrorMessage(result.error) });
@@ -56,7 +58,7 @@ export function SignUpScreen() {
 
   return (
     <AuthPage title={signUpCopy.title}>
-      <AuthSection id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
+      <AuthSection lead id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
         <View className="gap-5">
           <TextField
             ref={nameRef}
@@ -101,7 +103,7 @@ export function SignUpScreen() {
           <ErrorMessage message={errors.form} />
           <ActionButton title={busy ? signUpCopy.submitting : signUpCopy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
         </View>
-        <TextLink href={AUTH_SCREENS.signIn} prefix={signUpCopy.haveAccount}>
+        <TextLink href={withContinuation(AUTH_SCREENS.signIn, from)} prefix={signUpCopy.haveAccount}>
           {signUpCopy.signIn}
         </TextLink>
       </AuthSection>

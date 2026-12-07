@@ -136,6 +136,7 @@ export interface ServerEnv {
   payloadSecret: string;
   /** Schema push is development-only and opt-in; production runs migrations. */
   push: boolean;
+  readOnlyPreviewMedia: boolean;
   bunny: BunnyEnv | undefined;
   revalidate: RevalidateEnv | undefined;
 }
@@ -157,6 +158,9 @@ export function readServerEnv(env: Env): ServerEnv {
   const payloadSecret = clean(env.PAYLOAD_SECRET);
   const push = env.PAYLOAD_PUSH === 'true';
   const bunny = readBunnyEnv(env);
+  const readOnlyPreviewMedia = env.VERCEL_ENV === 'preview'
+    && env.ATELIER_PREVIEW_READ_ONLY_MEDIA === '1'
+    && !['BUNNY_STORAGE_ZONE', 'BUNNY_STORAGE_PASSWORD', 'BUNNY_CDN_URL'].some(key => clean(env[key]));
   // Read here so a malformed URL stops the start instead of failing every save.
   const revalidate = readRevalidateEnv(env);
 
@@ -164,7 +168,7 @@ export function readServerEnv(env: Env): ServerEnv {
     const missing: string[] = [];
     if (databaseUrl === undefined) missing.push('DATABASE_URL');
     if (payloadSecret === undefined) missing.push('PAYLOAD_SECRET');
-    if (bunny === undefined) missing.push('BUNNY_STORAGE_ZONE, BUNNY_STORAGE_PASSWORD and BUNNY_CDN_URL');
+    if (bunny === undefined && !readOnlyPreviewMedia) missing.push('BUNNY_STORAGE_ZONE, BUNNY_STORAGE_PASSWORD and BUNNY_CDN_URL');
     if (missing.length > 0) throw new Error(`Payload refuses to start in production without ${missing.join('; ')}.`);
     if (push) throw new Error('PAYLOAD_PUSH=true is development-only. Production schema changes go through migrations.');
   }
@@ -172,6 +176,7 @@ export function readServerEnv(env: Env): ServerEnv {
   return {
     isProduction,
     databaseUrl,
+    readOnlyPreviewMedia,
     payloadSecret: payloadSecret ?? fallbackSecret(env.NODE_ENV),
     push,
     bunny,

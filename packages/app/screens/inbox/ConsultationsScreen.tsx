@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect } from 'react';
+import { AUTH_SCREENS } from '@acme/auth';
 import { Link } from 'solito/link';
 import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
-import { appointmentCounts, appointmentsOnDay } from '../../inbox/appointment-calendar';
+import { appointmentCounts, appointmentsOnDay, consultationJoinState } from '../../inbox/appointment-calendar';
 import { consultationsCopy as copy } from '../../copy/consultations';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
 import type { Slot, Topic } from '../../inbox/types';
@@ -15,16 +16,15 @@ import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInbo
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
-const JOIN_EARLY_MS = 10 * 60_000;
 
 /** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
-function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) {
+function BookingRow({ slot, observedAt, onChanged }: { slot: Slot; observedAt: number; onChanged: () => void }) {
   const [{ confirming, busy, error }, set] = useFields<{ confirming: boolean; busy: boolean; error: string | undefined }>(() => ({ confirming: false, busy: false, error: undefined }));
   const setConfirming = (value: boolean) => set('confirming', value);
   const setBusy = (value: boolean) => set('busy', value);
   const setError = (value: string | undefined) => set('error', value);
   const other = slot.you === 'customer' ? slot.staff : slot.customer;
-  const opensAt = new Date(new Date(slot.startsAt).getTime() - JOIN_EARLY_MS).toISOString();
+  const join = consultationJoinState(slot, observedAt);
 
   const cancel = async () => {
     setBusy(true);
@@ -49,10 +49,13 @@ function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) 
         {confirming ? <P className="my-0 font-sans text-base text-text">{copy.confirmCancel}</P> : null}
       </LiveStatus>
       <View className="flex-row flex-wrap items-center gap-3">
-        {slot.status === 'booked' && slot.canJoin ? (
+        {join.kind === 'ready' ? (
           <RouteButton href={`/consultations/${slot.id}/call`} title={copy.join} />
         ) : null}
-        {slot.status === 'booked' && !slot.canJoin ? <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(opensAt))}</Text> : null}
+        {join.kind === 'early' ? <View className="items-start gap-1">
+          <Button title={copy.join} variant="outline" size="lg" disabled />
+          <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(join.opensAt))}</Text>
+        </View> : null}
         {confirming ? (
           <>
             <ActionButton title={busy ? copy.cancelling : copy.cancel} look="secondary" loading={busy} onPress={() => void cancel()} />
@@ -135,20 +138,23 @@ function BookPanel({ onBooked }: { onBooked: () => void }) {
         label={copy.topicLabel}
         options={(['design', 'sales'] as const).map((value) => ({ value, label: copy.topics[value] }))}
         value={topic}
-        onChange={(value) => set('topic', value as Topic)}
+        onChange={(value) => { setStatus({}); set('topic', value as Topic); }}
       />
       <LiveStatus>
         <ErrorMessage message={status.error} />
         {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
       </LiveStatus>
-      {slots === undefined ? <SessionSkeleton label={copy.loading} /> : null}
+      {status.error && <ActionButton title="Retry available times" look="secondary" onPress={() => { setStatus({}); void load(); }} />}
+      {slots === undefined && !status.error ? <SessionSkeleton label={copy.loading} /> : null}
       {slots !== undefined && slots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noSlots}</P> : null}
+      {slots?.length === 0 && <RouteButton href="/inbox" title="Message Atelier" look="secondary" />}
       <View role="list" className="border-t border-border">
         {(slots ?? []).map((slot) => (
           <View role="listitem" key={slot.id} className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border py-3">
             <View className="min-w-0 flex-1 gap-0.5">
               <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
               {slot.staff ? <Text className="font-sans text-sm text-text-muted">{copy.withPerson(slot.staff.name)}</Text> : null}
+              {slot.note ? <Text className="font-sans text-sm text-text-muted">{slot.note}</Text> : null}
             </View>
             <ActionButton title={busy === slot.id ? copy.booking : copy.book} look="secondary" loading={busy === slot.id} onPress={() => void book(slot)} />
           </View>
@@ -236,13 +242,15 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
  */
 export function ConsultationsScreen() {
   const { signedIn, pending, role } = useInboxSession();
-  const [{ mine, error, selectedDay }, set] = useFields<{ mine: Slot[] | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ mine: undefined, error: undefined, selectedDay: undefined }));
+  const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
+  const mine = bookings?.slots;
   const calendarEntries = appointmentCounts(mine ?? []);
   const visibleSlots = selectedDay === undefined ? (mine ?? []) : appointmentsOnDay(mine ?? [], selectedDay);
 
   const load = useCallback(async () => {
     try {
-      set('mine', await listMySlots());
+      const slots = await listMySlots();
+      set('bookings', { slots, observedAt: Date.now() });
       set('error', undefined);
     } catch (caught) {
       set('error', message(caught));
@@ -256,7 +264,7 @@ export function ConsultationsScreen() {
       listMySlots()
         .then((slots) => {
           if (!live) return;
-          set('mine', slots);
+          set('bookings', { slots, observedAt: Date.now() });
           set('error', undefined);
         })
         .catch((caught: unknown) => {
@@ -281,7 +289,7 @@ export function ConsultationsScreen() {
   if (!signedIn) {
     return (
       <InboxPage title={copy.title}>
-        <SignedOutNotice id="consult-signed-out" heading={copy.signedOutHeading} body={copy.intro} action={copy.signIn} />
+        <SignedOutNotice id="consult-signed-out" href={AUTH_SCREENS.signIn + '?from=consultations'} heading={copy.signedOutHeading} body={copy.intro} action={copy.signIn} />
       </InboxPage>
     );
   }
@@ -289,6 +297,7 @@ export function ConsultationsScreen() {
   return (
     <InboxPage title={copy.title}>
       <P className="my-0 font-sans text-lg text-text-muted">{copy.intro}</P>
+      {role === 'customer' && !mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
       <Section aria-labelledby="consult-mine-heading" className="gap-2 border-t border-border pt-8">
         <H2 id="consult-mine-heading" className="my-0 font-display text-2xl font-semibold text-text">
           {copy.mineHeading}
@@ -306,12 +315,13 @@ export function ConsultationsScreen() {
         ) : null}
         {mine !== undefined && mine.length === 0 ? <EmptyState motif="empty" title={copy.mineEmpty} description={copy.mineEmptyBody} /> : null}
         <View role="list">
-          {visibleSlots.map((slot) => (
-            <BookingRow key={slot.id} slot={slot} onChanged={() => void load()} />
-          ))}
+          {bookings ? visibleSlots.map((slot) => (
+            <BookingRow key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
+          )) : null}
         </View>
       </Section>
-      {role === 'customer' ? <BookPanel onBooked={() => void load()} /> : null}
+
+      {role === 'customer' && mine?.some(slot => slot.status === 'booked') ? <BookPanel key="book-slot" onBooked={() => void load()} /> : null}
       {/* One solid action per view: a call that can be joined now outranks offering a new time. */}
       {isAdvisor(role) ? <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} /> : null}
     </InboxPage>

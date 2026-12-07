@@ -2,18 +2,13 @@
 import { useEffect, type ReactNode } from 'react';
 import { AppState, Linking } from 'react-native';
 import { useRouter } from 'solito/navigation';
-import { useInstanceStore, useStore } from '@acme/ui';
-import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
+import { Button, useInstanceStore, useStore } from '@acme/ui';
+import { H2, P, Text, View } from '@acme/ui/tw';
 import { ScrollView } from '@acme/ui/scroll-view';
 import { arSupported, cameraGranted, requestCamera } from '@acme/spatial/ar';
 import { arCopy } from '../copy/ar';
 
 export type ARPhase = 'checking' | 'unsupported' | 'primer' | 'denied' | 'running' | 'paused';
-
-export const primaryAction =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 active:bg-cta-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-export const secondaryAction =
-  'min-h-12 items-center justify-center self-start border border-border-strong px-7 active:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /**
  * The AR session's life on a phone screen: support check, the camera primer
@@ -82,7 +77,7 @@ export function useARPhase() {
 
 function Panel({ heading, body, children }: { heading: string; body: string; children?: ReactNode }) {
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="gap-4 px-4 pb-16 pt-8">
+    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-measure gap-4 self-center px-4 pb-16 pt-8 md:px-10">
       <H2 className="my-0 font-display text-2xl font-semibold text-text">{heading}</H2>
       <P className="my-0 font-sans text-lg text-text-muted">{body}</P>
       {children}
@@ -91,11 +86,7 @@ function Panel({ heading, body, children }: { heading: string; body: string; chi
 }
 
 function Action({ label, onPress, primary = false }: { label: string; onPress: () => void; primary?: boolean }) {
-  return (
-    <Pressable role="button" onPress={onPress} className={primary ? primaryAction : secondaryAction}>
-      <Text className={`font-sans text-base font-semibold ${primary ? 'text-on-cta' : 'text-text'}`}>{label}</Text>
-    </Pressable>
-  );
+  return <Button variant={primary ? 'solid' : 'outline'} size="lg" title={label} onPress={onPress} />;
 }
 
 /**

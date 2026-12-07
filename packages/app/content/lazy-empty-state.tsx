@@ -1,5 +1,7 @@
 'use client';
 import { lazy, Suspense } from 'react';
+import { LoadingSkeletonBlock } from '@acme/ui/LoadingSkeletonBlock';
+import { View } from '@acme/ui/tw';
 import type { MotifName } from '@acme/assets/motif';
 import type { EmptyStateProps } from '@acme/ui/EmptyState';
 
@@ -18,10 +20,15 @@ export interface LazyEmptyStateProps extends Omit<EmptyStateProps, 'art'> {
   motif?: MotifName;
 }
 
-/** The kit EmptyState, loaded on first use. Nothing renders while its module loads. */
+/** Reserve the illustration and copy area while the kit and motif load. */
 export function LazyEmptyState(props: LazyEmptyStateProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={
+      <View aria-busy className="items-center gap-4 py-6">
+        <LoadingSkeletonBlock className="h-20 w-1/3" />
+        <LoadingSkeletonBlock shape="line" className="w-1/2" />
+      </View>
+    }>
       <EmptyState {...props} />
     </Suspense>
   );

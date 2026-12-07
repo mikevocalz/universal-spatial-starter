@@ -1,4 +1,5 @@
 'use client';
+import { atelierDemo } from './demo-mode';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { createCheckoutStore, type CheckoutState } from '@acme/commerce/storefront/checkout-store';
@@ -9,7 +10,7 @@ import { commerceStorage } from './commerce-env';
 // bag count, but only checkout, its confirmation and the sign-in effect touch
 // the checkout, so the other routes do not load it.
 
-export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage: commerceStorage() });
+export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage: commerceStorage(), ...(atelierDemo && { name: "atelier-demo-checkout" }) });
 
 let checkoutRestored: Promise<void> | null = null;
 export function restoreCheckout(): Promise<void> {

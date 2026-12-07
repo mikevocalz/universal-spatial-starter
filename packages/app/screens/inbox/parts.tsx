@@ -1,15 +1,13 @@
 'use client';
 import { useEffect, type ReactNode } from 'react';
-import { Platform } from 'react-native';
 import { AUTH_SCREENS } from '@acme/auth';
 import { OptionPicker, useInstanceStore, useStore } from '@acme/ui';
-import { H1 } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { fetchMyRole } from '../../inbox/api';
 import type { Role } from '../../inbox/types';
 import { AuthSection } from '../account/parts';
 import { RouteButton } from '../account/route-button';
-import { StorefrontPage } from '../StorefrontPage';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 
 /**
  * The frame the Inbox screens share: a centred column that scrolls. Native
@@ -17,24 +15,14 @@ import { StorefrontPage } from '../StorefrontPage';
  * split RootEmptyState and AuthPage use).
  */
 export function InboxPage({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <StorefrontPage
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName={`w-full ${wide ? 'max-w-content-wide' : 'max-w-content-measure'} gap-8 self-center px-4 pb-24 pt-8 md:px-10`}
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
-      {children}
-    </StorefrontPage>
-  );
+  return <StorefrontSectionPage title={title} wide={wide}>{children}</StorefrontSectionPage>;
 }
 
 /** What a signed-out visitor sees in place of an Inbox screen. */
-export function SignedOutNotice({ id, heading, body, action }: { id: string; heading: string; body?: string; action: string }) {
+export function SignedOutNotice({ id, heading, body, action, href = AUTH_SCREENS.signIn }: { id: string; heading: string; body?: string; action: string; href?: string }) {
   return (
     <AuthSection id={id} heading={heading} body={body}>
-      <RouteButton href={AUTH_SCREENS.signIn} title={action} />
+      <RouteButton href={href} title={action} />
     </AuthSection>
   );
 }

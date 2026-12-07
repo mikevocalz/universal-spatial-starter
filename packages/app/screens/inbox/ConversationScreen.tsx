@@ -7,9 +7,12 @@ import { Card } from '@acme/ui/Card';
 import { X } from '@acme/ui/icons';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { RouteButton } from '../account/route-button';
+import { useBusinessModule } from '../../business/modules-context';
+import { consultationsCopy } from '../../copy/consultations';
 import { threadCopy } from '../../copy/inbox';
-import { acceptQuote, buildQuote, fetchConversation, InboxError, listCustomerRooms, markRead, searchCatalog, sendMessage, withdrawQuote, type Outgoing } from '../../inbox/api';
-import type { CatalogProduct, Conversation, Message, Quote, RoomRef } from '../../inbox/types';
+import { acceptQuote, buildQuote, fetchConversation, InboxError, listMySlots, listCustomerRooms, markRead, searchCatalog, sendMessage, withdrawQuote, type Outgoing } from '../../inbox/api';
+import type { CatalogProduct, Conversation, Message, Quote, RoomRef, Slot } from '../../inbox/types';
 import { useConversation } from '../../inbox/use-conversation';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
 import { useFields } from './local-state';
@@ -369,7 +372,27 @@ type Panel = 'none' | 'product' | 'room' | 'quote';
  * kept live over the stream, and the composer. The advisor also builds
  * quotes here; the customer accepts them here.
  */
+function ThreadVideo({ conversationId, staff }: { conversationId: string; staff: boolean }) {
+  const [{ slot }, set] = useFields<{ slot?: Slot | undefined }>(() => ({}));
+  useEffect(() => {
+    let current = true;
+    const read = () => listMySlots().then(slots => {
+      if (current) set('slot', slots.find(row => row.conversationId === conversationId && row.status === 'booked' && Date.parse(row.endsAt) > Date.now()));
+    }).catch(() => { /* The consultations link remains available. */ });
+    void read();
+    const timer = setInterval(() => void read(), 60000);
+    return () => { current = false; clearInterval(timer); };
+  }, [conversationId, set]);
+  const booking = slot?.conversationId === conversationId ? slot : undefined;
+  return <View className="items-start gap-2">
+    {booking && <Text className="font-sans text-base text-text-muted">Video consultation · {formatWhen(booking.startsAt)}</Text>}
+    <RouteButton href={booking?.canJoin ? '/consultations/' + booking.id + '/call' : '/consultations'}
+      title={booking?.canJoin ? consultationsCopy.join : staff || booking ? 'View video consultations' : consultationsCopy.bookHeading} look="secondary" />
+  </View>;
+}
+
 export function ConversationScreen({ id }: { id: string }) {
+  const video = useBusinessModule('consultations');
   const { signedIn, pending, role } = useInboxSession();
   const [{ conversation, loadError, draft, panel, sendError, busy }, set] = useFields<{
     conversation: Conversation | undefined;
@@ -455,6 +478,7 @@ export function ConversationScreen({ id }: { id: string }) {
           <Text className="font-sans text-sm text-text-muted">{thread.state === 'reconnecting' ? threadCopy.reconnecting : ''}</Text>
         </View>
       </View>
+      {video && conversation && <ThreadVideo conversationId={id} staff={side === 'staff'} />}
       <LiveStatus>
         <ErrorMessage message={error} />
       </LiveStatus>

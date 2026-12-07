@@ -9,3 +9,7 @@ For any Payload-related work, reference the skill at `node_modules/payload/skill
 - Use the `node_modules` copy, not the Payload Claude Code plugin: the plugin tracks Payload's `main` branch, and the page warns that enabling both puts two `payload` skills at different versions in scope.
 - The other skill packs the starter was built with are vendored under [`internal/skills/`](internal/skills/README.md), each with its upstream source and licence. `internal/` is left out of release archives (`.gitattributes`), so a copy made with `git archive` lacks them; load a pack from the upstream repository named in that README instead.
 - The Claude Code subagent definitions used to build the starter are in `internal/.claude/agents/`. Claude Code looks for project subagents in `.claude/agents/`, so a session started at the repository root does not load them. Copy one to `.claude/agents/` to use it.
+
+## Atelier interface design
+
+Use the project's design skills for every customer and staff interface change. Include Web Designer Pro, Mobbin references, the applicable UX and interaction guidance, and a dedicated copy pass. Check dropdown indicators, hit targets, authentication branding and media framing in their rendered states. Build on the shared UI and semantic components. Use Home, Search and Shop as the visual references across web and native. Review the actual screens at phone and desktop widths, including loading, empty, success and error states relevant to the change.

@@ -24,5 +24,6 @@ export function journalFingerprint(input: unknown): string {
   });
   const authors = (Array.isArray(doc.authors) ? doc.authors : []).map(relationId);
   const visible = [doc.slug, doc.title, doc.deck ?? '', doc.excerpt ?? '', doc.language, authors, sections];
+  if (relationId(doc.cover)) visible.push(relationId(doc.cover));
   return createHash('sha256').update(JSON.stringify(visible)).digest('hex');
 }

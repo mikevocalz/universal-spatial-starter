@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { anyOf, documentOwner, hasRole, isAdmin } from '../access/helpers.ts';
-import { entitlementsMeEndpoint } from '../entitlements/endpoint.ts';
+import { demoEnrollment, entitlementsMeEndpoint } from '../entitlements/endpoint.ts';
 import { ENTITLEMENT_IDS } from '../entitlements/plans.ts';
 
 // One row per user per entitlement. Source `revenuecat`: the effective answer
@@ -22,7 +22,7 @@ export const Entitlements: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
-  endpoints: [entitlementsMeEndpoint],
+  endpoints: [entitlementsMeEndpoint, demoEnrollment],
   indexes: [{ fields: ['user', 'entitlementId'], unique: true }],
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },

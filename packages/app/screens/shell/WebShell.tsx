@@ -84,6 +84,10 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
         </View>
         <View className="flex-row flex-wrap justify-between gap-3 border-t border-border pt-5">
           <Text className="font-sans text-xs text-text-muted">{navigationCopy.footerMark}</Text>
+          <View className="flex-row flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/legal/terms" className={`py-2 font-sans text-sm ${LINK_TEXT} ${focus}`}>Terms of use</Link>
+            <Link href="/legal/privacy" className={`py-2 font-sans text-sm ${LINK_TEXT} ${focus}`}>Privacy policy</Link>
+          </View>
           <Link href="#atelier-top" className={`rounded-xs font-sans text-sm ${LINK_TEXT} ${focus}`}>{navigationCopy.backToTop}</Link>
         </View>
       </View>
@@ -107,7 +111,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const menuLoaded = useStore(drawer, (s) => s.menuLoaded);
   const setMenu = (open: boolean) => drawer.setState({ menu: open });
   useEffect(() => {
-    const widescreen = window.matchMedia('(min-width: 768px)');
+    const widescreen = window.matchMedia('(min-width: 1024px)');
     const closeOnWidescreen = () => { if (widescreen.matches) drawer.setState({ menu: false }); };
     widescreen.addEventListener('change', closeOnWidescreen);
     return () => widescreen.removeEventListener('change', closeOnWidescreen);
@@ -123,9 +127,9 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
       <Header className={`atelier-masthead pointer-events-none sticky top-0 z-30 h-[81px] shrink-0 md:h-[97px] ${compact ? 'is-compact' : ''}`}>
         <View className="pointer-events-auto border-b border-border bg-surface-sunken">
-          <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
+          <View className={`atelier-masthead-row ${width} ${compact ? 'min-h-14' : 'min-h-20 md:min-h-24'} flex-row items-center justify-between gap-2 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:content-center lg:gap-6 md:px-10`}>
             <View className="flex-row items-center gap-2">
-              <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
+              <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} lg:hidden`}>
                 <Menu size={22} strokeWidth={1.6} aria-hidden />
               </Pressable>
               <View className="items-start gap-1.5">
@@ -133,7 +137,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
                 <Text className={`hidden font-sans text-xs font-medium text-text-muted ${compact ? '' : 'md:block'}`}>{navigationCopy.strapline}</Text>
               </View>
             </View>
-            <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
+            <Nav aria-label="Main navigation" className="hidden flex-row items-center lg:flex lg:gap-6 xl:gap-9">
               {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
             </Nav>
             <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">

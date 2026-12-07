@@ -10,7 +10,7 @@ import { contentOrigin } from '../../content/origin';
 import { LoadFailed } from '../../content/load-failed';
 import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
-import { commerceConfig } from '../../storefront/commerce-env';
+import { usesMedusaCatalog } from '../../storefront/commerce-env';
 import { catalogProductDetail } from '../../storefront/product-detail';
 import { homeCopy } from '../../storefront/copy/home';
 import { homeOffer } from './home-offer';
@@ -25,7 +25,7 @@ export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
     async (handle, embedded) => {
-      const preview = embedded && !commerceConfig().publishableKey
+      const preview = embedded && !usesMedusaCatalog()
         ? catalogProductDetail(embedded, Platform.OS === 'web' ? 'web' : 'app') : null;
       const result = preview ? { state: 'ready' as const, value: preview }
         : await (await import('../../storefront/use-product')).readProduct(handle);

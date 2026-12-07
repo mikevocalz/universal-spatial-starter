@@ -1,3 +1,5 @@
+import { HomeJournal } from '../../../components/journal/JournalRead';
+import { journalIndex, journalReadEnabled } from '../../../lib/journal';
 import { readDatabaseUrl } from '@acme/payload/env';
 import { cacheLife, cacheTag } from 'next/cache';
 import { HomeScreen } from '@acme/app/screens/roots/HomeScreen';
@@ -27,5 +29,6 @@ async function publishedHome() {
 }
 
 export default async function Page() {
-  return <HomeScreen initial={await publishedHome()} />;
+  const [home, stories] = await Promise.all([publishedHome(), journalReadEnabled() ? journalIndex().catch(() => []) : []]);
+  return <><HomeScreen initial={home} /><HomeJournal stories={stories} /></>;
 }

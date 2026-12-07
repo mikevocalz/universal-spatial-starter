@@ -5,8 +5,10 @@ import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { Badge, useInstanceStore, useStore } from '@acme/ui';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { useBusinessModule } from '../../business/modules-context';
+import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { auth, entitlementsTransport } from '../../account/auth-client';
 import { spacesCopy } from '../../copy/spaces';
 import { entryPath } from '../../navigation/registry';
@@ -30,17 +32,18 @@ const ROW =
  */
 export function SpacesScreen() {
   const session = auth().useSession();
+  const showroom = useBusinessModule('showroom');
   return (
-    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.webTitle}</H1> : null}
+    <StorefrontSectionPage title={spacesCopy.webTitle} wide={!!session.user}
+      cover={!session.user && showroom ? <StorefrontSectionPhoto asset="products/arc-sofa-lifestyle" /> : undefined}>
       {session.isPending ? <SessionSkeleton label={spacesCopy.loading} /> : session.user ? <RoomList /> : <SignedOut />}
-    </StorefrontPage>
+    </StorefrontSectionPage>
   );
 }
 
 function SignedOut() {
   return (
-    <Section aria-labelledby="spaces-signed-out" className="max-w-content-measure gap-4 border-t border-border pt-8">
+    <Section aria-labelledby="spaces-signed-out" className="max-w-content-measure gap-4">
       <H2 id="spaces-signed-out" className="my-0 font-display text-2xl font-semibold text-text">{spacesCopy.signedOutHeading}</H2>
       <P className="my-0 font-sans text-lg text-text-muted">{spacesCopy.signedOutBody}</P>
       <RouteButton href={entryPath('sign-in')} title={spacesCopy.signIn} />

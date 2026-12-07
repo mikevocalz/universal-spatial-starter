@@ -90,7 +90,7 @@ describe('WishlistScreen (native)', () => {
   it('renders saved rows on the native path and removes a discontinued product', async () => {
     setSession({ user: SIGNED_IN_USER });
     const id = 'prod_missing_fixture';
-    const config = jest.spyOn(commerceEnv, 'commerceConfig').mockReturnValue({ baseUrl: 'http://localhost:9000', publishableKey: 'pk_fixture' });
+    const config = jest.spyOn(commerceEnv, 'usesMedusaCatalog').mockReturnValue(true);
     const fetch = jest.mocked(globalThis.fetch);
     fetch.mockResolvedValueOnce(new Response(JSON.stringify({ wishlist: { productIds: [id] } })));
     fetch.mockResolvedValueOnce(new Response(JSON.stringify({ wishlist: { productIds: [] } })));

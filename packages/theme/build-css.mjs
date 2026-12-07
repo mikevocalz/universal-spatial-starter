@@ -17,7 +17,7 @@
 // free, whereas cross-file @import resolution inside a package is not.
 import { writeFileSync } from 'node:fs';
 import {
-  palette, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
+  palette, sampleBook, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
   radius, radiusRoles, roleMaps, shadows, zIndex, motion, motionTokens, breakpoints,
   leading, minHeights, pageMotion, kineticMotion,
 } from './tokens.ts';
@@ -251,6 +251,7 @@ console.log('theme.css + theme-native.css + role-maps.css written');
 
 // Plain CSS for the Payload host, which does not run the Tailwind compiler.
 const host = [HEADER, ':root {',
+  ...['walnut', 'ivory', 'linen', 'oatmeal', 'walnutLineStrong'].map(name => `  --atelier-${name}: ${sampleBook[name]};`),
   `  --font-display: ${fontFamilies.display};`,
   `  --font-sans: ${fontFamilies.sans};`,
   ...Object.entries(radiusRoles).map(([role, value]) => `  --radius-${role}: ${value};`),
