@@ -1,5 +1,6 @@
 export type StaffOrderSource = 'medusa' | 'demo';
 export interface StaffOrder {
+  origin: StaffOrderSource;
   id: string;
   reference: string;
   date: string;
@@ -12,7 +13,9 @@ export interface StaffOrder {
   adminUrl: string | null;
 }
 export interface StaffOrderPage {
-  source: StaffOrderSource;
+  source: StaffOrderSource | 'all';
+  medusaStatus?: 'available' | 'not-configured' | 'unavailable';
+  nextCursor?: string;
   demoEnabled: boolean;
   connected: boolean;
   hasNext: boolean;
@@ -21,4 +24,8 @@ export interface StaffOrderPage {
 export function staffOrderTotal(order: StaffOrder) {
   if (order.total === null || !/^[a-z]{3}$/i.test(order.currency)) return '—';
   return new Intl.NumberFormat(undefined, { style: 'currency', currency: order.currency.toUpperCase() }).format(order.total);
+}
+
+export function staffOrderPaymentLabel(order: StaffOrder) {
+  return order.payment === 'paid' || order.payment === 'captured' ? 'Paid' : order.payment?.replaceAll('_', ' ') || 'Not available';
 }

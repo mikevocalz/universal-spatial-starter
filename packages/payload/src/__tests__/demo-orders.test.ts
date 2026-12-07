@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { test } from 'node:test';
 import pg from 'pg';
+import { staffOrders } from '../admin/staff-orders.ts';
 import { demoOrder, dispatch, newDemoCart, receiptKey } from '../demo/orders.ts';
 
 test(
@@ -56,6 +59,10 @@ test(
       const order = await demoOrder(request('order', { lines }), id);
       assert.equal(order.status, 200);
       const receipt = await order.json();
+      const staff = await (await staffOrders(new URLSearchParams())).json();
+      assert.equal(staff.source, 'all');
+      assert.equal(staff.orders[0].payment, 'paid');
+      assert.equal(staff.orders[0].origin, 'demo');
       assert.deepEqual(await (await demoOrder(request('order', { lines }), id)).json(), receipt);
       assert.equal(received.length, 2);
       assert.match(received[1]!, /Processed/);
@@ -96,3 +103,70 @@ test(
     }
   },
 );
+
+
+test('staff Orders interleaves both sources without dropping rows, and keeps demo orders if Medusa is offline', {
+  skip: !process.env.ATELIER_TEST_DATABASE_URL,
+}, async () => {
+  const database = process.env.ATELIER_TEST_DATABASE_URL!;
+  const url = new URL(database);
+  assert.ok(['localhost', '127.0.0.1', '::1'].includes(url.hostname) && url.pathname.endsWith('_test'));
+  const save = { url: process.env.MEDUSA_BACKEND_URL, key: process.env.MEDUSA_ADMIN_API_KEY, demo: process.env.ATELIER_DEMO_STORE };
+  process.env.ATELIER_DEMO_STORE = 'true';
+  process.env.DATABASE_URL = database;
+  const client = new pg.Client({ connectionString: database });
+  await client.connect();
+  let unavailable = false;
+  const when = (i: number) => new Date(Date.UTC(2026, 11, 3, 12, i)).toISOString();
+  const medusa = Array.from({ length: 13 }, (_, i) => ({
+    id: 'persisted_' + i, display_id: i + 100, created_at: when(2 * i + 1), status: 'pending', payment_status: 'captured',
+    fulfillment_status: 'not_fulfilled', currency_code: 'usd', total: 50, items: [{ title: 'Chair', quantity: 1 }],
+  })).reverse();
+  await client.query('CREATE SCHEMA IF NOT EXISTS payload');
+  await client.query('CREATE TABLE IF NOT EXISTS payload.users(id integer PRIMARY KEY)');
+  await client.query(await readFile(new URL('../demo/schema.sql', import.meta.url), 'utf8'));
+  const server = createServer((req, res) => {
+    const params = new URL(req.url ?? '/', 'http://localhost').searchParams;
+    const offset = Number(params.get('offset') ?? 0);
+    const limit = Number(params.get('limit') ?? 21);
+    res.writeHead(unavailable ? 503 : 200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(unavailable ? { message: 'fixture unavailable' } : { orders: medusa.slice(offset, offset + limit) }));
+  }).listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    process.env.MEDUSA_BACKEND_URL = 'http://127.0.0.1:' + address.port;
+    process.env.MEDUSA_ADMIN_API_KEY = 'fixture-only';
+    for (let i = 0; i < 13; i++) {
+      await client.query('INSERT INTO payload.demo_orders(receipt,placed_at,lines) VALUES ($1,$2,$3)',
+        ['all-orders-test-' + i, when(i * 2), JSON.stringify([{ handle: 'form-lounge-chair', quantity: 1 }])]);
+    }
+    const first = await (await staffOrders(new URLSearchParams())).json();
+    assert.equal(first.source, 'all');
+    assert.equal(first.medusaStatus, 'available');
+    assert.equal(first.orders.length, 20);
+    assert.equal(first.nextCursor, '10:10');
+    const second = await (await staffOrders(new URLSearchParams({ cursor: first.nextCursor }))).json();
+    const all = [...first.orders, ...second.orders];
+    assert.equal(second.hasNext, false);
+    assert.deepEqual(all.map(o => new Date(o.date).toISOString()), Array.from({ length: 26 }, (_, i) => when(25 - i)));
+    assert.deepEqual(all.map(o => o.origin), Array.from({ length: 26 }, (_, i) => i % 2 === 0 ? 'medusa' : 'demo'));
+    assert.ok(all.filter(o => o.origin === 'demo').every(o => o.payment === 'paid'));
+    assert.equal((await staffOrders(new URLSearchParams({ cursor: 'bad' }))).status, 400);
+
+    unavailable = true;
+    const partial = await (await staffOrders(new URLSearchParams())).json();
+    assert.equal(partial.medusaStatus, 'unavailable');
+    assert.equal(partial.orders.length, 13);
+    assert.ok(partial.orders.every((o: { origin: string }) => o.origin === 'demo'));
+  } finally {
+    const reset = (key: string, value: string | undefined) => value === undefined ? delete process.env[key] : (process.env[key] = value);
+    reset('MEDUSA_BACKEND_URL', save.url);
+    reset('MEDUSA_ADMIN_API_KEY', save.key);
+    reset('ATELIER_DEMO_STORE', save.demo);
+    server.close();
+    await client.query("DELETE FROM payload.demo_orders WHERE receipt LIKE 'all-orders-test-%'");
+    await client.end();
+  }
+});
