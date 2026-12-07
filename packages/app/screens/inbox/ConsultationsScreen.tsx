@@ -271,7 +271,7 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
  * book open times, advisors offer them. The call itself is
  * /consultations/[id]/call.
  */
-export function ConsultationsScreen() {
+export function ConsultationsScreen({ storefrontTitle = copy.title }: { storefrontTitle?: string } = {}) {
   const { signedIn, pending, role } = useInboxSession();
   const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
   const bookingRevision = useRef(0);
@@ -361,7 +361,7 @@ export function ConsultationsScreen() {
   }
 
   return (
-    <StorefrontSectionPage title={copy.title} wide>
+    <StorefrontSectionPage title={storefrontTitle} wide>
       <View className="gap-6 overflow-hidden border border-border bg-surface-raised md:min-h-52 md:flex-row md:items-stretch md:gap-0">
         <View className="justify-center gap-3 px-5 pt-6 md:w-5/12 md:px-8 md:py-7">
           <Text className="font-sans text-xs font-semibold tracking-[0.16em] text-text-muted">{copy.sectionLabel}</Text>

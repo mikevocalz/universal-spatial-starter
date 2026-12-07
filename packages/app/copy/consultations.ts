@@ -25,7 +25,7 @@ export const consultationsCopy = {
   cancelling: 'Cancelling…',
   openThread: 'Open conversation',
 
-  bookHeading: 'Book',
+  bookHeading: 'Choose a time',
   bookIntro: 'Choose who you’d like to meet, then pick a time.',
   timesHeading: 'Available times',
   localTimes: 'Times are shown in your local time zone.',
