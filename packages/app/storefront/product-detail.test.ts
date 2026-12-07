@@ -159,7 +159,7 @@ it('previews published finishes when Medusa is unconfigured and leaves ordering 
   const variant = { medusaId: 'var_sage', title: 'Sage wool', optionValues: [value] };
   const model = { status: 'approved', url: 'https://cdn.example.com/arc.glb' };
   const doc = { ...PAYLOAD_DOC, spatialModel: model, variants: [variant] };
-  const detail = catalogProductDetail(doc, 'web')!;
+  const detail = catalogProductDetail(doc, 'web', false)!;
   assert.equal(detail.content.model?.url, model.url);
   assert.equal(detail.options[0]?.values[0]?.label, 'Sage wool');
   const pick = variantFor(detail, defaultChoice(detail));
@@ -167,4 +167,18 @@ it('previews published finishes when Medusa is unconfigured and leaves ordering 
   assert.equal(pick?.price, null);
   assert.equal(pick?.available, false);
   assert.equal(catalogProductDetail({ ...doc, spatialModel: { ...model, status: 'in-review' } }, 'web')?.content.model, null);
+});
+
+it('shows prices and purchasable finishes from the approved demo catalog when the server enables it', () => {
+  const doc = { ...PAYLOAD_DOC, handle: 'arc-sofa', variants: [] };
+  const detail = catalogProductDetail(doc, 'web', true)!;
+  assert.equal(detail.catalogOnly, false);
+  assert.deepEqual(detail.priceFrom, { amount: 349500, currency: 'USD' });
+  const pick = variantFor(detail, defaultChoice(detail));
+  assert.equal(pick?.id, 'demo:arc-sofa:ivory-boucle');
+  assert.equal(pick?.available, true);
+  assert.deepEqual(pick?.price, detail.priceFrom);
+  const outsideDemo = catalogProductDetail(doc, 'web', false)!;
+  assert.equal(outsideDemo.catalogOnly, true);
+  assert.equal(outsideDemo.priceFrom, null);
 });

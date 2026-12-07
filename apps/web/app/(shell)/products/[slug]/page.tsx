@@ -29,13 +29,14 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   'use cache';
   cacheTag(`product:${handle}`, 'products');
   const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL;
-  const publishableKey = process.env.ATELIER_DEMO_STORE === 'true' ? undefined : process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
+  const demoMode = process.env.ATELIER_DEMO_STORE === 'true';
+  const publishableKey = demoMode ? undefined : process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
   if (!publishableKey && readDatabaseUrl(process.env)) {
     cacheLife('hours');
     try {
       const { publishedDocument } = await import('@acme/payload/storefront/published');
       const doc = await publishedDocument('products', handle);
-      const value = doc && catalogProductDetail(doc, 'web');
+      const value = doc && catalogProductDetail(doc, 'web', demoMode);
       return value ? { state: 'ready', value } : undefined;
     } catch { return undefined; }
   }

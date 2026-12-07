@@ -118,11 +118,11 @@ function withCatalogPhotography(content: ProductView, surface: Surface): Product
 }
 
 /** Published catalog data for installations without a connected Medusa sales channel. */
-export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail | null {
+export function catalogProductDetail(doc: Doc, surface: Surface, demoMode = atelierDemo): ProductDetail | null {
   const content = productView(doc, surface);
   if (!content) return null;
   const rows = (input: unknown): Doc[] => Array.isArray(input) ? input.filter(isDoc) : [];
-  const seed = atelierDemo ? SEED_PRODUCTS.find((p) => p.slug === content.handle) : null;
+  const seed = demoMode ? SEED_PRODUCTS.find((p) => p.slug === content.handle) : null;
   const demoPrice: Money | null = seed ? { amount: seed.priceFromUSDCents, currency: 'USD' } : null;
   const optionRows = rows(doc.options);
   const optionsById = new Map(optionRows.map((option) => [String(option.id), text(option.medusaId)]));
