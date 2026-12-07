@@ -382,9 +382,21 @@ medusaIntegrationTestRunner({
         expect((await api.get(`/store/carts/${second.id}/delivery-slots`, store)).data.slots[0].remaining).toBe(4)
         await pay(first.id)
         const refusal = await refused(complete(first.id))
-        expect(refusal.data.message).toMatch(/hold has expired/)
-        expect(await releaseExpiredDeliveryHolds(container)).toBe(1)
-        expect((await bookingsFor(first.id))[0]!.status).toBe("released")
+        expect(refusal.data.message).toMatch(/hold has expired|Choose a delivery slot for white-glove delivery/)
+        // The real scheduled job may have already released the backdated hold.
+        // Verify the stored state regardless of which caller performed cleanup.
+        await releaseExpiredDeliveryHolds(container)
+        expect((await bookingsFor(first.id)).find((b) => b.id === held!.id)?.status).toBe("released")
+
+        // Advance only the cleanup clock for a fresh hold. The wall-clock job
+        // cannot claim it first, so we can assert the exact count and idempotency.
+        await api.post(`/store/carts/${first.id}/delivery-slot`, { slot_id: slot.id }, store)
+        const freshHold = (await bookingsFor(first.id)).find((b) => b.status === "held")!
+        expect(new Date(freshHold.expires_at!).getTime()).toBeGreaterThan(Date.now())
+        const afterExpiry = new Date(new Date(freshHold.expires_at!).getTime() + 1000)
+        expect(await releaseExpiredDeliveryHolds(container, afterExpiry)).toBe(1)
+        expect((await bookingsFor(first.id)).find((b) => b.id === freshHold.id)?.status).toBe("released")
+        expect(await releaseExpiredDeliveryHolds(container, afterExpiry)).toBe(0)
 
         // A new hold brings the bag back to checkout.
         await api.post(`/store/carts/${first.id}/delivery-slot`, { slot_id: slot.id }, store)
