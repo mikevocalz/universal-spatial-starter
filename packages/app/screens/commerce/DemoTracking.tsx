@@ -52,13 +52,13 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
       });
       if (!res.ok) {
         const error = (await res.json()) as { error?: string };
-        throw new Error(error.error || 'Could not save your text preferences.');
+        throw new Error(error.error || 'Could not save text preferences.');
       }
       local.setState({
         codeSent: intent === 'send-code',
         open: intent !== 'stop-texts',
         code: '',
-        notice: res.status === 202 ? 'We couldn’t confirm the text went out. If the code arrives, enter it here, or turn off texts to continue.' : '',
+        notice: res.status === 202 ? 'Text delivery is unconfirmed. Enter the code if it arrives, or turn off texts.' : '',
       });
       reload();
     } catch (err) {
@@ -68,7 +68,8 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
     }
   }
   if (!status?.smsAvailable)
-    return <Text className="text-text-secondary">{loadError || 'Follow the simulated delivery on your order receipt.'}</Text>;
+    return <Text className="text-text-secondary">{loadError || 'See simulated delivery on your receipt.'}</Text>;
+  const legal = contentOrigin() + '/legal/';
   return (
     <View className="gap-3">
       <Switch
@@ -86,9 +87,9 @@ export function DemoSms({ receipt, onReady }: { receipt: string; onReady: (ready
             Optional. Atelier sends one verification code and up to three simulated delivery updates per demo order. Message and data rates may apply. Reply HELP for help or STOP to opt out.
           </Text>
           <View className="flex-row flex-wrap gap-x-4 gap-y-2">
-            <Link href={contentOrigin() + '/legal/privacy'} className="text-sm text-accent underline">Privacy policy</Link>
-            <Link href={contentOrigin() + '/legal/terms'} className="text-sm text-accent underline">SMS terms</Link>
-            <Link href={contentOrigin() + '/legal/terms#policy-contact'} className="text-sm text-accent underline">Contact Atelier</Link>
+            <Link href={legal + 'privacy'} className="text-sm text-accent underline">Privacy policy</Link>
+            <Link href={legal + 'terms'} className="text-sm text-accent underline">SMS terms</Link>
+            <Link href={legal + 'terms#policy-contact'} className="text-sm text-accent underline">Contact Atelier</Link>
           </View>
           {status.verified ? (
             <Text accessibilityLiveRegion="polite">Your number is verified for this order.</Text>
@@ -139,7 +140,7 @@ export function DemoTracking({ receipt }: { receipt: string }) {
     <PanelBlock
       id="demo-tracking"
       heading="Demo delivery"
-      body="Your order is processed now, on its way after five minutes and delivered after ten. Nothing ships."
+      body="Simulated timing: processed now, on its way in 5 min, delivered in 10. Nothing ships."
     >
       {status?.stages.map((stage) => (
         <Text key={stage.label} className="font-sans text-base text-text">
