@@ -110,7 +110,28 @@ function SiteFooter({ model, locale, preference, setLanguagePreference }: { mode
   );
 }
 
-export function WebShell({ model: anonymous, signedInModel, children }: { model: WebSiteModel; signedInModel?: WebSiteModel; children: ReactNode }) {
+type WebShellProps = { model: WebSiteModel; signedInModel?: WebSiteModel; children: ReactNode };
+
+export function WebShell(props: WebShellProps) {
+  return <WebShellFrame {...props} pathname={usePathname() ?? '/'} />;
+}
+
+function JournalPath({ onPath }: { onPath: (pathname: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => { if (pathname) onPath(pathname); }, [onPath, pathname]);
+  return null;
+}
+
+/** Keep chrome static while an unpublished-at-build Journal slug resolves. */
+export function JournalWebShell(props: WebShellProps) {
+  const [pathname, setPathname] = useState('/blog');
+  return <>
+    <Suspense fallback={null}><JournalPath onPath={setPathname} /></Suspense>
+    <WebShellFrame {...props} pathname={pathname} />
+  </>;
+}
+
+function WebShellFrame({ model: anonymous, signedInModel, children, pathname }: WebShellProps & { pathname: string }) {
   const { language: requestedLanguage, preference, setLanguagePreference } = useWebLanguage();
   const [spanish, setSpanish] = useState<NavigationLocale>();
   useEffect(() => {
@@ -127,7 +148,6 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const signedIn = useShellStore((s) => s.signedIn);
   const adminHref = signedIn ? atelierAdminHref(process.env.NEXT_PUBLIC_ADMIN_URL) : null;
   const model = signedIn ? signedInModel ?? anonymous : anonymous;
-  const pathname = usePathname() ?? '/';
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   const compact = useSyncExternalStore(subscribeScroll, pastMasthead, atTop);
   const count = useBagCount();
