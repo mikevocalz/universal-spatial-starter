@@ -142,3 +142,10 @@ body {
   width: 100%;
   z-index: -1;
 }
+
+
+/* A single full-bleed ground beneath the sample book, without recoloring
+   the masthead, text roles, or other routes. Walnut roles follow the theme. */
+.atelier-chapter-backdrop { background-color: var(--color-surface); }
+.atelier-chapter-backdrop[data-atelier-tone='linen'] { background-color: var(--color-surface-raised); }
+.atelier-chapter-backdrop[data-atelier-tone='walnut'] { background-color: var(--color-surface-sunken); }

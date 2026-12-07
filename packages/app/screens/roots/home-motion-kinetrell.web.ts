@@ -1,5 +1,5 @@
-import { compileMotion } from 'kinetrell/core';
-import { createGsapTimeline } from 'kinetrell/web/gsap';
+import { compileMotion, compileTransition, defineTransition } from 'kinetrell/core';
+import { createGsapTimeline, gsapTransitionTo } from 'kinetrell/web/gsap';
 import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
 import { homeBentoTargets } from './home-motion-targets';
 
@@ -19,4 +19,14 @@ export function playMaterialCrossfade(incoming: HTMLElement, settled: HTMLElemen
   const timeline = createGsapTimeline(compiledSwatchCrossfade, { incoming, settled }, { paused: true });
   timeline.play();
   return timeline;
+}
+
+const chapterTone = compileTransition(defineTransition({
+  id: 'home-chapter-tone',
+  durationMs: 420,
+  ease: 'cubic.out',
+}));
+
+export function playChapterTone(node: HTMLElement, backgroundColor: string, onComplete: () => void) {
+  return gsapTransitionTo(node, { backgroundColor }, chapterTone, { onComplete });
 }

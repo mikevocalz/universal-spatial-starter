@@ -85,6 +85,12 @@ describe('approvedModel', () => {
     assert.deepEqual(approvedModel(model), { id: '44', title: 'Arc', url: model.url, scale: 1.02, position: [0, 0.01, 0], rotation: [0, 90, 0], materialSlots: ['Upholstery'] });
   });
 
+  it('passes usable GLB dimensions to the inline preview and ignores incomplete measurements', () => {
+    const boundsMm = { width: 860, height: 760, depth: 860 };
+    assert.deepEqual(approvedModel({ ...model, boundsMm })?.boundsMm, boundsMm);
+    assert.equal(approvedModel({ ...model, boundsMm: { ...boundsMm, depth: 0 } })?.boundsMm, undefined);
+  });
+
   it('refuses a model in review, one without a CDN file, and a bare id', () => {
     assert.equal(approvedModel({ ...model, status: 'in-review' }), null);
     assert.equal(approvedModel({ ...model, url: '' }), null);
