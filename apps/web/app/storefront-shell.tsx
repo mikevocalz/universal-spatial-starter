@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { BusinessModulesProvider } from '@acme/app/business/modules-context';
 import { webSiteModel } from '@acme/app/navigation/web-site-model';
-import { WebShell } from '@acme/app/screens/shell/WebShell';
+import { JournalWebShell, WebShell } from '@acme/app/screens/shell/WebShell';
 import { webBusiness } from '../lib/business';
 import { labsEnabled } from '../lib/labs';
 import { TopLoader } from './(shell)/top-loader';
@@ -17,12 +17,13 @@ const context = { journal: process.env.ATELIER_JOURNAL_READ === '1', app: 'web' 
 const model = webSiteModel({ ...context, session: null });
 const signedInModel = webSiteModel({ ...context, session: { roles: [] } });
 
-export function StorefrontShellLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export function StorefrontShellLayout({ children, journal = false }: Readonly<{ children: React.ReactNode; journal?: boolean }>) {
+  const Shell = journal ? JournalWebShell : WebShell;
   return (
     <>
       <TopLoader />
       <BusinessModulesProvider modules={webBusiness.modules} industry={webBusiness.industry}>
-        <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
+        <Shell model={model} signedInModel={signedInModel}>{children}</Shell>
       </BusinessModulesProvider>
     </>
   );

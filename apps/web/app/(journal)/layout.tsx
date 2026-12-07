@@ -4,4 +4,6 @@ import { StorefrontShellLayout, storefrontMetadata } from '../storefront-shell';
 // resolve at request time. Published entries do not require rebuilding web.
 export const ensureStatic = 'shell';
 export const metadata = storefrontMetadata;
-export default StorefrontShellLayout;
+export default function JournalLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <StorefrontShellLayout journal>{children}</StorefrontShellLayout>;
+}
