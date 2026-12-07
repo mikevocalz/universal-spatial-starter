@@ -49,6 +49,7 @@ import { SubscriptionProjections } from './collections/SubscriptionProjections.t
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { Wishlists } from './collections/Wishlists.ts';
+import { previewMediaCollection } from './storage/previewMedia.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
 import { conciergeTextEndpoints } from './inbox/concierge-text-endpoints.ts';
@@ -144,7 +145,7 @@ export default buildConfig({
   collections: [
     Users,
     ServiceAccounts,
-    Media,
+    previewMediaCollection(Media, env.readOnlyPreviewMedia),
     gateCollection(Wishlists, on('wishlist')),
     Pages,
     Products,
@@ -152,7 +153,7 @@ export default buildConfig({
     CatalogTaxonomy,
     OptionValues,
     Materials,
-    SpatialModels,
+    previewMediaCollection(SpatialModels, env.readOnlyPreviewMedia),
     gateCollection(RoomProjects, on('spaces')),
     gateCollection(MembershipPlans, on('membership')),
     SubscriptionProjections,
