@@ -9,6 +9,8 @@ the credentials its section in [Environments](../ENVIRONMENT.md) calls for.
 | --- | --- | --- |
 | **Payload + Better Auth + Neon** | Payload's web/admin hosts own content, accounts and entitlement projections. Medusa has a separate Postgres database. | [Backend](../BACKEND.md), [auth routes and sessions](../AUTH-CONTRACT.md), [migrate/deploy](../DEPLOYMENT.md), [backup and restore](../OPERATIONS.md). Test account switching and guest cart import against local Postgres. |
 | **Medusa + Stripe** | Medusa owns carts, prices/stock, payment sessions, refunds and orders. Payload's Stripe key is for customer identity only. | [Ownership](../adr/0015-commerce-and-stripe-boundary.md), [separate webhook endpoints](../billing/webhooks.md), [Stripe test setup](../release/TEST-MODE.md). Same Stripe test account/mode, different webhook signing secrets. Reconcile guest and signed-in order receipts, cancellation/refund, and stock; do not use an analytics total as a ledger. |
+| **Meilisearch** | Medusa owns live catalog visibility and prices. Public catalog search and staff POS use separate indexes, credentials and instances. | [Setup, Health and disposable provider test](catalog-search.md). Indexed search failures never fall back silently. An index responding does not verify freshness or permission scope. |
+| **Catalog taxonomy** | Medusa owns category, collection, tag and media relationships. The separate Payload projection preserves editorial copy and drafts. | [Migration, sync and repair](catalog-taxonomy.md). Verify idempotence, reparent/reorder, unpublish and deletion in a disposable environment. |
 | **RevenueCat** | Web/native billing SDKs use platform public keys; Payload verifies and owns the app's entitlement projection. Not used for physical carts. | [RevenueCat project, offerings and sandbox](../billing/revenuecat.md), [webhook ownership](../billing/webhooks.md). Test purchase, restore and entitlement changes from the same enrolled account before release. |
 | **Resend, Twilio and Expo push** | Account mail is on the Payload host; business receipts and appointment/order messages use the Medusa Postgres outbox. | [Auth email](../AUTH-CONTRACT.md), [host-specific variables](../ENVIRONMENT.md), [notification ownership and retries](../adr/0021-order-messaging-outbox.md). Run the business-notification test with mocked providers, then verify configured sandbox transport and replay separately. |
 | **Bunny storage/CDN** | Payload owns media metadata and authorization. Bunny serves approved media; it doesn't own products or price. | [Media configuration](../ENVIRONMENT.md), [catalog media guide](../SEED-CATALOG.md), [asset/variant reconciliation](ATELIER-VARIANT-MEDIA.md). Verify a test asset's upload, approval and storefront read-back in an isolated zone. |
@@ -32,6 +34,6 @@ the credentials its section in [Environments](../ENVIRONMENT.md) calls for.
 4. If a step fails, use the [runbooks](../runbooks/) before changing keys or
    rerunning a write. Record the exact app commit, test environment and result;
    don't record secrets or recipient, address, payment and account details.
-5. Keep a provider disabled until its own test succeeds. Check setup for
-   Meilisearch and other optional additions against the running release;
-   the presence of an SDK or a feature branch is not a configured integration.
+5. Keep a provider disabled until its own test succeeds. Verify optional
+   providers such as Meilisearch against the running release. The presence of
+   an SDK or a feature branch is not a configured integration.
