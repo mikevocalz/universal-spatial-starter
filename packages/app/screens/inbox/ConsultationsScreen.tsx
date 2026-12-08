@@ -98,11 +98,13 @@ function BookingRow({ slot, observedAt, onChanged, onMoved, language }: {
     setBusy(true);
     setError(undefined);
     try {
-      await cancelSlot(slot.id);
+      await cancelSlot(slot.id, slot.revision);
       onChanged();
     } catch (caught) {
-      setError(failure(caught));
+      const reason = failure(caught);
+      setError(reason);
       setBusy(false);
+      if (reason.status === 409) { setConfirming(false); onChanged(); }
     }
   };
 
@@ -178,7 +180,7 @@ function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; lan
     set('busy', slot.id);
     set('error', undefined);
     try {
-      const booked = await bookSlot(slot.id);
+      const booked = await bookSlot(slot.id, undefined, slot.revision);
       set('confirmed', booked);
       onBooked(booked);
       refresh();
