@@ -335,6 +335,10 @@ medusaIntegrationTestRunner({
       // Rebuild against the current fixture rather than relying on a timed wait.
       const search = container.resolve<SearchTypes.ISearchModuleService>(Modules.SEARCH)
       await search.reindex()
+      const healthPath = "/admin/catalog-search/health"
+      expect((await refused(api.get(healthPath, pub))).status).toBe(401)
+      const health = await api.get(healthPath, manager)
+      expect(health.data).toEqual({ mode: "meilisearch", storefront: "responding", pos: "responding" })
       const publicResults = (await api.post("/store/catalog-search", { q: "Lumen candle" }, pub)).data
       expect(publicResults).toMatchObject({ mode: "meilisearch", ids: [expect.stringMatching(/^prod_/)] })
       const staffResults = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen%20candle`, manager)).data
