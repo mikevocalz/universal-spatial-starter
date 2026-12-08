@@ -21,6 +21,7 @@ export const CatalogTaxonomy: CollectionConfig = {
     useAsTitle: 'label',
     defaultColumns: ['label', 'kind', 'sourceId', 'updatedAt'],
     description: 'Projected from Medusa. Edit catalog taxonomy there. This does not change storefront content.',
+    components: { views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } } },
   },
   fields: [
     { name: 'externalKey', type: 'text', required: true, unique: true, maxLength: 140, admin: { readOnly: true } },
