@@ -55,7 +55,10 @@ export const SpatialModels: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'triangles', 'updatedAt'],
     group: 'Catalog',
-    components: { beforeList: ['./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager'] },
+    components: {
+      beforeList: ['./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager'],
+      views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } },
+    },
   },
   versions: false,
   access: {

@@ -1,10 +1,10 @@
 'use client';
 import type { ListViewClientProps, User } from 'payload';
-import { DefaultListView, SelectAll, SelectRow, useListDrawerContext, useListQuery, useTableColumns } from '@payloadcms/ui';
+import { DefaultListView, SelectAll, SelectRow, useConfig, useListDrawerContext, useListQuery, useTableColumns } from '@payloadcms/ui';
 import { DataTable, type ColumnDef } from '@acme/ui/admin/table';
 import type { ReactNode } from 'react';
 
-type ListDoc = { id: string | number; title?: unknown; _isLocked?: boolean; _userEditing?: User };
+type ListDoc = Record<string, unknown> & { id: string | number; _isLocked?: boolean; _userEditing?: User };
 type ListRow = { id: string; index: number; doc: ListDoc };
 
 /**
@@ -12,9 +12,12 @@ type ListRow = { id: string; index: number; doc: ListDoc };
  * query controls, locks, bulk actions and page controls. The existing shared
  * TanStack table only renders this page. Never query documents a second time.
  */
-function CollectionTable({ enableRowSelections, fallback }: { enableRowSelections?: boolean; fallback: ReactNode }) {
+function CollectionTable({ collectionSlug, enableRowSelections, fallback }: { collectionSlug: ListViewClientProps['collectionSlug']; enableRowSelections?: boolean; fallback: ReactNode }) {
   const { data } = useListQuery();
   const { columns } = useTableColumns();
+  const { getEntityConfig } = useConfig();
+  const collection = getEntityConfig({ collectionSlug });
+  const titleField = collection?.admin?.useAsTitle ?? 'id';
   const docs = (data?.docs ?? []) as ListDoc[];
   const active = columns.filter(column => column.active && column.accessor !== '_select');
   // During a server transition, do not zip differently sized cells and docs.
@@ -28,10 +31,13 @@ function CollectionTable({ enableRowSelections, fallback }: { enableRowSelection
   if (enableRowSelections) definitions.unshift({
     id: 'payload-selection',
     header: () => <SelectAll />,
-    cell: ({ row }) => <SelectRow rowData={row.original.doc} rowIndex={row.original.index}
-      selectRowLabel={`Select ${typeof row.original.doc.title === 'string' ? row.original.doc.title : row.original.id}`} />,
+    cell: ({ row }) => {
+      const value = row.original.doc[titleField];
+      const name = typeof value === 'string' && value.trim() ? value : row.original.id;
+      return <SelectRow rowData={row.original.doc} rowIndex={row.original.index} selectRowLabel={`Select ${name}`} />;
+    },
   });
-  return <DataTable data={rows} columns={definitions} caption="Collection documents" layout="columns"
+  return <DataTable data={rows} columns={definitions} caption={typeof collection?.labels?.plural === 'string' ? collection.labels.plural : 'Collection documents'} layout="columns"
     sortable={false} getRowId={row => row.id} />;
 }
 
@@ -42,5 +48,5 @@ export function SemanticCollectionList(props: ListViewClientProps) {
   if (props.viewType !== 'list' || props.groupedData || props.hierarchyData || isGroupingBy || isInDrawer || orderableFieldName) {
     return <DefaultListView {...props} />;
   }
-  return <DefaultListView {...props} Table={<CollectionTable enableRowSelections={props.enableRowSelections} fallback={props.Table} />} />;
+  return <DefaultListView {...props} Table={<CollectionTable collectionSlug={props.collectionSlug} enableRowSelections={props.enableRowSelections} fallback={props.Table} />} />;
 }

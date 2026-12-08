@@ -77,7 +77,10 @@ export const ConsultationSlots: CollectionConfig = {
     useAsTitle: 'startsAt',
     defaultColumns: ['startsAt', 'staff', 'status', 'customer'],
     group: 'Inbox',
-    components: { beforeList: ['./admin/ConsultationCalendar.tsx#ConsultationCalendar'] },
+    components: {
+      beforeList: ['./admin/ConsultationCalendar.tsx#ConsultationCalendar'],
+      views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } },
+    },
   },
   versions: false,
   defaultSort: 'startsAt',

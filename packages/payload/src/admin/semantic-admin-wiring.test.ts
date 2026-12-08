@@ -4,6 +4,9 @@ import { test } from 'node:test';
 import { Materials } from '../collections/Materials.ts';
 import { Products } from '../collections/Products.ts';
 import { ShowroomRooms } from '../collections/ShowroomRooms.ts';
+import { SpatialModels } from '../collections/SpatialModels.ts';
+import { CatalogTaxonomy } from '../collections/CatalogTaxonomy.ts';
+import { ConsultationSlots } from '../collections/ConsultationSlots.ts';
 
 const checkbox = './admin/SemanticCheckboxField.tsx#SemanticCheckboxField';
 
@@ -41,4 +44,15 @@ test('showroom order still uses the existing scalar number schema and shared inp
   assert.equal(field.admin?.components?.Field, adapter);
   const importMap = readFileSync(new URL('../../../../apps/admin-vite/src/routes/_payload/importMap.js', import.meta.url), 'utf-8');
   assert.ok(importMap.includes(JSON.stringify(adapter) + ': SemanticNumberField,'));
+});
+
+test('staff collections use the shared table without losing their calendar or model upload manager', () => {
+  const component = './admin/SemanticCollectionList.tsx#SemanticCollectionList';
+  for (const collection of [Materials, ShowroomRooms, SpatialModels, CatalogTaxonomy, ConsultationSlots]) {
+    assert.equal(collection.admin?.components?.views?.list?.Component, component, collection.slug);
+    assert.ok(collection.admin?.defaultColumns?.includes(collection.admin.useAsTitle!), collection.slug);
+    assert.equal(typeof collection.access?.create, 'function', collection.slug);
+  }
+  assert.deepEqual(SpatialModels.admin?.components?.beforeList, ['./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager']);
+  assert.deepEqual(ConsultationSlots.admin?.components?.beforeList, ['./admin/ConsultationCalendar.tsx#ConsultationCalendar']);
 });

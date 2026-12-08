@@ -72,7 +72,10 @@ export const showroomPresentationEndpoint: Endpoint = {
 export const ShowroomRooms: CollectionConfig = {
   slug: 'showroom-rooms',
   labels: { singular: 'Showroom room', plural: 'Showroom rooms' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'slug', '_status', 'updatedAt'], group: 'Storefront' },
+  admin: {
+    useAsTitle: 'title', defaultColumns: ['title', 'slug', '_status', 'updatedAt'], group: 'Storefront',
+    components: { views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } } },
+  },
   versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 25 },
   access: {
     read: staffOrPublished,
