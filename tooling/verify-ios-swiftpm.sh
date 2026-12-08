@@ -106,6 +106,14 @@ if ! xcodebuild -project "$project" -scheme "$scheme" -configuration "$configura
     done < <(find "$app_build" -type f \( -name "$scheme-dependencies-*.json" -o -name all-product-headers.yaml \) -print0) \
       > "$logs/app-clang-inputs.log"
   fi
+  # Debug and Release can disagree on the ABI of prebuilt React Native and
+  # on exported Swift classes used by Objective-C bridge registration.
+  # Record only matching symbol names from the affected package objects.
+  while IFS= read -r -d '' object; do
+    printf '\n--- %s ---\n' "${object#"$logs/DerivedData/"}"
+    xcrun nm -arch arm64 -g "$object" 2>/dev/null |
+      grep -E 'OBJC_CLASS_.*(Passkey|ConnectAccountOnboardingViewManager|PaymentMethodMessagingElementView)|DebugStringConvertible|Sealable' || true
+  done < <(find "$logs/DerivedData/Build" -type f \( -name PasskeyImplementation.o -o -name stripe_react_native.o -o -name StripeReactNative.o \) -print0 2>/dev/null) > "$logs/release-interop-symbols.log"
   exit 1
 fi
 # The Xcode scheme runs React Native autolinking again at build time.

@@ -45,7 +45,6 @@ index 0000000..50eba7d
 +    swiftLanguageModes: [.v5]
 +)
 diff --git a/ios/Passkey.swift b/ios/Passkey.swift
-index 16a3aa8..69028eb 100644
 --- a/ios/Passkey.swift
 +++ b/ios/Passkey.swift
 @@ -1,4 +1,7 @@
@@ -53,9 +52,54 @@ index 16a3aa8..69028eb 100644
 +#if RN_PASSKEY_SWIFTPM
 +import React
 +#endif
- 
+
  @available(iOS 15.0, *)
  struct RNPasskeyHandler {
+@@ -13,7 +16,7 @@
+
+ @objc(Passkey)
+ @available(iOS 15.0, *)
+-class Passkey: NSObject, RNPasskeyResultHandler {
++public class Passkey: NSObject, RNPasskeyResultHandler {
+   var passkeyDelegate: PasskeyDelegate?;
+   var passkeyHandler: RNPasskeyHandler?;
+   // Tracks whether the in-flight request used immediate (silent) mediation, so a
+@@ -24,7 +27,7 @@
+    Main create entrypoint
+    */
+   @objc(create:withForcePlatformKey:withForceSecurityKey:withResolver:withRejecter:)
+-  func create(_ request: String, forcePlatformKey: Bool, forceSecurityKey: Bool, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++  public func create(_ request: String, forcePlatformKey: Bool, forceSecurityKey: Bool, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+     do {
+       passkeyHandler = RNPasskeyHandler(resolve, reject);
+       // Create never uses immediate mediation; reset so a stale flag from a prior
+@@ -71,7 +74,7 @@
+    Main get entrypoint
+    */
+   @objc(get:withForcePlatformKey:withForceSecurityKey:withPreferImmediatelyAvailable:withResolver:withRejecter:)
+-  func get(_ request: String, forcePlatformKey: Bool, forceSecurityKey: Bool, preferImmediatelyAvailable: Bool, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++  public func get(_ request: String, forcePlatformKey: Bool, forceSecurityKey: Bool, preferImmediatelyAvailable: Bool, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+     do {
+       passkeyHandler = RNPasskeyHandler(resolve, reject);
+       self.preferImmediatelyAvailable = preferImmediatelyAvailable;
+@@ -114,7 +117,7 @@
+    authenticated full-set reconcile, use `signalAllAcceptedCredentials` instead.
+    */
+   @objc(signalUnknownCredential:withCredentialId:withResolver:withRejecter:)
+-  func signalUnknownCredential(_ rpId: String, credentialId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++  public func signalUnknownCredential(_ rpId: String, credentialId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+     guard #available(iOS 26.0, *) else {
+       resolve(nil);
+       return;
+@@ -146,7 +149,7 @@
+    For a single credential when unauthenticated, use `signalUnknownCredential` instead.
+    */
+   @objc(signalAllAcceptedCredentials:withUserId:withAllAcceptedCredentialIdsJson:withResolver:withRejecter:)
+-  func signalAllAcceptedCredentials(_ rpId: String, userId: String, allAcceptedCredentialIdsJson: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++  public func signalAllAcceptedCredentials(_ rpId: String, userId: String, allAcceptedCredentialIdsJson: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+     guard #available(iOS 26.0, *) else {
+       resolve(nil);
+       return;
 diff --git a/ios/PasskeyDelegate.swift b/ios/PasskeyDelegate.swift
 index 8144dbd..0d460f6 100644
 --- a/ios/PasskeyDelegate.swift
@@ -67,7 +111,7 @@ index 8144dbd..0d460f6 100644
 +#endif
  import AuthenticationServices
  import CryptoKit
- 
+
 diff --git a/ios/PasskeyHelper.swift b/ios/PasskeyHelper.swift
 index c965b34..fddce9a 100644
 --- a/ios/PasskeyHelper.swift

@@ -725,7 +725,7 @@ patchedDependencies:
   '@fishjam-cloud/react-native-webrtc@0.31.2': e2b20fd070084720c606b7aafc066126439d66e81ffa0e2bb9d972f0a1814721
   '@medusajs/js-sdk@2.23.1': 6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0
   '@rive-app/react-native@0.5.20-nitro-v1.0': 3d7cc4b5f72ea675388f7b9218a32a97dffe66c9aabdf1c976173a2cf1ce36f3
-  '@stripe/stripe-react-native@0.81.0': fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108
+  '@stripe/stripe-react-native@0.81.0': 21309fee1ca78c31d7de9c130a0ce90a8c4c07c9255682210874cfb2591260c1
   better-call@1.4.6: 2150ebf44ee176b14ab041ceb022404f73bbedf6ee8960d86f8e845266102ee6
   expo-application@58.1.2: 97afdb98413b749cfd002c95070b928389fb409856cbb619f78b41b617e13bbd
   expo-modules-autolinking@58.1.0: 1f99c5b8c1bd3c31b087cd6aec8ab356370da9f57411e5a9be01820c0f281c4d
@@ -738,7 +738,7 @@ patchedDependencies:
   react-native-get-random-values@1.11.0: 8bf65b8113376a554c3c1e079f430cea6e4e777a466a4f3c6421efdad4abafdd
   react-native-graph@1.4.0: 817c01ec21140fc22e67c1da43ef7844c07853ee7c7ac50e331e2fa27e4c3f33
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: 544200ab6d30a4ec7bfc48bcadfe162623fb53b102f2b72b01e00f8ae43647cf
-  react-native-passkey@3.6.2: 5d34bf638f1d7fd54c50e0e2a6522b1a4786de86c456ca246ef5132a7a7f1024
+  react-native-passkey@3.6.2: f610af0c9df440308f9a99a1dbb0d30999ba29f3d6eace960125d421546a25dd
   react-native-pulsar@1.7.0: fde5e697fa3e5426e2b20aab38e4385e9fd85cb46c93c4b26c88eed30146b458
   react-native-reanimated@4.7.1: d05d087427948ed95c4653ce0ffd2480e719dd0c079d55f94cffd50b31a05d00
   react-native-safe-area-context@5.11.1: 3e3aed062cfb13ca4a250219dbb8d6ed686b2855252ee9127a4eb96f4d098836
@@ -1042,7 +1042,7 @@ importers:
         version: 8.38.0(517c1068a1f8ca776969c617a5cc3272)
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108)(11955074aebb8be6e61f2a79cc3fb397)
+        version: 0.81.0(patch_hash=21309fee1ca78c31d7de9c130a0ce90a8c4c07c9255682210874cfb2591260c1)(11955074aebb8be6e61f2a79cc3fb397)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(patch_hash=d683147caddce482e18640035750ad9caf9d5e984739b791592aad674919ccaa)(09b167107c0e966129cb712c36b03e10)
@@ -1156,7 +1156,7 @@ importers:
         version: 1.0.0-alpha.nightly.138.g43e09c161101(patch_hash=544200ab6d30a4ec7bfc48bcadfe162623fb53b102f2b72b01e00f8ae43647cf)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-passkey:
         specifier: 'catalog:'
-        version: 3.6.2(patch_hash=5d34bf638f1d7fd54c50e0e2a6522b1a4786de86c456ca246ef5132a7a7f1024)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        version: 3.6.2(patch_hash=f610af0c9df440308f9a99a1dbb0d30999ba29f3d6eace960125d421546a25dd)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-pulsar:
         specifier: 'catalog:'
         version: 1.7.0(patch_hash=fde5e697fa3e5426e2b20aab38e4385e9fd85cb46c93c4b26c88eed30146b458)(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1556,7 +1556,7 @@ importers:
         version: 10.4.0
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108)(11955074aebb8be6e61f2a79cc3fb397)
+        version: 0.81.0(patch_hash=21309fee1ca78c31d7de9c130a0ce90a8c4c07c9255682210874cfb2591260c1)(11955074aebb8be6e61f2a79cc3fb397)
       '@tanstack/query-core':
         specifier: 5.107.1
         version: 5.107.1
@@ -1601,7 +1601,7 @@ importers:
         version: 2.25.0(@types/dom-mediacapture-record@1.0.22)
       react-native-passkey:
         specifier: 'catalog:'
-        version: 3.6.2(patch_hash=5d34bf638f1d7fd54c50e0e2a6522b1a4786de86c456ca246ef5132a7a7f1024)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        version: 3.6.2(patch_hash=f610af0c9df440308f9a99a1dbb0d30999ba29f3d6eace960125d421546a25dd)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-safe-area-context:
         specifier: 'catalog:'
         version: 5.11.1(patch_hash=3e3aed062cfb13ca4a250219dbb8d6ed686b2855252ee9127a4eb96f4d098836)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1861,7 +1861,7 @@ importers:
         version: 2.23.1(express@5.3.0(supports-color@8.1.1))(redis@6.4.0(@opentelemetry/api@1.10.0))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108)(11955074aebb8be6e61f2a79cc3fb397)
+        version: 0.81.0(patch_hash=21309fee1ca78c31d7de9c130a0ce90a8c4c07c9255682210874cfb2591260c1)(11955074aebb8be6e61f2a79cc3fb397)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -23008,7 +23008,7 @@ snapshots:
 
   '@stripe/stripe-js@10.4.0': {}
 
-  '@stripe/stripe-react-native@0.81.0(patch_hash=fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108)(11955074aebb8be6e61f2a79cc3fb397)':
+  '@stripe/stripe-react-native@0.81.0(patch_hash=21309fee1ca78c31d7de9c130a0ce90a8c4c07c9255682210874cfb2591260c1)(11955074aebb8be6e61f2a79cc3fb397)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
@@ -30523,7 +30523,7 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  react-native-passkey@3.6.2(patch_hash=5d34bf638f1d7fd54c50e0e2a6522b1a4786de86c456ca246ef5132a7a7f1024)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
+  react-native-passkey@3.6.2(patch_hash=f610af0c9df440308f9a99a1dbb0d30999ba29f3d6eace960125d421546a25dd)(react-native@0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-native: 0.88.1(patch_hash=18fd0e2b948cb38bec1960c0d073b0fad86994e09427328e6962906760a9dcb5)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

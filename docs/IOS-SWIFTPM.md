@@ -27,9 +27,9 @@ The first full Expo prebuild ([Actions run 46654231144](https://github.com/mikev
 | Sentry 8.38.0 | Use the upstream SwiftPM wrapper and its pinned native SDK. |
 | Get Random Values 1.11.0 | Package the existing iOS Objective-C module and link Security. Retain Fishjam's exact peer version. |
 | Screens 4.31.0 | Use Software Mansion’s published SwiftPM target and public headers. Expo SDK 58 still recommends 4.30.x; the registry workflow validates the exact 4.31.0 override separately. The Expo Router package keeps its direct RNScreens dependency. |
-| Fishjam WebRTC 0.31.2 and Pulsar 1.7.0 | No compatible manifest was present in the verified release graph; each also needs its transitive iOS library integrated. |
-| Passkey 3.6.2 | Split the existing Swift implementation from React Native's ObjC registration; both independently type-check for the simulator against RN 0.88.1's iOS headers. App linker/registration and passkey sign-in are still unverified. |
-| Stripe 0.81.0 | The mixed Swift/Objective-C wrapper still needs a target split or equivalent upstream packaging. Stripe's config flag only switches the underlying Stripe iOS SDK, not its React Native wrapper. |
+| Fishjam WebRTC 0.31.2 and Pulsar 1.7.0 | Local manifests link the pinned WebRTC distribution and Pulsar iOS 1.4.0. The hosted Debug simulator build compiled with both. Native calling and haptics still need runtime verification. |
+| Passkey 3.6.2 | The existing Swift implementation and React Native's Objective-C bridge build as separate targets. The Release patch makes the same Swift class and selectors visible to the bridge across targets. Passkey sign-in remains unverified. |
+| Stripe 0.81.0 | The local package splits the React Native Swift/Objective-C++ wrapper and links Stripe iOS 26.13.0. Release compiles its Fabric code with the same `NDEBUG` setting as prebuilt React Native. Objective-C runtime names and selectors stay unchanged. PaymentSheet and Apple Pay still need a sandbox/device run. |
 
 A manifest passing inspection is **not** a native compile. The SwiftPM build job stays strict; a successful resolution, compile, and functional smoke test are still required. Keep matched RevenueCat core/UI 11.1.0 while CocoaPods remains the supported default. RevenueCat 12.0.0 cannot replace the CocoaPods lane; switch both packages together only once the complete native app compiles via SwiftPM and its billing behavior can be verified.
 

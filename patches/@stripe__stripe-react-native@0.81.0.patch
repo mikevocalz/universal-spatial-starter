@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..a10ace7
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,122 @@
 +// swift-tools-version: 6.0
 +import PackageDescription
 +
@@ -115,6 +115,9 @@ index 0000000..a10ace7
 +            ],
 +            cxxSettings: [
 +                .headerSearchPath("."),
++                // Match ReactNative’s prebuilt Fabric C++ ABI in Release.
++                .define("NDEBUG", .when(configuration: .release)),
++
 +                .define("RCT_NEW_ARCH_ENABLED", to: "1"),
 +                .define("STRIPE_REACT_NATIVE_SWIFTPM"),
 +            ]
@@ -219,3 +222,42 @@ index ff6b4cf..1661cad 100644
 +#import <../../../Intermediates.noindex/GeneratedModuleMaps-iphoneos/stripe_react_native-Swift.h>
 +#endif
  #endif
+diff --git a/ios/ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.swift b/ios/ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.swift
+--- a/ios/ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.swift
++++ b/ios/ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.swift
+@@ -7,12 +7,12 @@
+ import React
+
+ @objc(ConnectAccountOnboardingViewManager)
+-class ConnectAccountOnboardingViewManager: RCTViewManager {
+-    override func view() -> UIView! {
++public class ConnectAccountOnboardingViewManager: RCTViewManager {
++    public override func view() -> UIView! {
+         return ConnectAccountOnboardingView()
+     }
+
+-    override class func requiresMainQueueSetup() -> Bool {
++    public override class func requiresMainQueueSetup() -> Bool {
+         return true
+     }
+ }
+diff --git a/ios/PaymentMethodMessagingElementView.swift b/ios/PaymentMethodMessagingElementView.swift
+--- a/ios/PaymentMethodMessagingElementView.swift
++++ b/ios/PaymentMethodMessagingElementView.swift
+@@ -4,13 +4,13 @@
+ import UIKit
+
+ @objc(PaymentMethodMessagingElementView)
+-class PaymentMethodMessagingElementView: RCTViewManager {
++public class PaymentMethodMessagingElementView: RCTViewManager {
+
+-    override static func requiresMainQueueSetup() -> Bool {
++    public override static func requiresMainQueueSetup() -> Bool {
+         return true
+     }
+
+-    override func view() -> UIView! {
++    public override func view() -> UIView! {
+         return PaymentMethodMessagingElementContainerView(frame: .zero)
+     }
+ }
