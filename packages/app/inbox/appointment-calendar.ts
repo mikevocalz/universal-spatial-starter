@@ -47,6 +47,12 @@ export function appointmentsOnDay<T extends CalendarSlot>(slots: readonly T[], d
   });
 }
 
+/** The confirmed move replaces the original row rather than adding a second appointment. */
+export function replaceConsultation<T extends Pick<Slot, 'id' | 'startsAt'>>(slots: readonly T[], saved: T, previousId = saved.id): T[] {
+  return [...slots.filter((slot) => slot.id !== previousId && slot.id !== saved.id), saved]
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
+
 type ConsultationJoinSlot = Pick<Slot, 'status' | 'canJoin' | 'startsAt' | 'endsAt'>;
 type ConsultationJoinState = { kind: 'ready' } | { kind: 'early'; opensAt: string } | { kind: 'hidden' };
 

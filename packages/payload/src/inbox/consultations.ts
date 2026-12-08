@@ -4,6 +4,7 @@
 //   POST /consultation-slots/:id/book  a customer books an open slot
 //   POST /consultation-slots/:id/cancel either participant cancels
 //   POST /consultation-slots/:id/join  a booked participant gets a Fishjam peer token
+//   GET  /consultation-slots/:id/move-options  the customer's open times with their advisor
 //   POST /consultation-slots/:id/move  move a booking to another open time, or drag a slot's time
 //   POST /consultation-slots/series    an advisor offers a weekly time in their own time zone
 // Every write follows the lock order in scheduling.ts and records its
@@ -332,13 +333,34 @@ const readThread = async (req: PayloadRequest, id: unknown) => {
 };
 const MOVE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
+const moveOptionsEndpoint: Endpoint = {
+  path: '/:id/move-options',
+  method: 'get',
+  handler: async (req) => {
+    const me = readUserId(req.user);
+    if (me === undefined) return fail(401, 'Sign in first.');
+    const id = routeId(req);
+    if (!id || !MOVE_ID.test(id)) return fail(404, 'Not found.');
+    const source = await readSlot(req, id);
+    if (!source || !sameId(relId(source.customer), me)) return fail(404, 'Not found.');
+    const now = new Date();
+    const staff = relId(source.staff);
+    if (source.status !== 'booked' || !(new Date(String(source.startsAt)) > now) || staff === undefined) return fail(409, 'This consultation can no longer move.');
+    const { docs } = await req.payload.find({
+      collection: 'consultation-slots', where: { staff: { equals: staff }, status: { equals: 'open' }, startsAt: { greater_than: now.toISOString() } },
+      select: { startsAt: true, endsAt: true, revision: true }, sort: 'startsAt', limit: 16, depth: 0, overrideAccess: true, req,
+    });
+    return json({ slots: docs.map((slot) => ({ id: String(slot.id), startsAt: slot.startsAt, endsAt: slot.endsAt, revision: revisionOf(slot) })) });
+  },
+};
+
 /**
  * A booking leaves `source` for the open slot `targetId`, in one transaction:
  * the target is booked and the source reopens together, or neither changes.
  * There is no moment where the customer holds neither time, so nobody can take
  * the old time "between" a cancel and a new booking.
  */
-async function moveToSlot(req: PayloadRequest, me: number | string, id: string, targetId: string, expected: number): Promise<Outcome> {
+async function moveToSlot(req: PayloadRequest, me: number | string, id: string, targetId: string, expected: number, expectedTarget?: number): Promise<Outcome> {
   if (targetId === id) return refuse(fail(400, 'Choose a different time to move to.'));
   const before = await readSlot(req, id);
   if (!before) return refuse(fail(404, 'Not found.'));
@@ -354,6 +376,7 @@ async function moveToSlot(req: PayloadRequest, me: number | string, id: string, 
   if (new Date(String(source.startsAt)) <= now) return refuse(fail(409, 'This consultation has already started.'));
   const target = await readSlot(req, targetId);
   if (!target || target.status !== 'open') return refuse(fail(409, 'That time is no longer available. Choose another.'));
+  if (expectedTarget !== undefined && revisionOf(target) !== expectedTarget) return refuse(fail(409, 'The new time changed. Reload and choose a time again.'));
   const staff = relId(source.staff);
   if (!sameId(relId(target.staff), staff)) return refuse(fail(409, 'Choose another time with the same advisor.'));
   await lockAdvisors(req, [staff]);
@@ -405,7 +428,10 @@ async function moveTime(req: PayloadRequest, me: number | string, id: string, st
   await lockSlots(req, [id]);
   const slot = await readSlot(req, id);
   if (!slot) return refuse(fail(404, 'Not found.'));
-  if (revisionOf(slot) !== expected || !sameId(relId(slot.customer), relId(before.customer))) return refuse(stale());
+  const previousCustomer = relId(before.customer);
+  const customer = relId(slot.customer);
+  const sameCustomer = previousCustomer === undefined ? customer === undefined : sameId(customer, previousCustomer);
+  if (revisionOf(slot) !== expected || !sameCustomer) return refuse(stale());
   if (slot.status === 'cancelled') return refuse(fail(409, 'A cancelled consultation cannot move.'));
   const staff = relId(slot.staff);
   await lockAdvisors(req, [staff]);
@@ -414,7 +440,6 @@ async function moveTime(req: PayloadRequest, me: number | string, id: string, st
   const now = new Date();
   if (!(start > now)) return refuse(fail(409, 'Choose a time in the future.'));
   if (new Date(String(slot.startsAt)) <= now && slot.status === 'booked') return refuse(fail(409, 'This consultation has already started.'));
-  const customer = relId(slot.customer);
   const clash = slot.status === 'booked'
     ? await bookedOverlap(req, { start, end }, { staff: [staff!], customers: customer === undefined ? [] : [customer] }, [id])
     : await bookedOverlap(req, { start, end }, { staff: [staff!] }, [id]);
@@ -439,7 +464,7 @@ async function moveTime(req: PayloadRequest, me: number | string, id: string, st
 }
 
 /**
- * `POST /consultation-slots/:id/move` `{ expectedRevision, toSlotId }` moves a
+ * `POST /consultation-slots/:id/move` `{ expectedRevision, toSlotId, expectedTargetRevision? }` moves a
  * booking to another open time of the same advisor (customer, advisor or
  * admin). `{ expectedRevision, startsAt, endsAt }` changes the slot's own time
  * (its advisor or an admin: the calendar drag and its keyboard form). A stale
@@ -457,13 +482,16 @@ const moveEndpoint: Endpoint = {
     if (!parsed.ok) return parsed.response;
     const expected = readExpectedRevision(parsed.value.expectedRevision);
     if (expected === undefined || expected === null) return fail(400, 'expectedRevision is required: send the revision you loaded.');
-    const { toSlotId, startsAt, endsAt } = parsed.value;
+    const { toSlotId, startsAt, endsAt, expectedTargetRevision } = parsed.value;
     let work: () => Promise<Outcome>;
     if (toSlotId !== undefined) {
       const target = typeof toSlotId === 'number' ? String(toSlotId) : toSlotId;
       if (typeof target !== 'string' || !MOVE_ID.test(target) || startsAt !== undefined || endsAt !== undefined) return fail(400, 'Send toSlotId, or startsAt and endsAt.');
-      work = () => moveToSlot(req, me, id, target, expected);
+      const expectedTarget = readExpectedRevision(expectedTargetRevision);
+      if (expectedTarget === null) return fail(400, 'expectedTargetRevision must be a whole number.');
+      work = () => moveToSlot(req, me, id, target, expected, expectedTarget);
     } else {
+      if (expectedTargetRevision !== undefined) return fail(400, 'expectedTargetRevision requires toSlotId.');
       const start = new Date(typeof startsAt === 'string' ? startsAt : Number.NaN);
       const end = new Date(typeof endsAt === 'string' ? endsAt : Number.NaN);
       if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return fail(400, 'Send toSlotId, or startsAt and endsAt as ISO times.');
@@ -575,4 +603,4 @@ const seriesEndpoint: Endpoint = {
   },
 };
 
-export const consultationEndpoints: Endpoint[] = [openEndpoint, mineEndpoint, seriesEndpoint, bookEndpoint, cancelEndpoint, joinEndpoint, moveEndpoint];
+export const consultationEndpoints: Endpoint[] = [openEndpoint, mineEndpoint, seriesEndpoint, bookEndpoint, cancelEndpoint, joinEndpoint, moveOptionsEndpoint, moveEndpoint];
