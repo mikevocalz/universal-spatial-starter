@@ -218,7 +218,7 @@ The starter never takes real money. Each switch below is a deliberate act by the
 | --- | --- | --- |
 | Stripe, Medusa | Live `STRIPE_API_KEY`, `STRIPE_LIVE_MODE=true`, a live-mode webhook endpoint and its `STRIPE_WEBHOOK_SECRET` | Medusa host env, Stripe dashboard in live mode |
 | Stripe, Payload | Live `STRIPE_SECRET_KEY`, `STRIPE_ALLOW_LIVE_MODE=true`, a live `customer.*` endpoint and its `STRIPE_WEBHOOKS_SIGNING_SECRET` | web server env, Stripe dashboard |
-| Stripe, clients | `pk_live_...` keys, and a code change that passes `allowLive: true` to `readStripePublishableKey` | [stripe-key.ts](../../packages/commerce/src/stripe-key.ts) callers (none yet, [2.6](#26-storefront-commerce-clients-acmecommerce)) |
+| Stripe, clients | `pk_live_...` keys, and a reviewed code change that explicitly enables live mode in the shared checkout's `readStripePublishableKey` call | [Shared checkout](../../packages/app/screens/commerce/CheckoutScreen.tsx) and [key policy](../../packages/commerce/src/stripe-key.ts) |
 | RevenueCat web | Live `rcb_...` key, and lifting the sandbox guard in [key-policy.ts](../../packages/billing/src/key-policy.ts) and [revenuecat-web.ts](../../packages/billing/src/revenuecat-web.ts) in the same change; Stripe in live mode in RevenueCat Web Billing | [revenuecat.md](../billing/revenuecat.md), section 7 |
 | RevenueCat server | `REVENUECAT_ALLOW_SANDBOX` unset or `false` in production, so sandbox purchases never grant production access | web server env |
 | App Store, Play | Products approved; the same `appl_` and `goog_` keys serve both sandbox and production | store consoles |

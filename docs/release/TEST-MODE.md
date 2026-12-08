@@ -68,7 +68,9 @@ Checkout authorises only (`capture: false` in `stripeOptions`), so a good card l
 
 ### Without Stripe
 
-With no `STRIPE_API_KEY`, a local Medusa offers only the system provider `pp_system_default`, which needs no card. It is allowed only against a local database ([payment-providers.ts](../../apps/medusa/src/payment-providers.ts)). With no Medusa link at all, `@acme/commerce` runs its in-memory demo store and reports `{ status: 'unconfigured', mode: 'demo' }`. No app uses `@acme/commerce` yet, so there is no storefront screen to pay from: a Stripe test payment needs a client of Medusa's [Store API](https://docs.medusajs.com/api/store) that opens a `pp_stripe_stripe` payment session ([deploy checklist 2.6](DEPLOY-CHECKLIST.md#26-storefront-commerce-clients-acmecommerce)).
+With no `STRIPE_API_KEY`, a local Medusa offers only the system provider `pp_system_default`, which needs no card and is allowed only against a local database ([payment-providers.ts](../../apps/medusa/src/payment-providers.ts)). The storefront's explicit demo mode is a separate fixture and does not verify a payment provider.
+
+For a real Stripe sandbox checkout, configure the web or app Medusa and `pk_test_` variables in [deploy checklist section 2.6](DEPLOY-CHECKLIST.md#26-storefront-commerce-clients-acmecommerce). In the shared [checkout screen](../../packages/app/screens/commerce/CheckoutScreen.tsx), open the payment step of a bag from a region that offers `pp_stripe_stripe`. The web uses Stripe's Payment Element and native uses PaymentSheet for the session Medusa opens. Test once as a guest and once signed in. Check the initial authorization, then use the test-mode Medusa admin to capture and refund. Verify the order and stock in Medusa and the corresponding webhook and payment state in the Stripe sandbox. Declined cards and redirected authentication should not create duplicate orders.
 
 ## RevenueCat
 
@@ -145,7 +147,7 @@ Sign in to the Payload admin. The dashboard has a **Health** widget with one row
 | Sentry | A DSN is set |
 | PostHog | A project key is set |
 
-The view reads the server's environment only. "Configured" does not mean the provider answered, that a webhook is registered, or that keys work. Each row links to the provider's dashboard when the related ids are set (`REVENUECAT_PROJECT_ID`, `SENTRY_ORG` and `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID` and `POSTHOG_REGION`, `MEDUSA_BACKEND_URL`).
+The configuration rows read the server's environment. "Configured" does not mean the provider answered, that a webhook is registered, or that keys work. When the related IDs are set, rows link to their provider dashboards. Separate [search](../integrations/catalog-search.md) and [business notification](../adr/0021-order-messaging-outbox.md) rows can show operational signals. Index reachability is not a search freshness check, and an observed notification receipt is not a new delivery test.
 
 To check that services answer:
 
@@ -162,6 +164,6 @@ The apps report each provider's state with these values. None of them claims a p
 | `@acme/observability` | `unconfigured`, `loading`, `ready`, `error` | [hub-state.ts](../../packages/observability/src/hub-state.ts) |
 | `@acme/analytics` | `unconfigured`, `awaiting-consent`, `opted-out`, `loading`, `ready`, `error` | [types.ts](../../packages/analytics/src/core/types.ts) |
 | `@acme/billing` | `unconfigured`, `configuring`, `ready`, `error` | [types.ts](../../packages/billing/src/types.ts) |
-| `@acme/commerce` | `unconfigured` with mode `demo`; `error` with mode `medusa` when the config is invalid; `ready` with mode `medusa` when both Medusa values are set. No app shows it yet | [create.ts](../../packages/commerce/src/create.ts) |
+| Storefront checkout | The shared screen uses the payment providers offered by Medusa and enables Stripe only with a test publishable key. A local test or demo payment does not verify Stripe. | [CheckoutScreen.tsx](../../packages/app/screens/commerce/CheckoutScreen.tsx) |
 
 `ready` means the SDK started with the key it was given. It says nothing about the account behind the key.

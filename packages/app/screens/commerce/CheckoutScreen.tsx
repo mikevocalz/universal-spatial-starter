@@ -4,6 +4,7 @@ import { DemoSms } from './DemoTracking';
 import { DemoCard } from './DemoCard';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
+import { readStripePublishableKey } from '@acme/commerce';
 import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, needsShipping, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
@@ -423,8 +424,8 @@ function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
   const providers = useCheckout((s) => s.providers);
   const payment = useCheckout((s) => s.payment);
   const busy = useCheckout((s) => s.busy);
-  const key = stripePublishableKey();
-  const stripe = key !== '' && providers.includes(STRIPE_PROVIDER_ID);
+  const stripeConfig = readStripePublishableKey(stripePublishableKey());
+  const stripe = stripeConfig.kind === 'ready' && providers.includes(STRIPE_PROVIDER_ID) ? stripeConfig.publishableKey : null;
   const test = !stripe && providers.includes(SYSTEM_PROVIDER_ID);
   const open = step === 'payment';
   // Credit that covers the whole bag leaves nothing to charge: Medusa places
@@ -465,7 +466,7 @@ function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
         <PaymentForm
           key={payment.clientSecret}
           clientSecret={payment.clientSecret}
-          publishableKey={key}
+          publishableKey={stripe}
           busy={busy}
           onConfirmed={async () => {
             checkoutStore.getState().markPaid();
