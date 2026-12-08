@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { nativeSentryFeedbackResolver } = require("./plugins/sentry-feedback.cjs");
 const { projectIosPackageMetadata } = require("./plugins/native-package-metadata.cjs");
 
 // Expo tree shaking (https://docs.expo.dev/guides/tree-shaking/). Expo CLI
@@ -100,6 +101,10 @@ const UNIWIND_NATIVE_COLOR_IMPORTER =
 // Sentry's resolver, kept as the fallback below (assigning resolveRequest
 // replaces it otherwise).
 const sentryResolveRequest = config.resolver.resolveRequest;
+const resolveNativeSentryFeedback = nativeSentryFeedbackResolver(
+  require("@sentry/react-native/package.json").version,
+  process.env.ATELIER_SENTRY_NATIVE_FEEDBACK === "1",
+);
 
 /**
  * posthog-react-native's package entry (dist/index.js) also requires its
@@ -165,7 +170,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return { type: "sourceFile", filePath: REVENUECAT_BROWSER_MODE_STUB };
   }
   const fallback = sentryResolveRequest ?? ((...args) => context.resolveRequest(...args));
-  return projectIosPackageMetadata(context, moduleName, platform, fallback) ??
+  return resolveNativeSentryFeedback(context, moduleName, platform) ??
+    projectIosPackageMetadata(context, moduleName, platform, fallback) ??
     fallback(context, moduleName, platform);
 };
 

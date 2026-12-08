@@ -25,6 +25,12 @@ export const consultationsCopy = {
   keep: 'Keep it',
   cancelling: 'Cancelling…',
   openThread: 'Open conversation',
+  changeTime: 'Change time',
+  changeTimeHint: 'Choose another time with the same advisor. Your current time is kept until the change is saved.',
+  noMoveTimes: 'This advisor has no other times available right now.',
+  confirmMove: 'Confirm new time',
+  moved: (time: string) => `Consultation moved to ${time}.`,
+  moveConflict: 'That time or your consultation changed. Check the refreshed times and try again.',
 
   bookHeading: 'Choose a time',
   bookIntro: 'Choose who you’d like to meet, then pick a time.',

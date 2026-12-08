@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { appointmentCounts, appointmentsOnDay, consultationJoinState } from './appointment-calendar.ts';
+import { appointmentCounts, appointmentsOnDay, consultationJoinState, replaceConsultation } from './appointment-calendar.ts';
+
+test('a confirmed move replaces the source exactly once and keeps the calendar in order', () => {
+  const source = { id: 'old', startsAt: '2026-12-08T20:00:00Z' };
+  const other = { id: 'unrelated', startsAt: '2026-12-09T21:00:00Z' };
+  const saved = { id: 'new', startsAt: '2026-12-10T20:00:00Z' };
+  assert.deepEqual(replaceConsultation([source, other], saved, source.id), [other, saved]);
+  assert.deepEqual(replaceConsultation([source, other, saved], saved, source.id), [other, saved]);
+});
 
 const booked = { status: 'booked' as const, startsAt: new Date(2026,11,4,23,30).toISOString(), endsAt: new Date(2026,11,5,0,30).toISOString() };
 test('one appointment projects onto each intersected civil day', () => {

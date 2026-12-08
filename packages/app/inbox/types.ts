@@ -76,7 +76,10 @@ export interface Slot {
   readonly conversationId: string | null;
   readonly you: 'customer' | 'staff' | null;
   readonly canJoin: boolean;
+  readonly revision: number;
 }
+
+export type ConsultationMoveOption = Pick<Slot, 'id' | 'startsAt' | 'endsAt' | 'revision'>;
 
 /** A product as the share and quote pickers list it. */
 export interface CatalogProduct {
