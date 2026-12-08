@@ -31,7 +31,7 @@ jobs:
           node --version
           pnpm --version
       - run: pnpm install --frozen-lockfile
-      - name: Clean Expo prebuild, resolve Swift packages, and compile
+      - name: Build and launch the embedded-bundle SwiftPM app
         run: bash tooling/verify-ios-swiftpm.sh
       - name: Upload native build diagnostics
         if: ${{ always() }}
@@ -41,5 +41,7 @@ jobs:
           path: |
             ${{ runner.temp }}/atelier-ios-swiftpm/*.log
             ${{ runner.temp }}/atelier-ios-swiftpm/spm-injected.json
+            ${{ runner.temp }}/atelier-ios-swiftpm/simulator-inventory.json
+            ${{ runner.temp }}/atelier-ios-swiftpm/simulator-launch.png
           if-no-files-found: warn
           retention-days: 14

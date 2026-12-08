@@ -22,6 +22,7 @@ xcodebuild -version | tee "$logs/xcode.log"
 
 # Catch a regression in the unsigned Square embed phase before compiling iOS.
 node --test plugins/withSquareMobilePayments.test.cjs 2>&1 | tee "$logs/square-setup-preflight.log"
+node --test "$root/tooling/smoke-ios-simulator.test.mjs" 2>&1 | tee "$logs/simulator-smoke-preflight.log"
 
 # Match the SDK used by the simulator compile below. Runtime #available alone
 # cannot compile references to APIs absent from the selected SDK.
@@ -84,9 +85,15 @@ cp "${markers[0]}" "$logs/spm-injected.json"
 # An actual Xcode project, not the legacy CocoaPods workspace.
 xcodebuild -resolvePackageDependencies -project "$project" -scheme "$scheme" \
   -clonedSourcePackagesDirPath "$logs/SourcePackages" 2>&1 | tee "$logs/resolve.log"
+# A release simulator build embeds the JavaScript bundle and does not depend on
+# a Metro server or the development-client launcher at boot.
+configuration=Release
+if [[ "${ATELIER_IOS_SPM_COMPILE_ONLY:-}" == 1 ]]; then
+  configuration=Debug
+fi
 # The destination selects the simulator SDK for the app. A global -sdk also
 # retargets build-time SwiftPM macro tools, which must stay on the Mac host.
-if ! xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
+if ! xcodebuild -project "$project" -scheme "$scheme" -configuration "$configuration" \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$logs/DerivedData" -clonedSourcePackagesDirPath "$logs/SourcePackages" \
   CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$logs/build.log"; then
@@ -103,5 +110,10 @@ if ! xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
 fi
 # The Xcode scheme runs React Native autolinking again at build time.
 check_rive_package_paths
+if [[ "$configuration" == Release ]]; then
+  bash "$root/tooling/smoke-ios-simulator.sh" "$logs/DerivedData/Build/Products/Release-iphonesimulator" "$logs"
+else
+  echo "Compile-only mode. The simulator launch did not run."
+fi
 # Keep uploaded diagnostics focused; derived products and downloaded sources
 # are not evidence logs and are too large to upload.

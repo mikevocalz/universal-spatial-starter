@@ -2,7 +2,7 @@
 
 This is an experimental opt-in lane; CocoaPods remains the default until the native graph and billing flow pass. The opt-in is `ATELIER_IOS_SPM=1`. Do not add it to production EAS profiles before validating them.
 
-## First gate
+## Build and launch gate
 
 Use a disposable macOS checkout with Xcode 27:
 
@@ -11,7 +11,9 @@ pnpm install --frozen-lockfile
 ATELIER_IOS_SPM=1 bash tooling/verify-ios-swiftpm.sh
 ```
 
-The script rejects Linux, rejects accidental use without the opt-in, refuses to remove an existing native directory unless explicitly allowed, runs clean Expo prebuild with installation, requires React Native's SwiftPM marker, resolves the package graph, and compiles for the iOS simulator with signing disabled. GitHub Actions uses the Xcode 27 runner. A failed stage must fail the job; the marker alone is not a passing native build.
+The script refuses to replace an existing native directory unless explicitly allowed, cleanly regenerates iOS with Expo, requires the SwiftPM marker, resolves packages, and builds an unsigned Release simulator app. It installs the app on an isolated iPhone simulator and checks that the launched process stays alive for 20 seconds with an embedded bundle and no Metro connection. Install a compatible iOS simulator runtime in Xcode first. The launch log and screenshot are written alongside the build logs. This checks startup only, not screen behavior, StoreKit, or physical-device features.
+
+For local troubleshooting without an installed runtime, `ATELIER_IOS_SPM_COMPILE_ONLY=1` builds Debug without running the app. The hosted gate does not set this flag.
 
 ## Verified dependency inventory
 
