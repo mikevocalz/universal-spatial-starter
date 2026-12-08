@@ -85,7 +85,7 @@ const openEndpoint: Endpoint = {
     const and: Where[] = [{ status: { equals: 'open' } }, { startsAt: { greater_than: new Date().toISOString() } }];
     if (topic !== undefined) {
       const role = topic === 'sales' ? 'sales-rep' : 'designer';
-      const advisors = await req.payload.find({ collection: 'users', where: { role: { equals: role } }, limit: 100, depth: 0, overrideAccess: true, req });
+      const advisors = await req.payload.find({ collection: 'users', where: { role: { in: [role, 'admin'] } }, limit: 100, depth: 0, overrideAccess: true, req });
       if (advisors.docs.length === 0) return json({ slots: [] });
       and.push({ staff: { in: advisors.docs.map((doc) => doc.id) } });
     }
@@ -290,7 +290,7 @@ const joinEndpoint: Endpoint = {
     const id = routeId(req);
     if (id === undefined) return fail(404, 'Not found.');
     const env = readFishjamEnv(process.env);
-    if (env === undefined) return fail(503, 'Video calls are not set up on this server yet (FISHJAM_ID and FISHJAM_MANAGEMENT_TOKEN).');
+    if (env === undefined) return fail(503, 'Live video is unavailable. You can still message the advisor in your consultation conversation.');
 
     const outcome = await inTransaction(req, async () => {
       // One join at a time per slot, so two first joins share one room.

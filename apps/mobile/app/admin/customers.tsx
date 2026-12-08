@@ -53,9 +53,9 @@ function CustomersDirectory({ principal }: { principal: string }) {
   };
   const reset = () => store.setState(state => ({ page: 1, input: '', term: '', retry: state.retry + 1, result: null }));
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic">
-      <View className="gap-4 p-5">
-        <H1 className="text-3xl font-semibold text-text">Customer directory</H1>
+    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+      <View className="w-full max-w-content-wide gap-4 self-center px-4 py-6 md:px-10 md:py-8">
+        <H1 className="my-0 font-display text-3xl font-bold text-text md:text-4xl">Customer directory</H1>
         <TextField
           label="Search by name or email" value={input} maxLength={120}
           onChangeText={value => store.setState({ input: value.slice(0, 120) })}
@@ -75,7 +75,7 @@ function CustomersDirectory({ principal }: { principal: string }) {
         {data ? (
           <View className="gap-3">
             {data.customers.length ? data.customers.map(customer => (
-              <View className="gap-1 rounded-xl border border-border p-4" key={customer.id}>
+              <View className="gap-1 rounded-surface border border-border bg-surface-raised p-4" key={customer.id}>
                 <Text className="font-semibold text-text">{customer.name || 'Unnamed customer'}</Text>
                 <Text className="text-text-muted">{customer.email}</Text>
               </View>

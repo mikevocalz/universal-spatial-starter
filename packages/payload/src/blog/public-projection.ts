@@ -1,4 +1,5 @@
 // This projection is intentionally independent of Payload auth/session documents.
+import { imageRef } from '@acme/app/content/model';
 import { JOURNAL_PARAGRAPH_MAX, normalizeJournalInlineFormat } from './inline-format.ts';
 const keyPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const localePattern = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
@@ -55,7 +56,8 @@ export function projectJournalArticle(input: unknown, now: Date) {
   if (!body.length) return null;
   const words = body.reduce((sum, node) =>
     sum + node.paragraph.split(/\s+/u).length + (node.heading ? node.heading.split(/\s+/u).length : 0), 0);
-  return { slug: key, title, deck: text(doc.deck, 240), excerpt: text(doc.excerpt, 400),
+  const cover = imageRef(doc.cover);
+  return { ...(cover ? { cover } : {}), slug: key, title, deck: text(doc.deck, 240), excerpt: text(doc.excerpt, 400),
     language, publishedAt, modifiedAt: modifiedAt >= publishedAt && new Date(modifiedAt) <= now ? modifiedAt : publishedAt,
     readingMinutes: Math.max(1, Math.ceil(words / 220)), authors, body };
 }

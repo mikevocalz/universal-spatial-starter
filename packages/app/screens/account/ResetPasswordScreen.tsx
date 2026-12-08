@@ -60,7 +60,7 @@ export function ResetPasswordScreen() {
   if (done) {
     return (
       <AuthPage title={resetPasswordCopy.title}>
-        <AuthSection id="reset-password-done" heading={resetPasswordCopy.doneHeading} body={resetPasswordCopy.doneBody}>
+        <AuthSection lead id="reset-password-done" heading={resetPasswordCopy.doneHeading} body={resetPasswordCopy.doneBody}>
           <TextLink href={AUTH_SCREENS.signIn}>{resetPasswordCopy.signIn}</TextLink>
         </AuthSection>
       </AuthPage>
@@ -70,7 +70,7 @@ export function ResetPasswordScreen() {
   if (token === '' || linkError) {
     return (
       <AuthPage title={resetPasswordCopy.title}>
-        <AuthSection id="reset-password-invalid" heading={resetPasswordCopy.heading}>
+        <AuthSection lead id="reset-password-invalid" heading={resetPasswordCopy.heading}>
           <Banner tone="info" title={linkError ? (authErrorCopy.INVALID_TOKEN ?? resetPasswordCopy.missingToken) : resetPasswordCopy.missingToken} />
           <TextLink href={AUTH_SCREENS.forgotPassword}>{resetPasswordCopy.requestAgain}</TextLink>
         </AuthSection>
@@ -80,7 +80,7 @@ export function ResetPasswordScreen() {
 
   return (
     <AuthPage title={resetPasswordCopy.title}>
-      <AuthSection id="reset-password" heading={resetPasswordCopy.heading}>
+      <AuthSection lead id="reset-password" heading={resetPasswordCopy.heading}>
         <View className="gap-5">
           <TextField
             ref={passwordRef}

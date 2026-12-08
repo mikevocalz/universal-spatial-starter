@@ -1,21 +1,26 @@
 'use client';
+'use no memo';
 import { Suspense, lazy, useCallback, useEffect } from 'react';
+import { useSensitiveScreen } from '@acme/analytics/client';
 import { semantic } from '@acme/theme';
 import { KeyRound, Mail } from '@acme/ui/icons';
-import { Link } from 'solito/link';
 import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
-import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark, useInstanceStore, useStore } from '@acme/ui';
-import { P, Text, View } from '@acme/ui/tw';
+import { AppleMark, AuthProviderButton, Avatar, Banner, ErrorMessage, GoogleMark, useInstanceStore, useStore } from '@acme/ui';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client';
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
+import type { WebLanguage } from '../../copy/web-language';
 import { membershipEntryCopy } from '../../copy/membership-entry';
 import { useBusinessModule } from '../../business/modules-context';
-import { entryPath } from '../../navigation/registry';
+import { entryLabel, entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
-import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+import { ActionButton, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+import { ProfilePhone } from './ProfilePhone';
+import { AccountFrame, showOrdersInProfile } from './AccountFrame';
+import { AccountRow } from './AccountRow';
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
@@ -34,58 +39,37 @@ const BusinessPurchasesSection = lazy(() => import('./BusinessPurchases').then((
  * and Wolt stack one full-width button per method with email last; Mesh and
  * ClassPass put a single "create account" text link under the methods.
  */
-export function AccountScreen() {
+export function AccountScreen({ profilePhoneLanguage = 'en' }: { profilePhoneLanguage?: WebLanguage } = {}) {
+  useSensitiveScreen(true);
   const session = auth().useSession();
+  const user = session.isPending ? null : session.user;
+
+  const content = session.isPending ? (
+    <SessionSkeleton label={accountCopy.loading} />
+  ) : user ? (
+    <Profile user={user} profilePhoneLanguage={profilePhoneLanguage} showOrders={showOrdersInProfile} />
+  ) : session.error ? (
+    <Banner tone="danger" live="alert" title={accountCopy.sessionFailedTitle} description={accountCopy.sessionFailedBody}
+      action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />} />
+  ) : <SignedOut />;
+
   return (
-    <AuthPage title={accountCopy.title}>
-      {session.isPending ? (
-        <SessionSkeleton label={accountCopy.loading} />
-      ) : session.user ? (
-        <SignedIn user={session.user} />
-      ) : session.error ? (
-        // "No session" and "could not check" are different sentences: a failed read never shows the sign-in chooser as if signed out.
-        <Banner
-          tone="danger"
-          live="alert"
-          title={accountCopy.sessionFailedTitle}
-          description={accountCopy.sessionFailedBody}
-          action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />}
-        />
-      ) : (
-        <SignedOut />
-      )}
-      <AccountRows />
-    </AuthPage>
+    <AccountFrame signedIn={user !== null} links={<AccountRows />} settings={user ? <AccountSettings user={user} /> : null}>
+      {content}
+    </AccountFrame>
   );
 }
 
-const ROW =
-  'min-h-14 justify-center gap-0.5 rounded-media border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
-
-/** A plain link row under the account sections, shown signed in and signed out. */
-function AccountRow({ href, label, note }: { href: string; label: string; note: string }) {
-  return (
-    <Link href={href}>
-      <View className={ROW}>
-        <Text className="font-sans text-base font-semibold text-text">{label}</Text>
-        <Text className="font-sans text-sm text-text-muted">{note}</Text>
-      </View>
-    </Link>
-  );
-}
-
-/**
- * Membership is a plain link: reading the membership here would start the
- * billing SDK on every visit to the Account tab. Analytics and privacy works
- * without an account: the consent choice is stored on this device.
- */
 function AccountRows() {
   const membership = useBusinessModule('membership');
   return (
-    <View className="gap-3">
-      {membership ? <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} /> : null}
-      <AccountRow href={entryPath('account-privacy')} label={accountCopy.privacyRow} note={accountCopy.privacyRowNote} />
-    </View>
+    <Section aria-labelledby="account-links" className="gap-3">
+      <H2 id="account-links" className="my-0 font-display text-2xl font-semibold text-text">{accountCopy.linksHeading}</H2>
+      <View className="border-b border-border">
+        {membership ? <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} /> : null}
+        <AccountRow href={entryPath('account-privacy')} label={accountCopy.privacyRow} note={accountCopy.privacyRowNote} />
+      </View>
+    </Section>
   );
 }
 
@@ -130,7 +114,7 @@ function SignedOut() {
   }, [setBusy, setError]);
 
   return (
-    <AuthSection id="account-sign-in" heading={accountCopy.signedOutHeading} body={accountCopy.signedOutBody}>
+    <AuthSection lead id="account-sign-in" heading={accountCopy.signedOutHeading} body={accountCopy.signedOutBody}>
       <ErrorMessage message={error} />
       <View className="gap-3">
         <AuthProviderButton
@@ -187,22 +171,33 @@ function EmailLink({ disabled }: { disabled: boolean }) {
   );
 }
 
-function SignedIn({ user }: { user: SessionUser }) {
+function Profile({ user, showOrders, profilePhoneLanguage }: { user: SessionUser; showOrders: boolean; profilePhoneLanguage: WebLanguage }) {
   const params = useSearchParams();
   const justVerified = params?.get('verified') === '1' && user.emailVerified;
   return (
+    <Section aria-labelledby="account-profile-heading" className="gap-4">
+      <View className="flex-row items-center gap-4">
+        <Avatar name={user.name.trim() || user.email} size="md" />
+        <H2 id="account-profile-heading" className="my-0 min-w-0 flex-1 wrap-anywhere font-display text-3xl font-bold leading-tight text-text md:text-4xl">
+          {accountCopy.signedInHeading(user.name)}
+        </H2>
+      </View>
+      <View className="gap-1 border-t border-border pt-4">
+        <Text className="font-sans text-sm text-text-muted">{accountCopy.signedInAs}</Text>
+        <Text selectable className="wrap-anywhere font-sans text-lg text-text">{user.email}</Text>
+        {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
+      </View>
+      <ProfilePhone key={user.id} language={profilePhoneLanguage} />
+      <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
+      {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
+      {showOrders ? <TextLink href={entryPath('orders')}>{entryLabel('orders')}</TextLink> : null}
+    </Section>
+  );
+}
+
+function AccountSettings({ user }: { user: SessionUser }) {
+  return (
     <>
-      <AuthSection id="account-profile" heading={accountCopy.signedInHeading(user.name)}>
-        <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
-        <View className="gap-1">
-          <Text className="font-sans text-sm text-text-muted">{accountCopy.signedInAs}</Text>
-          <Text selectable className="font-sans text-lg text-text">
-            {user.email}
-          </Text>
-          {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
-        </View>
-        {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
-      </AuthSection>
       <PasskeySection />
       <Suspense fallback={null}>
         <NotificationPreferencesSection />

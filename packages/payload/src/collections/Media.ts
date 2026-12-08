@@ -1,6 +1,8 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
 import { APIError } from 'payload';
 import { IMAGE_KEYS } from '@acme/assets/images/keys';
+import { readRevalidateEnv } from '../env.ts';
+import { revalidateProductHooks } from '../storefront/revalidate.ts';
 import { anyone, hasRole } from '../access/helpers.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
@@ -29,6 +31,8 @@ const checkUpload: CollectionBeforeChangeHook = ({ data, req }) => {
 /** Staff who upload and edit product and room imagery. */
 const mediaEditors = hasRole(['admin', 'merchandiser', 'designer']);
 
+const revalidate = revalidateProductHooks(() => readRevalidateEnv(process.env), fetch, 'media');
+
 export const Media: CollectionConfig = {
   slug: 'media',
   versions: false,
@@ -51,10 +55,10 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     beforeChange: [checkUpload],
-    afterChange: [bunnyMediaAfterChange],
+    afterChange: [bunnyMediaAfterChange, revalidate.afterChange],
     afterRead: [bunnyMediaAfterRead],
     beforeDelete: [bunnyMediaBeforeDelete],
-    afterDelete: [bunnyMediaAfterDelete],
+    afterDelete: [bunnyMediaAfterDelete, revalidate.afterDelete],
   },
   fields: [
     {

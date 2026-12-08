@@ -1,15 +1,16 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { journalReadEnabled as readEnabled, storefrontJournalAuthor, storefrontJournalIndex, storefrontJournalPost, storefrontJournalThread } from '@acme/payload/journal/storefront';
 
 // Anonymous public data only; never key on a staff/customer session. The app
 // remains off by default until migrated and linked editorial invalidation ships.
-const profile = { stale:0, revalidate:60, expire:300 } as const;
+const profile = { stale: 0, revalidate: 60, expire: 300 } as const;
 export function journalReadEnabled() {
   return readEnabled();
 }
 export async function journalIndex() {
   'use cache';
-  cacheLife(profile);
+  cacheTag('journal:index');
+  cacheLife('minutes');
   return storefrontJournalIndex();
 }
 export async function journalPost(slug: string) {
@@ -24,6 +25,6 @@ export async function journalAuthor(slug: string) {
 }
 export async function journalThread(slug: string) {
   'use cache';
-  cacheLife({ stale:0, revalidate:15, expire:60 });
+  cacheLife({ stale: 0, revalidate: 15, expire: 60 });
   return storefrontJournalThread(slug);
 }

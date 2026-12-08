@@ -1,13 +1,15 @@
 'use client';
+import { authContinuation, withContinuation } from '../../account/room-return';
 import { useEffect, useRef } from 'react';
-import { useRouter } from 'solito/navigation';
+import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS } from '@acme/auth';
 import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { useLeaveToAccount } from '../../account/leave-to-account';
-import { authErrorMessage, fieldCopy, signInCopy } from '../../copy/account';
-import { emailFieldError } from './form-checks';
+import { localizedSignInError, signInLanguageCopy, signupFieldCopy } from '../../copy/account-localized';
+import type { WebLanguage } from '../../copy/web-language';
+import { emailFieldProblem } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
 
 type SignInForm = { email: string; password: string; errors: { email?: string; password?: string; form?: string }; busy: boolean };
@@ -18,8 +20,11 @@ type SignInForm = { email: string; password: string; errors: { email?: string; p
  * An unconfirmed address goes to the check-your-email screen, which can
  * resend the link.
  */
-export function SignInScreen() {
+export function SignInScreen({ language = 'en' }: { language?: WebLanguage } = {}) {
+  const copy = signInLanguageCopy(language);
+  const fields = signupFieldCopy(language);
   const router = useRouter();
+  const from = authContinuation(useSearchParams()?.get('from'));
   const session = auth().useSession();
   const form = useInstanceStore<SignInForm>(() => ({ email: '', password: '', errors: {}, busy: false }));
   const { email, password, errors, busy } = useStore(form);
@@ -41,7 +46,8 @@ export function SignInScreen() {
 
   const onSubmit = async () => {
     if (busy) return;
-    const next = { email: emailFieldError(email), password: password === '' ? fieldCopy.passwordRequired : undefined };
+    const emailProblem = emailFieldProblem(email);
+    const next = { email: emailProblem ? fields[emailProblem] : undefined, password: password === '' ? fields.passwordRequired : undefined };
     setErrors(next);
     if (focusFirstInvalid([[next.email, emailRef], [next.password, passwordRef]])) return;
     setBusy(true);
@@ -50,23 +56,23 @@ export function SignInScreen() {
     // Success: the session updates and the effect above leaves the screen.
     if (result.ok) return;
     if (result.error.code === 'EMAIL_NOT_VERIFIED') {
-      router.push(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(email.trim())}`);
+      router.push(withContinuation(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(email.trim())}`, from));
       return;
     }
-    setErrors({ form: authErrorMessage(result.error) });
+    setErrors({ form: localizedSignInError(result.error, language) });
   };
 
   // Signed in, the effect above is already leaving; the form (and its h1) would only flash under the account page.
   if (signedIn) return null;
 
   return (
-    <AuthPage title={signInCopy.title}>
-      <AuthSection id="sign-in" heading={signInCopy.heading}>
+    <AuthPage title={copy.title} signIn>
+      <AuthSection lead id="sign-in" heading={copy.heading}>
         <View className="gap-5">
           <TextField
             ref={emailRef}
             surface="raised"
-            label={signInCopy.emailLabel}
+            label={copy.emailLabel}
             value={email}
             onChangeText={setEmail}
             error={errors.email}
@@ -79,7 +85,7 @@ export function SignInScreen() {
           <TextField
             ref={passwordRef}
             surface="raised"
-            label={signInCopy.passwordLabel}
+            label={copy.passwordLabel}
             value={password}
             onChangeText={setPassword}
             error={errors.password}
@@ -91,13 +97,13 @@ export function SignInScreen() {
             onSubmitEditing={() => void onSubmit()}
           />
           <ErrorMessage message={errors.form} />
-          <ActionButton title={busy ? signInCopy.submitting : signInCopy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
+          <ActionButton title={busy ? copy.submitting : copy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
         </View>
-        <TextLink href={AUTH_SCREENS.forgotPassword}>{signInCopy.forgot}</TextLink>
-        <TextLink href={AUTH_SCREENS.signUp} prefix={signInCopy.noAccount}>
-          {signInCopy.createAccount}
+        <TextLink href={AUTH_SCREENS.forgotPassword}>{copy.forgot}</TextLink>
+        <TextLink href={withContinuation(AUTH_SCREENS.signUp, from)} prefix={copy.noAccount}>
+          {copy.createAccount}
         </TextLink>
-        <TextLink href={AUTH_SCREENS.account}>{signInCopy.otherWays}</TextLink>
+        <TextLink href={AUTH_SCREENS.account}>{copy.otherWays}</TextLink>
       </AuthSection>
     </AuthPage>
   );

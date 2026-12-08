@@ -1,10 +1,14 @@
 'use client';
 import { useMemo } from 'react';
-import { useColorScheme, type GestureResponderEvent } from 'react-native';
+import { useColorScheme, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import { mono, semantic } from '@acme/theme';
 import { useInstanceStore, useLayoutSize, useStore } from '@acme/ui';
 import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanLight, type FloorPlanPiece } from '@acme/ui/floor-plan';
-import { View } from '@acme/ui/tw';
+import { Text, View } from '@acme/ui/tw';
+import { Photo } from '@acme/ui/Photo';
+import { photoSource } from '../content/photo-source';
+import { starterCatalogPhotos } from '../storefront/starter-catalog-photos';
+import type { PlaceableProduct } from './placeable';
 import { lightRig, planShadow, rgbHex, type LightingSetting } from '../lighting/model';
 import { boxOf, overlapping, rotatedExtent, type RoomProject } from './room';
 
@@ -60,6 +64,7 @@ interface Drag {
  */
 export function FloorPlan({
   project,
+  catalog,
   selected,
   label,
   onSelect,
@@ -67,6 +72,7 @@ export function FloorPlan({
   lighting = null,
 }: {
   project: RoomProject;
+  catalog?: readonly PlaceableProduct[];
   /** Studio+ light simulation; null draws the plain plan. */
   lighting?: LightingSetting | null;
   selected: string | null;
@@ -79,7 +85,9 @@ export function FloorPlan({
   const dragStore = useInstanceStore<{ drag: Drag | null }>(() => ({ drag: null }));
   const drag = useStore(dragStore, (s) => s.drag);
   const { size, placements } = project;
-  const width = layout.width;
+  const viewport = useWindowDimensions();
+  const maxHeight = Math.max(220, Math.min(viewport.height * (viewport.width < 640 ? 0.32 : 0.54), 510));
+  const width = Math.min(layout.width, maxHeight * size.widthMm / size.depthMm);
   const scale = width > 0 ? width / size.widthMm : 0;
   const clashes = overlapping(placements);
   const light = useMemo(() => (lighting ? planLight(lighting, scheme) : null), [lighting, scheme]);
@@ -88,12 +96,18 @@ export function FloorPlan({
 
   const hit = (x: number, y: number) => {
     const slop = HIT_SLOP_PX / scale;
-    // Topmost first: later pieces draw over earlier ones.
+    let nearest = null;
+    let distance = Infinity;
+    // Inspect topmost first. An exact hit wins over nearby targets.
     for (let i = placements.length - 1; i >= 0; i--) {
       const box = boxOf(placements[i]!);
-      if (x >= box.left - slop && x <= box.right + slop && y >= box.top - slop && y <= box.bottom + slop) return placements[i]!;
+      const dx = Math.max(box.left - x, 0, x - box.right);
+      const dy = Math.max(box.top - y, 0, y - box.bottom);
+      if (!dx && !dy) return placements[i]!;
+      const gap = Math.hypot(dx, dy);
+      if (gap <= slop && gap < distance) { nearest = placements[i]!; distance = gap; }
     }
-    return null;
+    return nearest;
   };
 
   const onGrant = (event: GestureResponderEvent) => {
@@ -137,9 +151,10 @@ export function FloorPlan({
 
   return (
     // The plan is a large surface: its Skia canvas clips to the surface radius like any other stage.
-    <View onLayout={onLayout} className="w-full overflow-hidden rounded-surface">
+    <View onLayout={onLayout} className="w-full items-center overflow-hidden rounded-media bg-surface-sunken">
       {width > 0 ? (
         <View
+          style={{ width, height: size.depthMm * scale }}
           role="img"
           aria-label={label}
           onStartShouldSetResponder={() => true}
@@ -154,6 +169,21 @@ export function FloorPlan({
           className={drag ? 'touch-none select-none' : 'select-none'}
         >
           <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} light={light} />
+          <View pointerEvents="none" aria-hidden className="absolute inset-0">
+            {pieces.map((p, index) => {
+              const placement = placements[index]!;
+              const photo = catalog?.find((product) => product.id === placement.productId)?.photo ?? starterCatalogPhotos(placement.handle, placement.title)[0];
+              const marker = Math.max(18, Math.min(62, Math.min(p.widthMm, p.depthMm) * scale * 0.85));
+              return <View key={p.key} className="absolute items-center justify-center" style={{
+                left: p.xMm * scale - marker / 2, top: p.yMm * scale - marker / 2, width: marker, height: marker,
+              }}>
+                {photo && marker >= 35 ? <Photo image={photoSource(photo)} alt="" sizes="62px" className="h-full w-full rounded-sm" /> : null}
+                <View className={`absolute bottom-0 right-0 min-h-5 min-w-5 items-center justify-center rounded-full px-1 ${p.state === 'selected' ? 'bg-cta' : 'bg-surface-raised'}`}>
+                  <Text className={`font-sans text-xs font-bold ${p.state === 'selected' ? 'text-on-cta' : 'text-text'}`}>{index + 1}</Text>
+                </View>
+              </View>;
+            })}
+          </View>
         </View>
       ) : (
         <View className="aspect-[4/3] w-full bg-surface-sunken" />

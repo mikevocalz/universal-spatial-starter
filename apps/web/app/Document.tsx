@@ -13,7 +13,7 @@ export function Document({ children }: Props) {
   // inline script from its async bootstrap (next/dist/client/app-bootstrap.js,
   // loadScriptsInSequence), after the page can already have painted.
   return (
-    <html lang="en" data-theme={(process.env.BUSINESS_INDUSTRY?.trim() || 'furniture') === 'furniture' ? 'dark' : 'system'} suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" data-atelier-demo={String(process.env.ATELIER_DEMO_STORE === 'true')} data-theme={(process.env.BUSINESS_INDUSTRY?.trim() || 'furniture') === 'furniture' ? 'dark' : 'system'} suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <head>
         <Script>{THEME_BOOTSTRAP}</Script>
       </head>

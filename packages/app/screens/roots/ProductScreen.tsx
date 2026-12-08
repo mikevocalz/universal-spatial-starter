@@ -11,6 +11,7 @@ import { FOCUS_RING, SWATCH_CHIP } from '@acme/ui/control-look';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
+import { NearViewportMedia } from '../NearViewportMedia';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { SpatialWorkspaceContext } from '../shell/spatial-workspace-context';
@@ -231,7 +232,9 @@ function WebProductBody({ detail, store, swatch }: {
       {room ? (
         <Section aria-labelledby="product-room" className="gap-4">
           <H2 id="product-room" className={`${display} my-0 text-2xl font-semibold`}>{productCopy.roomHeading}</H2>
-          <Photo image={photoSource(room)} alt={room.alt || product.title} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 88rem) 84rem, 100vw" />
+          <NearViewportMedia className="aspect-[3/2] w-full bg-surface-sunken">
+            <Photo image={photoSource(room)} alt={room.alt || product.title} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 88rem) 84rem, 100vw" />
+          </NearViewportMedia>
         </Section>
       ) : null}
       {!detail.catalogOnly ? <StickyBuyBar detail={detail} store={store} /> : null}

@@ -1,6 +1,7 @@
 // Reads a user's entitlements: the effective projection per entitlement, and
 // the yes-or-no that premium APIs check. Every read takes the caller's `req`,
 // so a check inside a write sees that write's transaction.
+import { demoDb } from '../demo/db.ts';
 import type { PayloadRequest } from 'payload';
 import { readRevenueCatEnv, allowSandboxFrom } from '../revenuecat/env.ts';
 import { ENTITLEMENT_IDS, type EntitlementId } from './plans.ts';
@@ -104,13 +105,27 @@ export async function effectiveOf(req: PayloadRequest, userId: number | string, 
   const grants = await adminGrants(req, userId, now);
   const allowSandbox = sandboxAllowed();
   const out = {} as Record<EntitlementId, Projection>;
+  const demoHost = process.env.ATELIER_DEMO_STORE === 'true';
+  const eligible = projections.filter((row) =>
+    row.productId === 'atelier_demo_year' ? demoHost : row.environment !== 'sandbox' || allowSandbox,
+  );
   for (const id of ENTITLEMENT_IDS) {
-    const best = effective(projections, id, allowSandbox, now);
+    // A legacy Atelier test-card projection retains its original expiry on a demo host.
+    const best = effective(eligible, id, allowSandbox || (demoHost && eligible.some((row) => row.entitlementId === id && row.productId === 'atelier_demo_year')), now);
     const grant = grants.get(id);
     out[id] =
       !ACTIVE_STATES.has(best.state) && grant !== undefined
         ? { ...best, state: 'active', store: 'promotional', productId: null, periodEndsAt: grant, gracePeriodEndsAt: null, willRenew: false, billingIssueDetectedAt: null }
         : best;
+  }
+  if (demoHost && !ACTIVE_STATES.has(out.studio_plus.state)) {
+    const demo = await demoDb().query('SELECT ends_at FROM payload.demo_memberships WHERE user_id=$1', [userId]);
+    const end = demo.rows[0]?.ends_at;
+    if (end) out.studio_plus = {
+      entitlementId: 'studio_plus', environment: 'sandbox', state: new Date(end).getTime() > now ? 'active' : 'expired',
+      store: null, productId: 'atelier_demo_year', periodEndsAt: new Date(end).toISOString(), willRenew: false,
+      gracePeriodEndsAt: null, billingIssueDetectedAt: null,
+    };
   }
   return out;
 }

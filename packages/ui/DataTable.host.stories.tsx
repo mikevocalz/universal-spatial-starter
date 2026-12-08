@@ -65,3 +65,16 @@ export const LinkedCompactRecords: Story = {
     check(canvasElement.querySelector('a[href="/orders/a"]'), 'order navigation stays available');
   },
 };
+
+export const SortCompactRecords: Story = {
+  render: () => <DataTable layout="records" data={rows} columns={columns} caption="Orders" getRowId={row => row.id} />,
+  play: async ({ canvasElement }) => {
+    const sortButton = (label: string) => canvasElement.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    sortButton('Sort Orders')?.click();
+    await until(() => !!sortButton('Sort by name'), 'record sort choices open');
+    sortButton('Sort by name')?.click();
+    await until(() => !!sortButton('Sort by name, sorted ascending'), 'ascending record sort is announced');
+    sortButton('Sort by name, sorted ascending')?.click();
+    await until(() => !!sortButton('Sort by name, sorted descending'), 'descending record sort is announced');
+  },
+};

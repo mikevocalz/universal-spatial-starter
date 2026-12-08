@@ -1,4 +1,7 @@
 'use client';
+import { atelierDemo } from '../../storefront/demo-mode';
+import { DemoSms } from './DemoTracking';
+import { DemoCard } from './DemoCard';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
 import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, needsShipping, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
@@ -70,10 +73,11 @@ export function CheckoutScreen() {
         <View className="min-w-0 gap-6 lg:flex-1">
           <AddressBlock step={step} cart={cart} />
           <DeliveryBlock step={step} cart={cart} />
-          <PromoBlock cart={cart} />
+          {!atelierDemo && <><PromoBlock cart={cart} />
           <Suspense fallback={<PanelBlock id="checkout-gift" heading={checkoutCopy.giftHeading} />}>
             <GiftCardBlock cart={cart} />
           </Suspense>
+          </>}
           <PaymentBlock step={step} cart={cart} />
           <StepError />
         </View>
@@ -188,6 +192,10 @@ function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
       </PanelBlock>
     );
   }
+  if (atelierDemo) return <PanelBlock id="checkout-address" heading="Demo delivery" body="Use the sample address to follow a simulated delivery. No furniture ships.">
+    <Button title="Use sample address" loading={busy} onPress={() => void checkoutStore.getState().submitAddress('demo@example.invalid', {
+      first_name: 'Atelier', last_name: 'Demo', address_1: '100 Sample Street', city: 'New York', province: 'NY', country_code: 'us', postal_code: '10001',
+    })} /></PanelBlock>;
   const submit = async () => {
     const found = addressProblems(values);
     form.setState({ problems: found });
@@ -407,6 +415,8 @@ function usePlaceOrder(): () => Promise<void> {
 }
 
 function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
+  const demoForm = useInstanceStore(() => ({ ready: true }));
+  const smsReady = useStore(demoForm, (s) => s.ready);
   const paid = useCheckout((s) => s.paid);
   const error = useCheckout((s) => s.error);
   const place = usePlaceOrder();
@@ -426,6 +436,13 @@ function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
   }, [open, stripe, covered, payment?.providerId]);
 
   if (!open) return <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
+  if (atelierDemo) return <PanelBlock id="checkout-payment" heading="Payment">
+    <DemoSms receipt={cart.id} onReady={(ready) => { if (demoForm.getState().ready !== ready) demoForm.setState({ ready }); }} />
+    <DemoCard disabled={!smsReady} action="Place demo order" onConfirm={async () => {
+      if (!(await checkoutStore.getState().startPayment('atelier_demo'))) throw new Error('Payment unavailable');
+      await place();
+    }} />
+  </PanelBlock>;
   return (
     <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe && !covered ? checkoutCopy.paymentBody : undefined}>
       {isCommerceSignedIn() ? (

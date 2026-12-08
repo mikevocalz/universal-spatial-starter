@@ -6,6 +6,8 @@ import { DIRECTION_IDS, isDirection, roleMapOf } from './directions';
 import '../../storefront.css';
 import '@acme/theme/role-maps.css';
 
+export const ensureStatic = 'navigation';
+
 export function generateStaticParams() {
   return DIRECTION_IDS.map((direction) => ({ direction }));
 }

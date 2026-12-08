@@ -1,3 +1,6 @@
+import { staffPromotionsEndpoint } from './admin/staff-promotions.ts';
+import { commerceAnalyticsEndpoint } from './admin/commerce-analytics.ts';
+import { staffOrdersEndpoint } from './admin/staff-orders.ts';
 // ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
 // Auth on Payload through @delmaredigital/payload-better-auth, Bunny for media
 // bytes (docs/adr/0011-neon-and-bunny-media.md). The collections cover
@@ -48,6 +51,7 @@ import { SubscriptionProjections } from './collections/SubscriptionProjections.t
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { Wishlists } from './collections/Wishlists.ts';
+import { previewMediaCollection } from './storage/previewMedia.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
 import { conciergeTextEndpoints } from './inbox/concierge-text-endpoints.ts';
@@ -78,6 +82,7 @@ const stripeEnv = readStripeEnv(process.env);
 const squareHost = getSquareHost();
 
 export default buildConfig({
+  ...(process.env.PAYLOAD_TELEMETRY_DISABLED === 'true' ? { telemetry: false } : {}),
   email: createPayloadEmailAdapter(authEmailFrom, sendMail),
   admin: {
     user: Users.slug,
@@ -91,7 +96,12 @@ export default buildConfig({
       // Keeps the panel on the system theme while it is in auto mode
       // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
+      beforeDashboard: ['./admin/WorkspaceHome.tsx#WorkspaceHome'],
+      beforeNavLinks: ['./admin/WorkspaceHome.tsx#OrdersLink'],
       views: {
+        commerceAnalytics: { Component: './admin/CommerceAnalyticsView.tsx#CommerceAnalyticsView', path: '/analytics', exact: true },
+        staffPromotions: { Component: './admin/StaffPromotionsView.tsx#StaffPromotionsView', path: '/promotions', exact: true },
+        staffOrders: { Component: './admin/StaffOrdersView.tsx#StaffOrdersView', path: '/orders', exact: true },
         // The login form's "Forgot password" asks Better Auth to send the
         // reset link to `${routes.admin}/reset-password?token=…`. The auth
         // plugin registers only the login view, so this one is mounted here.
@@ -139,7 +149,7 @@ export default buildConfig({
   collections: [
     Users,
     ServiceAccounts,
-    Media,
+    previewMediaCollection(Media, env.readOnlyPreviewMedia),
     gateCollection(Wishlists, on('wishlist')),
     Pages,
     Products,
@@ -147,7 +157,7 @@ export default buildConfig({
     CatalogTaxonomy,
     OptionValues,
     Materials,
-    SpatialModels,
+    previewMediaCollection(SpatialModels, env.readOnlyPreviewMedia),
     gateCollection(RoomProjects, on('spaces')),
     gateCollection(MembershipPlans, on('membership')),
     SubscriptionProjections,
@@ -177,6 +187,9 @@ export default buildConfig({
     revenueCatWebhookEndpoint,
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
+    staffOrdersEndpoint,
+    commerceAnalyticsEndpoint,
+    staffPromotionsEndpoint,
     adminWorkspaceAccessEndpoint,
     adminWorkspaceEndpoint(on('consultations')),
     adminWorkspaceCustomersEndpoint,
@@ -217,6 +230,7 @@ export default buildConfig({
       authBasePath: AUTH_BASE_PATH,
       admin: {
         login: {
+          title: 'Staff sign in',
           // Any one staff role opens the admin.
           requiredRole: [...STAFF_ROLES],
           requireAllRoles: false,
@@ -226,7 +240,7 @@ export default buildConfig({
         // The default LoginViewWrapper builds its auth client without
         // passkeyClient(), so "Sign in with passkey" stopped at a
         // configuration error before WebAuthn started.
-        loginViewComponent: '@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey',
+        loginViewComponent: './admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey',
         // On: adds the two-factor and passkey settings to each staff
         // account page (the plugin's TwoFactorField and PasskeysField).
         // API keys stay off, so no sidebar view is added.

@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import * as commerceEnv from '../../storefront/commerce-env';
 import { commerceClient } from '../../storefront/bag';
 import { ordersCopy } from '../../storefront/copy/orders';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
@@ -89,6 +90,7 @@ describe('WishlistScreen (native)', () => {
   it('renders saved rows on the native path and removes a discontinued product', async () => {
     setSession({ user: SIGNED_IN_USER });
     const id = 'prod_missing_fixture';
+    const config = jest.spyOn(commerceEnv, 'usesMedusaCatalog').mockReturnValue(true);
     const fetch = jest.mocked(globalThis.fetch);
     fetch.mockResolvedValueOnce(new Response(JSON.stringify({ wishlist: { productIds: [id] } })));
     fetch.mockResolvedValueOnce(new Response(JSON.stringify({ wishlist: { productIds: [] } })));
@@ -102,8 +104,20 @@ describe('WishlistScreen (native)', () => {
       expect(await screen.findByRole('header', { name: wishlistCopy.emptyHeading })).toBeOnTheScreen();
       expect(fetch).toHaveBeenCalledWith('http://localhost:3000/payload-api/wishlists/toggle', expect.objectContaining({ method: 'POST', body: JSON.stringify({ productId: id, saved: false }) }));
     } finally {
+      config.mockRestore();
       jest.mocked(commerceClient).mockImplementation(jest.requireActual('../../storefront/bag').commerceClient);
     }
+  });
+
+  it('reads a saved piece from the published catalog when Medusa is not configured', async () => {
+    setSession({ user: SIGNED_IN_USER });
+    const id = 'prod_catalog_fixture';
+    const fetch = jest.mocked(globalThis.fetch);
+    fetch.mockResolvedValueOnce(Response.json({ wishlist: { productIds: [id] } }));
+    fetch.mockResolvedValueOnce(Response.json({ docs: [{ handle: 'vale-chair', title: 'Vale Chair', medusaId: id }] }));
+    await renderScreen(<WishlistScreen />);
+    expect(await screen.findByText('Vale Chair')).toBeOnTheScreen();
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/payload-api/products?'), expect.objectContaining({ credentials: 'omit' }));
   });
 
   it('says the wishlist did not load when Payload cannot be reached', async () => {

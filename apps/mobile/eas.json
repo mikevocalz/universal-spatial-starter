@@ -6,6 +6,8 @@
     "base": {
       "node": "24.22.3",
       "env": {
+        "EXPO_PUBLIC_ATELIER_DEMO": "true",
+        "EXPO_PUBLIC_APP_URL": "https://atelier-black-gamma.vercel.app",
         "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH": "1",
         "EXPO_UNSTABLE_TREE_SHAKING": "1"
       }

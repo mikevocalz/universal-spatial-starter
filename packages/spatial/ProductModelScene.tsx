@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { useInstanceStore, useStore } from '@acme/ui';
+import { turntablePosition, type ModelDimensions } from './turntable-framing';
 import { isViroAvailable } from './viro-availability';
 import { Viro3DObject, ViroAmbientLight, ViroAnimations, ViroDirectionalLight, ViroNode, ViroScene } from './viro';
 
@@ -10,6 +11,7 @@ import { Viro3DObject, ViroAmbientLight, ViroAnimations, ViroDirectionalLight, V
 export interface ProductModelSource {
   readonly url: string;
   readonly morph?: string;
+  readonly boundsMm?: ModelDimensions;
   readonly scale: number;
   readonly position: readonly [number, number, number];
   readonly rotation: readonly [number, number, number];
@@ -46,10 +48,8 @@ function registerTurntable() {
 }
 
 /**
- * One product model on a slow turntable, in front of the viewer at true
- * size: the GLB is in metres and `scale` is the merchant's correction, so a
- * 2.9 m sofa reads as 2.9 m. The same scene runs on the Viro Web Renderer and
- * on phones; AR placement (W7) reuses the source and scale.
+ * Fit the inline turntable to the approved asset. Its model transform stays
+ * in real-world metres for reuse in AR placement and headset showrooms.
  */
 export function ProductModelScene({ model, lighting: lightingStore }: { model: ProductModelSource; lighting?: LightingStore }) {
   const store = useInstanceStore(() => ({ ready: false }));
@@ -63,11 +63,12 @@ export function ProductModelScene({ model, lighting: lightingStore }: { model: P
   }, [store]);
   if (!ready) return <></>;
   const [x, y, z] = model.position;
+  const position = turntablePosition(model.boundsMm, model.scale, model.position, model.rotation);
   return (
     <ViroScene>
       <ViroAmbientLight color={light.ambientColor} intensity={light.ambientIntensity} />
       <ViroDirectionalLight color={light.sunColor} intensity={light.sunIntensity} direction={light.sunDirection as [number, number, number]} />
-      <ViroNode position={[0, -0.6, -3.5]} animation={{ name: 'productTurntable', run: true, loop: true }}>
+      <ViroNode position={position} animation={{ name: 'productTurntable', run: true, loop: true }}>
         <Viro3DObject
           source={{ uri: model.url }}
           type="GLB"

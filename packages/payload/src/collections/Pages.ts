@@ -2,14 +2,19 @@ import type { CollectionConfig } from 'payload';
 import { CONTENT_EDITORS, hasRole, staffOrPublished } from '../access/helpers.ts';
 import { linkFields, PAGE_BLOCKS } from '../blocks/index.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { revalidateProductHooks } from '../storefront/revalidate.ts';
+import { readRevalidateEnv } from '../env.ts';
 import { STAFF_ROLES } from '../access/roles.ts';
 
 // Storefront pages built from blocks (Payload's ecommerce template,
 // templates/ecommerce at 9402c41, src/collections/Pages). The `home` page is
 // Atelier Home on web and in the app. A page lists the surfaces it appears
 // on; each block renders on both unless its config marks it web only.
+const revalidate = revalidateProductHooks(() => readRevalidateEnv(process.env), fetch, 'pages');
+
 export const Pages: CollectionConfig = {
   slug: 'pages',
+  hooks: { afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
   labels: { singular: 'Page', plural: 'Pages' },
   admin: {
     useAsTitle: 'title',

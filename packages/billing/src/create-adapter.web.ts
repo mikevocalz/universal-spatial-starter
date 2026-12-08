@@ -11,6 +11,7 @@ import { createUnavailableAdapter } from './unavailable-adapter.ts';
  * module loads only when a key passes the sandbox policy.
  */
 export async function createBillingAdapter({ plan = STUDIO_PLUS }: { plan?: PlanConfig } = {}): Promise<BillingAdapter> {
+  if (process.env.NEXT_PUBLIC_ATELIER_DEMO === 'true') return createUnavailableAdapter({ surface: 'none', status: 'unconfigured', reason: 'Demo checkout uses a simulated card.' });
   const { key, envVar } = revenueCatKey();
   const decided = planAdapter({ surface: 'web_billing', key, envVar, appEnv: getAppEnv() });
   if (decided.kind === 'unavailable') {

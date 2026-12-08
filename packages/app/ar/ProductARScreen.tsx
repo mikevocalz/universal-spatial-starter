@@ -7,7 +7,7 @@ import { useRoomModel } from './use-room-model';
 import { arCopy } from '../copy/ar';
 import { finishMorphTarget } from '../content/model';
 import { LoadFailed } from '../content/load-failed';
-import { PageSkeleton, ProductMissing } from '../content/states';
+import { ProductMissing } from '../content/states';
 import { initialChoice } from '../storefront/picked-variant';
 import { variantFor } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
@@ -21,15 +21,16 @@ export function ProductARScreen({ handle, material }: { handle: string; material
   const variant = detail ? variantFor(detail, initialChoice(detail, routeFinish)) : null;
   const room = useRoomModel(detail, variant);
   const source = detail?.content.model;
-  const model = useMemo(() => source && room.url ? { ...source, url: room.url, morph: finishMorphTarget(source.materialSlots, variant?.options) } : null, [source, variant, room.url]);
+  const model = useMemo(() => source ? { ...source, morph: finishMorphTarget(source.materialSlots, variant?.options) } : null, [source, variant]);
   const product = detail?.content;
   const finish = variant?.id ?? routeFinish;
   return (
     <View className="relative h-dvh w-full overflow-hidden bg-surface-sunken">
-      <H1 className="sr-only">XR View · {product?.title ?? handle}</H1>
+      {load.state !== 'missing' && load.state !== 'error' && !room.failed ? <H1 className="sr-only">XR View · {product?.title ?? handle}</H1> : null}
       {load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} />
-        : model && product ? <Suspense fallback={<PageSkeleton />}><Room model={model} surface={product.arPlacement} /></Suspense>
-        : room.failed ? <LoadFailed onRetry={room.retry} /> : detail && !source ? <P className="m-auto font-sans text-text">{arCopy.noModelHeading}</P> : <PageSkeleton />}
+        : room.failed ? <LoadFailed onRetry={room.retry} />
+        : model && product ? <Suspense fallback={<P role="status" className="m-auto font-sans text-text">Opening XR…</P>}><Room model={model} readyUrl={room.url ?? null} surface={product.arPlacement} /></Suspense>
+        : detail && !source ? <P className="m-auto font-sans text-text">{arCopy.noModelHeading}</P> : <P role="status" className="m-auto font-sans text-text">Loading the piece for XR…</P>}
       <CloseRoom handle={handle} finish={finish} />
     </View>
   );

@@ -1,4 +1,6 @@
 'use client';
+import { atelierDemo } from '../../storefront/demo-mode';
+import { DemoTracking } from './DemoTracking';
 import { Card, Divider } from '@acme/ui';
 import { H2, Text, View } from '@acme/ui/tw';
 import { MOTIF } from '@acme/assets/motif';
@@ -27,16 +29,16 @@ export function ConfirmedOrderContent({ order, receiptCartId }: { order: PlacedO
         <View className="min-w-0 flex-1 gap-3">
           <H2 className="my-0 font-display text-3xl font-semibold leading-tight text-text md:text-4xl">{checkoutCopy.confirmedHeading(order.display_id ?? order.id)}</H2>
           {lead ? <Text className="font-display text-xl text-text">{checkoutCopy.confirmedFor(materialName(lead.variant_title), lead.product_title ?? lead.title)}</Text> : null}
-          {order.email ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.confirmedBody(order.email)}</Text> : null}
-          <DeliveryPromise cartId={cartId} />
+          {!atelierDemo && order.email ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.confirmedBody(order.email)}</Text> : null}
+          {!atelierDemo && <DeliveryPromise cartId={cartId} />}
         </View>
       </View>
       <Divider art={MOTIF.divider} spacing="none" />
-      <Card size="md" aria-labelledby="confirmed-next-heading" className="gap-4">
+      {atelierDemo ? <DemoTracking receipt={order.id} /> : <><Card size="md" aria-labelledby="confirmed-next-heading" className="gap-4">
         <H2 id="confirmed-next-heading" className="my-0 font-display text-xl font-semibold text-text">{checkoutCopy.confirmedNextHeading}</H2>
         <Tracker order={{ ...order, fulfillment_status: order.fulfillment_status ?? 'not_fulfilled' } as StoreOrder} status={null} />
       </Card>
-      <KitchenStatus cartId={cartId} />
+      <KitchenStatus cartId={cartId} /></>}
       <PanelBlock id="confirmed" heading={checkoutCopy.confirmedItems}>
         <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3">
           {(order.items ?? []).map((item) => (

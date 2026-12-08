@@ -93,7 +93,7 @@ export const NAV_REGISTRY = [
   { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH, module: 'wishlist' },
   { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
-  // Journal is direct-url only while its publishing workflow is being verified.
+  // The web shell lists the Journal when the deployment enables editorial publishing.
   { id:'journal', contentGlobal:'journal', path:'/blog', status:'live', surfaces:['stack'], label:'Journal', apps:['web'] },
   { id:'journal-article', contentGlobal:'journal-article', path:'/blog/[slug]', status:'live', surfaces:['stack'], label:'Journal article', apps:['web'] },
   { id:'journal-author', contentGlobal:'journal-author', path:'/blog/author/[slug]', status:'live', surfaces:['stack'], label:'Journal author', apps:['web'] },
@@ -106,6 +106,7 @@ export const NAV_REGISTRY = [
   // A separate protected workspace; never a shopper tab, rail or drawer item.
   { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
+  { id: 'admin-workspace-orders', contentGlobal: 'admin-workspace-orders', path: '/admin/orders', status: 'live', surfaces: ['stack'], label: 'Orders', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
   { id: 'admin-workspace-customers', contentGlobal: 'admin-workspace-customers', path: '/admin/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
   { id: 'admin-workspace-products', contentGlobal: 'admin-workspace-products', path: '/admin/products', status: 'live', surfaces: ['stack'], label: 'Products', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
@@ -118,7 +119,7 @@ export const NAV_REGISTRY = [
   { id: 'recently-viewed', contentGlobal: 'recently-viewed', path: '/recently-viewed', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Recently viewed', icon: 'Eye', apps: BOTH },
 
   // Drawer: design services.
-  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Consultations', icon: 'Video', apps: BOTH, auth: 'signed-in', module: 'consultations' },
+  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Video consultations', icon: 'Video', apps: BOTH, auth: 'signed-in', module: 'consultations' },
   { id: 'quotes', contentGlobal: 'quotes', path: '/quotes', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'My quotes', shortLabel: 'Quotes', icon: 'FileText', apps: BOTH, roles: ['customer', 'designer', 'sales-rep'], module: 'inbox' },
   { id: 'stores', contentGlobal: 'store-locator', path: '/stores', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Store locator', shortLabel: 'Stores', icon: 'MapPin', apps: BOTH },
   { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH, module: 'membership' },
@@ -152,10 +153,12 @@ export const NAV_REGISTRY = [
   { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH, module: 'membership' },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
   { id: 'account-square', contentGlobal: 'account-square', path: '/account/square', status: 'live', surfaces: ['stack'], label: 'Square merchant connection', apps: ['web'], auth: 'signed-in' },
+  { id: 'terms-of-use', contentGlobal: 'terms-of-use', path: '/legal/terms', status: 'live', surfaces: ['stack'], label: 'Terms of use', apps: ['web'] },
+  { id: 'privacy-policy', contentGlobal: 'privacy-policy', path: '/legal/privacy', status: 'live', surfaces: ['stack'], label: 'Privacy policy', apps: ['web'] },
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
-  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
+  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'live', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH, module: 'configurator' },
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'XR View', apps: BOTH, module: 'ar' },

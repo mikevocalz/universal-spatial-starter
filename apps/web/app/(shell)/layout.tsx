@@ -1,29 +1,9 @@
-import type { Metadata } from 'next';
-import { BusinessModulesProvider } from '@acme/app/business/modules-context';
-import { webSiteModel } from '@acme/app/navigation/web-site-model';
-import { WebShell } from '@acme/app/screens/shell/WebShell';
-import { webBusiness } from '../../lib/business';
-import { labsEnabled } from '../../lib/labs';
-import { TopLoader } from './top-loader';
-import '../globals.css';
+import { StorefrontShellLayout, storefrontMetadata } from '../storefront-shell';
 
-/** Public storefront chrome; the native sibling keeps its own navigation. */
-export const metadata: Metadata = {
-  title: { absolute: 'ATELIER | Furniture & Interiors', template: '%s | ATELIER' },
-  description: 'Furniture, materials and rooms from ATELIER Studio.',
-};
-
-const context = { app: 'web' as const, flags: { labs: labsEnabled }, modules: webBusiness.modules };
-const model = webSiteModel({ ...context, session: null });
-const signedInModel = webSiteModel({ ...context, session: { roles: [] } });
-
-export default function ShellLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <TopLoader />
-      <BusinessModulesProvider modules={webBusiness.modules} industry={webBusiness.industry}>
-        <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
-      </BusinessModulesProvider>
-    </>
-  );
+// Fixed storefront pages retain fully static navigation. Journal has its own
+// shell so published slugs can resolve without a new storefront build.
+export const ensureStatic = 'navigation';
+export const metadata = storefrontMetadata;
+export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <StorefrontShellLayout>{children}</StorefrontShellLayout>;
 }

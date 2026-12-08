@@ -1,5 +1,9 @@
+import type { BaseColor } from '../configurator/authored-finish';
+
+type Binding = { slot: string; bytes: ArrayBuffer; mime: string } | { slot: string; tint: BaseColor };
+
 /** Rebind only the named glTF material slots. Geometry, dimensions, normals and morphs stay authored. */
-export function applyFinish(glb: ArrayBuffer, tiles: readonly { slot: string; bytes: ArrayBuffer; mime: string }[]): ArrayBuffer {
+export function applyFinish(glb: ArrayBuffer, tiles: readonly Binding[]): ArrayBuffer {
   const view = new DataView(glb);
   if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2) throw new Error('Expected GLB 2');
   const jsonLength = view.getUint32(12, true);
@@ -17,6 +21,13 @@ export function applyFinish(glb: ArrayBuffer, tiles: readonly { slot: string; by
   for (const tile of tiles) {
     const matches = doc.materials.filter((material) => material.name === tile.slot);
     if (!matches.length) throw new Error('Unknown model material');
+    if ('tint' in tile) {
+      for (const material of matches) {
+        const pbr = material.pbrMetallicRoughness ??= {};
+        pbr.baseColorFactor = [...tile.tint, 1];
+      }
+      continue;
+    }
     const data = new Uint8Array(tile.bytes);
     const offset = length;
     additions.push({ offset, data });

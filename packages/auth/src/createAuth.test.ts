@@ -94,6 +94,15 @@ test('sign-up posts name, email, password and the absolute verification callback
   assert.deepEqual(json(seen[0]), { email: 'ada@example.com', password: 'correct horse battery', name: 'Ada', callbackURL: `${BASE}/account?verified=1` });
 });
 
+test('sign-up sends only the optional contact value, never phone verification or consent', async () => {
+  const seen = stubFetch({ status: 200, body: { token: null, user: { id: '1' } } });
+  const result = await createAuth({ baseURL: BASE }).signUp({
+    name: 'Ada', email: 'ada@example.com', password: 'correct horse battery', profilePhone: '(212) 555-0123',
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(json(seen[0]), { name: 'Ada', email: 'ada@example.com', password: 'correct horse battery', profilePhone: '(212) 555-0123' });
+});
+
 test('web social sign-in asks the server for the provider URL with both callbacks', async () => {
   const seen = stubFetch({ status: 200, body: { url: 'https://appleid.apple.com/auth', redirect: false } });
   const result = await createAuth({ baseURL: BASE }).signIn({

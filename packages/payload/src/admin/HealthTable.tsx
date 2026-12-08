@@ -1,6 +1,6 @@
 'use client';
 import { DataTable, type ColumnDef } from '@acme/ui/admin/table';
-import { Link, Section } from '@acme/ui/html/host';
+import { Heading, Link, Section } from '@acme/ui/html/host';
 import type { ProviderHealth } from './providers.ts';
 
 const LABEL = { configured: 'Configured', unconfigured: 'Not configured', invalid: 'Misconfigured', unknown: 'Can’t check' } as const;
@@ -15,7 +15,8 @@ const columns: ColumnDef<ProviderHealth>[] = [
   } },
 ];
 export function HealthTable({ rows }: { rows: ProviderHealth[] }) {
-  return <Section className="acme-admin" aria-label="Health">
+  return <Section className="acme-admin atelier-dashboard" aria-label="Health">
+    <Heading className="atelier-dashboard-title">Provider health</Heading>
     <DataTable data={rows} columns={columns} caption="Provider health" getRowId={row => row.provider} />
   </Section>;
 }

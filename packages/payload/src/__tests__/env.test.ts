@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { publicLeaks, readBunnyEnv, readServerEnv } from '../env.ts';
+import { previewMediaCollection } from '../storage/previewMedia.ts';
 import { storageHost } from '../storage/bunnyMedia.ts';
 
 const BUNNY = { BUNNY_STORAGE_ZONE: 'zone', BUNNY_STORAGE_PASSWORD: 'placeholder', BUNNY_CDN_URL: 'https://cdn.example.com' };
@@ -24,6 +25,25 @@ describe('readServerEnv', () => {
       assert.throws(() => readServerEnv({ ...PRODUCTION, [name]: '' }), /refuses to start in production without .*BUNNY/);
     });
   }
+
+  it('allows an explicitly read-only Vercel preview with isolated auth and database settings', () => {
+    const preview = { ...PRODUCTION, VERCEL_ENV: 'preview', ATELIER_PREVIEW_READ_ONLY_MEDIA: '1',
+      BUNNY_STORAGE_ZONE: '', BUNNY_STORAGE_PASSWORD: '', BUNNY_CDN_URL: '' };
+    assert.equal(readServerEnv(preview).readOnlyPreviewMedia, true);
+    assert.equal(readServerEnv({ ...preview, ...BUNNY }).readOnlyPreviewMedia, false);
+    assert.throws(() => readServerEnv({ ...preview, VERCEL_ENV: 'production' }), /BUNNY/);
+    assert.throws(() => readServerEnv({ ...preview, BUNNY_STORAGE_ZONE: 'partial' }), /BUNNY/);
+    assert.throws(() => readServerEnv({ ...preview, DATABASE_URL: '' }), /DATABASE_URL/);
+    const original = { slug: 'media', fields: [], access: { read: () => true } };
+    assert.equal(previewMediaCollection(original, false), original);
+    const locked = previewMediaCollection(original, true);
+    assert.equal(locked.access?.read, original.access.read);
+    for (const operation of ['create', 'update', 'delete'] as const) {
+      assert.equal(locked.access?.[operation]?.({} as never), false);
+    }
+    assert.throws(() => locked.hooks?.beforeChange?.[0]?.({} as never), /read-only/);
+    assert.throws(() => locked.hooks?.beforeDelete?.[0]?.({} as never), /read-only/);
+  });
 
   it('refuses production without DATABASE_URL or PAYLOAD_SECRET', () => {
     assert.throws(() => readServerEnv({ ...PRODUCTION, DATABASE_URL: undefined }), /DATABASE_URL/);

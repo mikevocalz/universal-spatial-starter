@@ -1,4 +1,5 @@
 'use client';
+import { atelierDemo } from './demo-mode';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { createBagStore, type BagState } from '@acme/commerce/storefront/bag-store';
@@ -14,6 +15,10 @@ let signedIn = false;
 let client: Promise<CommerceClient> | null = null;
 
 export function commerceClient(): Promise<CommerceClient> {
+  if (atelierDemo) {
+    client ??= import('./demo-commerce').then(({ demoCommerce }) => demoCommerce());
+    return client;
+  }
   client ??= import('@acme/commerce/storefront/client').then(({ createCommerceClient }) =>
     createCommerceClient({
       ...commerceConfig(),
@@ -39,7 +44,7 @@ const rooms = async () => {
   const [{ payloadRoomSource }, { entitlementsTransport }] = await Promise.all([import('@acme/commerce/storefront/room-bag'), import('../account/auth-client')]);
   return payloadRoomSource(entitlementsTransport());
 };
-export const bagStore = createBagStore({ client: commerceClient, rooms, storage });
+export const bagStore = createBagStore({ client: commerceClient, rooms, storage, ...(atelierDemo && { name: "atelier-demo-bag" }) });
 
 /** "Add this room to bag": every placed piece as Medusa cart lines in one action. The Spaces screens (W7) call this. */
 export function addRoomToBag(roomId: string): ReturnType<BagState['addRoomToBag']> {

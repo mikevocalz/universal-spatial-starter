@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { searchCopy } from '@acme/app/copy/search';
-import { catalogCopy } from '@acme/app/copy/catalog';
-import { CatalogSection } from '@acme/app/screens/commerce/CatalogSection';
+import { WebsiteSearchPage } from '@acme/app/screens/commerce/WebsiteSearch';
 import { View } from '@acme/ui/html/elements';
 
 export const metadata: Metadata = { title: searchCopy.title };
@@ -10,7 +9,7 @@ export default function Page() {
   // This shell has no browser state; hydrate only the catalog itself.
   return (
     <View className="flex min-w-0 w-full flex-1 flex-col bg-bg">
-      <CatalogSection title={catalogCopy.searchTitle} defaultOrder="relevance" />
+      <WebsiteSearchPage />
     </View>
   );
 }

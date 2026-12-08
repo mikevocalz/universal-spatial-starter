@@ -6,23 +6,13 @@ import { Link } from 'solito/link';
 import { Button } from '@acme/ui/Button';
 import { LoadingSkeletonBlock } from '@acme/ui/LoadingSkeletonBlock';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, LOOK_FACE, type ButtonVariant } from '@acme/ui/control-look';
-import { H1, Section, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { Section, Text, View } from '@acme/ui/tw';
+import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { CommerceEmptyState } from './empty-state';
 
 /** A commerce screen: native titles it in the stack header, web carries an h1. */
 export function CommercePage({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <StorefrontPage
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName={`w-full ${wide ? 'max-w-content-wide' : 'max-w-content-measure'} gap-8 self-center px-4 pb-24 pt-8 md:px-10`}
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
-      {children}
-    </StorefrontPage>
-  );
+  return <StorefrontSectionPage title={title} wide={wide}>{children}</StorefrontSectionPage>;
 }
 
 /**

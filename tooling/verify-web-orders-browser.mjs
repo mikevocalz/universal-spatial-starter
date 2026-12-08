@@ -33,6 +33,7 @@ for (const signedIn of [false,true]) {
       traffic.push([request.method(),pathname,request.headers().authorization]);
       let json={};
       if (pathname==='/store/identity/session') json={token:'synthetic-commerce-token',customer_id:'cus_synthetic',expires_at:new Date(Date.now()+1_000_000).toISOString()};
+      if (pathname==='/store/identity/digital') json={grants:[]};
       if (pathname==='/store/orders') json={orders:[active,delivered],count:2};
       if (pathname==='/store/orders/'+active.id) json={order:active};
       if (pathname.endsWith('/status')) json={fulfillments:[],returns:[],exchanges:[]};

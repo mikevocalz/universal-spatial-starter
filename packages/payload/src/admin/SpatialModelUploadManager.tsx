@@ -17,7 +17,7 @@ import { checkGlbHeader, checkModelFile, MODEL_FILE_MESSAGES } from '../models/m
 const errorMessage = (cause: unknown) => cause instanceof Error ? cause.message : 'Upload interrupted. Retry to continue.';
 
 type ProductTarget = {
-  productId: string | number; modelId?: string | number; title: string;
+  productId?: string | number; modelId?: string | number; title: string;
   onSaved: (id: string | number) => void; onPreview: (url: string) => void;
 };
 
@@ -27,7 +27,7 @@ export function SpatialModelUploadManager({ target }: { target?: ProductTarget }
   const userId = readUserId(user);
   const api = config.routes.api;
   if (userId === undefined || !userHasRole(user, MODEL_EDITORS) || !/^\/(?!\/)[a-z0-9/_-]+$/i.test(api)) return null;
-  const scope = 'atelier:spatial-model-upload:v1:' + encodeURIComponent(api + ':' + userId) + (target ? ':product:' + encodeURIComponent(String(target.productId)) + ':model:' + encodeURIComponent(String(target.modelId ?? 'new')) : '');
+  const scope = 'atelier:spatial-model-upload:v1:' + encodeURIComponent(api + ':' + userId) + (target ? ':product:' + encodeURIComponent(String(target.productId ?? 'library')) + ':model:' + encodeURIComponent(String(target.modelId ?? 'new')) : '');
   return <ScopedManager key={scope} scope={scope} api={api} admin={config.routes.admin} target={target} />;
 }
 
@@ -135,11 +135,11 @@ function ScopedManager({ scope, api, admin, target }: { scope: string; api: stri
   const active = removing || rows.some(row => row.status === 'uploading' || row.status === 'processing');
   return <Section className="acme-admin acme-panel acme-stack" aria-label="Resumable model upload">
     <Heading level={3}>{target?.modelId !== undefined ? 'Replace this model' : 'Upload a 3D model'}</Heading>
-    <Paragraph>Choose one GLB up to 25 MB. Interrupted transfers can resume in this tab. Reselect the original file to continue after a reload.</Paragraph>
+    <Paragraph>{target ? 'Choose a GLB up to 25 MB. Preview it before saving.' : 'Choose one GLB up to 25 MB. Interrupted transfers can resume in this tab.'}</Paragraph>
     {notice && <Paragraph role="status">{notice}</Paragraph>}
     {savedId !== undefined && <Link href={admin + '/collections/spatial-models/' + encodeURIComponent(String(savedId))}>Open model in review</Link>}
     {!target && !checkpoint?.finishing && <TextField label="Model title (optional)" value={title} maxLength={120} onChangeText={title => store.setState({ title })} disabled={active || Boolean(checkpoint)} />}
-    <UploadManager rows={rows} multiple={false} accept=".glb,model/gltf-binary" disabled={!ready || active || checkpoint?.finishing}
+    <UploadManager dropLabel={target?.modelId == null ? 'Drop a GLB file here' : 'Drop a GLB here to replace this model'} fileLabel="Choose GLB file" rows={rows} multiple={false} accept=".glb,model/gltf-binary" disabled={!ready || active || checkpoint?.finishing}
       onFiles={files => {
         if (files.length !== 1) { store.setState({ notice: 'Choose one model at a time.' }); return; }
         void choose(files[0]!).catch(error => store.setState({ notice: errorMessage(error) }));

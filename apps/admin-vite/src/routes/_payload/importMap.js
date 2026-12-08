@@ -1,3 +1,8 @@
+import { StaffPromotionsView } from '../../../../../packages/payload/src/admin/StaffPromotionsView.tsx'
+import { CommerceAnalyticsView } from '../../../../../packages/payload/src/admin/CommerceAnalyticsView.tsx'
+import { StaffOrdersView } from '../../../../../packages/payload/src/admin/StaffOrdersView.tsx'
+import { AtelierLoginViewWrapperWithPasskey as AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547 } from '../../../../../packages/payload/src/admin/StaffLogin.tsx'
+import { OrdersLink, WorkspaceHome as WorkspaceHome_3c93e333422e452684e897df3de3b2f3 } from '../../../../../packages/payload/src/admin/WorkspaceHome.tsx'
 import { SpatialModelPreviewField } from '../../../../../packages/payload/src/admin/SpatialModelPreviewField.tsx'
 import { ProductModelImport } from '../../../../../packages/payload/src/admin/ProductModelImport.tsx'
 import { ProductModelPanel } from '../../../../../packages/payload/src/admin/ProductModelPanel.tsx'
@@ -6,6 +11,7 @@ import { CustomerCrmPanel as CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24 }
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
 import { SemanticCheckboxField } from '../../../../../packages/payload/src/admin/SemanticCheckboxField.tsx'
+import { SemanticNumberField } from '../../../../../packages/payload/src/admin/SemanticNumberField.tsx'
 import { SemanticTextField as SemanticTextField_afd643bb0b013361aadd783c02c97d34 } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
 import { SemanticSelectField as SemanticSelectField_06803650217546d7210f101c83ea9652 } from '../../../../../packages/payload/src/admin/SemanticSelectField.tsx'
 import { SemanticTextareaField as SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72 } from '../../../../../packages/payload/src/admin/SemanticTextareaField.tsx'
@@ -39,6 +45,12 @@ import { SpatialModelUploadManager as SpatialModelUploadManager_87f79b07f0e225ea
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/StaffLogin.tsx#AtelierLoginViewWrapperWithPasskey": AtelierLoginViewWrapperWithPasskey_17503c404c611cbd7481aa77c2d16547,
+  "./admin/WorkspaceHome.tsx#WorkspaceHome": WorkspaceHome_3c93e333422e452684e897df3de3b2f3,
+  "./admin/StaffOrdersView.tsx#StaffOrdersView": StaffOrdersView,
+  "./admin/StaffPromotionsView.tsx#StaffPromotionsView": StaffPromotionsView,
+  "./admin/CommerceAnalyticsView.tsx#CommerceAnalyticsView": CommerceAnalyticsView,
+  "./admin/WorkspaceHome.tsx#OrdersLink": OrdersLink,
   "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
   "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,
   "./admin/ProductModelPanel.tsx#ProductModelPanel": ProductModelPanel,
@@ -46,6 +58,7 @@ export const importMap = {
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
   "./admin/SemanticCheckboxField.tsx#SemanticCheckboxField": SemanticCheckboxField,
+  "./admin/SemanticNumberField.tsx#SemanticNumberField": SemanticNumberField,
   "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField_afd643bb0b013361aadd783c02c97d34,
   "./admin/SemanticSelectField.tsx#SemanticSelectField": SemanticSelectField_06803650217546d7210f101c83ea9652,
   "./admin/JournalParagraphField.tsx#JournalParagraphField": JournalParagraphField_8d7899e18f47c1ef29253ba64d6c3899,

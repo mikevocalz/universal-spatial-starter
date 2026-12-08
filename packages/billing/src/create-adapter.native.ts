@@ -15,6 +15,7 @@ import { createUnavailableAdapter } from './unavailable-adapter.ts';
  * path (docs/adr/0014).
  */
 export async function createBillingAdapter({ plan = STUDIO_PLUS }: { plan?: PlanConfig } = {}): Promise<BillingAdapter> {
+  if (process.env.EXPO_PUBLIC_ATELIER_DEMO === 'true') return createUnavailableAdapter({ surface: 'none', status: 'unconfigured', reason: 'Demo checkout uses a simulated card.' });
   const surface = resolveBillingSurface({ platform: Platform.OS, xrHost: getXRHost() });
   const { key, envVar } = revenueCatKey();
   const decided = planAdapter({ surface, key, envVar, appEnv: getAppEnv() });

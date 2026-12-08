@@ -10,6 +10,7 @@
   ],
   "exports": {
     ".": "./index.ts",
+    "./host-tokens.css": "./host-tokens.css",
     "./theme.css": "./theme.css",
     "./theme-native.css": "./theme-native.css",
     "./switch": {

@@ -382,9 +382,21 @@ medusaIntegrationTestRunner({
         expect((await api.get(`/store/carts/${second.id}/delivery-slots`, store)).data.slots[0].remaining).toBe(4)
         await pay(first.id)
         const refusal = await refused(complete(first.id))
-        expect(refusal.data.message).toMatch(/hold has expired/)
-        expect(await releaseExpiredDeliveryHolds(container)).toBe(1)
-        expect((await bookingsFor(first.id))[0]!.status).toBe("released")
+        expect(refusal.data.message).toMatch(/hold has expired|Choose a delivery slot for white-glove delivery/)
+        // The real scheduled job may have already released the backdated hold.
+        // Verify the stored state regardless of which caller performed cleanup.
+        await releaseExpiredDeliveryHolds(container)
+        expect((await bookingsFor(first.id)).find((b) => b.id === held!.id)?.status).toBe("released")
+
+        // Advance only the cleanup clock for a fresh hold. The wall-clock job
+        // cannot claim it first, so we can assert the exact count and idempotency.
+        await api.post(`/store/carts/${first.id}/delivery-slot`, { slot_id: slot.id }, store)
+        const freshHold = (await bookingsFor(first.id)).find((b) => b.status === "held")!
+        expect(new Date(freshHold.expires_at!).getTime()).toBeGreaterThan(Date.now())
+        const afterExpiry = new Date(new Date(freshHold.expires_at!).getTime() + 1000)
+        expect(await releaseExpiredDeliveryHolds(container, afterExpiry)).toBe(1)
+        expect((await bookingsFor(first.id)).find((b) => b.id === freshHold.id)?.status).toBe("released")
+        expect(await releaseExpiredDeliveryHolds(container, afterExpiry)).toBe(0)
 
         // A new hold brings the bag back to checkout.
         await api.post(`/store/carts/${first.id}/delivery-slot`, { slot_id: slot.id }, store)
@@ -409,18 +421,35 @@ medusaIntegrationTestRunner({
     })
 
     describe("promotions", () => {
-      it("applies a promotion code to the bag and the order", async () => {
+      it("reads a live campaign and its promotion from Admin, then applies the code to the bag and order", async () => {
+        const day = 24 * 60 * 60 * 1000
         await api.post(
           "/admin/promotions",
           {
             code: "WELCOME10",
             type: "standard",
             status: "active",
+            campaign: {
+              name: "Welcome to Atelier",
+              campaign_identifier: "welcome",
+              starts_at: new Date(Date.now() - day).toISOString(),
+              ends_at: new Date(Date.now() + day).toISOString(),
+            },
             application_method: { type: "percentage", target_type: "order", allocation: "across", value: 10, currency_code: "usd" },
           },
           admin,
         )
         const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        const secret = (await api.post("/admin/api-keys", { title: "Promotions CRM test", type: "secret" }, admin)).data.api_key
+        const headers = { headers: { authorization: `Basic ${secret.token}` } }
+        const promotions = (await api.get("/admin/promotions?limit=20&offset=0&fields=id,code,status,type,is_automatic,campaign.name", headers)).data
+        const campaigns = (await api.get("/admin/campaigns?limit=20&offset=0&fields=id,name,campaign_identifier,starts_at,ends_at", headers)).data
+        const campaign = campaigns.campaigns.find((entry: { campaign_identifier: string }) => entry.campaign_identifier === "welcome")
+        expect(campaign).toMatchObject({ id: expect.any(String), name: "Welcome to Atelier" })
+        expect(promotions.promotions).toEqual(expect.arrayContaining([expect.objectContaining({
+          code: "WELCOME10",
+          campaign: expect.objectContaining({ id: campaign.id, name: campaign.name }),
+        })]))
         const withCode = (await api.post(`/store/carts/${cart.id}/promotions`, { promo_codes: ["WELCOME10"] }, store)).data.cart
         expect(withCode.discount_total).toBe(125)
         await ship(cart.id, seeded.shippingOptionId)

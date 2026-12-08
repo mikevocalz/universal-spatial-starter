@@ -44,6 +44,10 @@ export async function fetchHome(
 ): Promise<Load<HomeView>> {
   // Home is public even when the same browser is also signed into Payload Admin.
   const raw = await fetchPageDocument(origin, 'home', (input, init) => fetcher(input, { ...init, credentials: 'omit' }));
+  return homeFromDocument(raw, surface, findStoreProduct);
+}
+
+export async function homeFromDocument(raw: Load<Record<string, unknown>>, surface: Surface, findStoreProduct: FindStoreProduct): Promise<Load<HomeView>> {
   if (raw.state !== 'ready') return raw;
   const load = pageLoad(raw, surface);
   if (load.state !== 'ready') return load;

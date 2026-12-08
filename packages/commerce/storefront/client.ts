@@ -54,6 +54,7 @@ export type CatalogSearchOrder = 'relevance' | CatalogOrder;
 export type CatalogSearchMode = 'meilisearch' | 'postgres';
 export type CatalogPage = {
   readonly products: StoreProductWithContent[];
+  readonly total?: number;
   readonly nextOffset: number | null;
   readonly mode?: CatalogSearchMode | undefined;
 };
@@ -139,6 +140,7 @@ export function createCommerceClient(config: CommerceConfig) {
       });
       return {
         products: reply.products as StoreProductWithContent[],
+        total: reply.count,
         nextOffset: offset + reply.products.length < reply.count && reply.products.length > 0 ? offset + reply.products.length : null,
       };
     });

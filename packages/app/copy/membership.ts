@@ -30,7 +30,8 @@ const storeSettings: Record<MembershipStoreKind, string> = {
 export const membershipCopy = {
   ...membershipEntryCopy,
 
-  planTagline: 'Design tools for every room you plan, on every device you use.',
+  planTagline: 'Plan every room in Studio+',
+  gift: { heading: 'Your Studio+ membership is a gift', body: 'Your design tools are ready. This gift ends automatically and you won’t be charged.', access: 'Access' },
   annualPeriod: 'a year',
   annualOnly: 'Billed once a year. Renews automatically until you cancel.',
   priceLoading: 'Price from your store',
@@ -65,8 +66,9 @@ export const membershipCopy = {
   },
 
   unconfigured: {
-    heading: 'Membership is not set up in this build',
-    body: 'Studio+ cannot be bought or checked here yet. Everything else in ATELIER works as usual.',
+    memberBody: 'You can browse the showroom and save one room on the free plan.',
+    heading: 'New subscriptions are currently unavailable',
+    body: 'You can still browse the showroom and plan one room for free. Already a member? Sign in to see your access.',
   },
   loadError: {
     heading: 'Membership details did not load',
@@ -107,6 +109,7 @@ export const membershipCopy = {
   },
 
   actions: {
+    openStudio: 'Open Studio',
     seePlans: 'See Studio+',
     join: (price: string) => `Join Studio+ for ${price} a year`,
     joinNoPrice: 'Join Studio+',
@@ -158,12 +161,11 @@ export const membershipCopy = {
   },
 
   disclosure: (price: string | null, store: MembershipStoreKind) =>
-    `${price ? `Studio+ is ${price} a year. ` : 'Studio+ is billed once a year. '}Payment is charged to ${storeAccount[store]} when you confirm. It renews automatically each year unless you cancel at least 24 hours before the renewal date. You can cancel any time in ${storeSettings[store]}.`,
+    `${price ? `Studio+ is ${price} a year. ` : 'Studio+ is billed once a year. '}Payment is charged to ${storeAccount[store]} when you confirm. It renews automatically each year until you cancel. Cancel before your next renewal using the instructions from your billing provider. You can cancel any time in ${storeSettings[store]}.`,
 
   legal: {
     terms: 'Terms of use',
     privacy: 'Privacy policy',
-    enrollmentUnavailable: 'New web subscriptions are not available yet.',
   },
 
   paywallFeatureLead: (feature: string) => `${feature} is part of Studio+.`,

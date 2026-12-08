@@ -20,10 +20,22 @@ function dayCell(selected: boolean, today: boolean, enabled: boolean): { face: s
   return { face: `${base} ${edge} ${enabled ? 'hover:bg-surface-sunken' : 'cursor-not-allowed opacity-40'}`, label: '' };
 }
 
+export interface CalendarMonthLocalization {
+  month: (date: Date) => string;
+  day: (date: Date) => string;
+  previousMonth: string;
+  nextMonth: string;
+  weekdays: readonly [string, string, string, string, string, string, string];
+  appointments: (count: number) => string;
+}
+
 /** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
  * Native iOS and Android resolve their platform forks instead.
  */
-export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, allowReselect, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>>; allowReselect?: boolean }) {
+export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, allowReselect, localization: browserLabels, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>>; allowReselect?: boolean; localization?: CalendarMonthLocalization }) {
+  // Native has always used the platform-language date surface. The web
+  // app's explicit storefront language does not ship a second formatter there.
+  const localization = Platform.OS === 'web' ? browserLabels : undefined;
   const { min: minimumDate, max: maximumDate } = calendarBounds(bounds);
   const store = useInstanceStore(() => ({ month: startOfCalendarMonth(value), forValue: value }));
   const navigation = useStore(store);
@@ -34,18 +46,18 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
   const previousEnabled = !minimumDate || previous.slice(0, 7) >= minimumDate.slice(0, 7);
   const nextEnabled = !maximumDate || next.slice(0, 7) <= maximumDate.slice(0, 7);
 
-  const title = calendarMonthTitle(month);
+  const title = localization?.month(calendarDateToLocalDate(month)) ?? calendarMonthTitle(month);
   return (
     <View role="group" aria-label={label} className={'gap-2 rounded-surface border border-border bg-surface-raised p-3 ' + (className ?? '')}>
       <Text className="text-sm font-medium text-text">{label}</Text>
       <View className="flex-row items-center justify-between">
-        <IconButton variant="ghost" size="sm" aria-label="Previous month" icon={<ChevronLeft className="text-text-muted" />} disabled={disabled || !previousEnabled} onPress={() => go(-1)} />
+        <IconButton variant="ghost" size="sm" aria-label={localization?.previousMonth ?? 'Previous month'} icon={<ChevronLeft className="text-text-muted" />} disabled={disabled || !previousEnabled} onPress={() => go(-1)} />
         <Text aria-live="polite" className="font-display text-sm text-text">{title}</Text>
-        <IconButton variant="ghost" size="sm" aria-label="Next month" icon={<ChevronRight className="text-text-muted" />} disabled={disabled || !nextEnabled} onPress={() => go(1)} />
+        <IconButton variant="ghost" size="sm" aria-label={localization?.nextMonth ?? 'Next month'} icon={<ChevronRight className="text-text-muted" />} disabled={disabled || !nextEnabled} onPress={() => go(1)} />
       </View>
       <View role="table" aria-label={title}>
         <View role="row" className="flex-row">
-          {WEEKDAY_INITIALS.map((day, index) => <View key={index} role="columnheader" className="flex-1 items-center py-1"><Text className="text-xs text-text-muted">{day}</Text></View>)}
+          {(localization?.weekdays ?? WEEKDAY_INITIALS).map((day, index) => <View key={index} role="columnheader" className="flex-1 items-center py-1"><Text className="text-xs text-text-muted">{day}</Text></View>)}
         </View>
         {calendarMonthMatrix(month).map((week) => (
           <View key={week[0]!.date} role="row" className="flex-row">
@@ -54,9 +66,12 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
               const enabled = !disabled && isCalendarDayAllowed(date, minimumDate, maximumDate);
               const cell = dayCell(selected, date === today, enabled);
               const count = eventCounts?.[date] ?? 0;
+              const dateValue = calendarDateToLocalDate(date);
+              const dateLabel = localization?.day(dateValue) ?? dateValue.toDateString();
+              const countLabel = localization?.appointments(count) ?? (count === 1 ? '1 appointment' : `${count} appointments`);
               return (
                 <View key={date} role="cell" className="flex-1">
-                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString() + (count ? `, ${count} ${count === 1 ? 'appointment' : 'appointments'}` : '')} aria-pressed={selected} accessibilityState={{ selected: Platform.OS === 'web' ? undefined : selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && (allowReselect || date !== value)) onChange(date); }} className={cell.face}>
+                  <Pressable role="button" accessibilityLabel={dateLabel + (count ? `, ${countLabel}` : '')} aria-pressed={selected} accessibilityState={{ selected: Platform.OS === 'web' ? undefined : selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && (allowReselect || date !== value)) onChange(date); }} className={cell.face}>
                     <Text className={'text-sm ' + (cell.label || (inMonth ? 'text-text' : 'text-text-muted'))}>{Number(date.slice(-2))}</Text>
                     {count > 0 ? <Text className={'text-xs ' + (selected ? 'text-on-accent' : 'text-text-muted')}>{count}</Text> : null}
                   </Pressable>
