@@ -1,4 +1,5 @@
 import { consultationsCopy } from './consultations.ts';
+import type { CalendarMonthLocalization } from '../../ui/CalendarMonthGrid';
 import type { WebLanguage } from './web-language.ts';
 
 type Localized<T> = T extends (...args: infer A) => string
@@ -7,7 +8,7 @@ type Localized<T> = T extends (...args: infer A) => string
   : T extends readonly number[] ? T
   : { readonly [K in keyof T]: Localized<T[K]> };
 
-export type BookingCopy = Localized<typeof consultationsCopy>;
+export type BookingCopy = Omit<Localized<typeof consultationsCopy>, 'calendar'> & { calendar?: CalendarMonthLocalization };
 
 const spanish = {
   title: 'Consultas',
@@ -19,6 +20,14 @@ const spanish = {
   signIn: 'Iniciar sesión',
   mineHeading: 'Tus consultas',
   calendarHeading: 'Tu calendario de citas',
+  calendar: {
+    month: new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format,
+    day: new Intl.DateTimeFormat('es', { dateStyle: 'full' }).format,
+    previousMonth: 'Mes anterior',
+    nextMonth: 'Mes siguiente',
+    weekdays: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+    appointments: (count) => count === 1 ? '1 cita' : `${count} citas`,
+  },
   allUpcoming: 'Ver todas las próximas consultas',
   noAppointmentsOnDay: 'No tienes consultas reservadas para este día.',
   mineEmpty: 'Todavía no tienes reservas.',

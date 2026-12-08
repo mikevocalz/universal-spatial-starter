@@ -13,9 +13,10 @@ import type { Slot, Topic } from '../../inbox/types';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
 import { RouteButton } from '../account/route-button';
 import { useFields } from './local-state';
-import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { ChoiceGroup, formatWhen, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StaffConsultationsLayout } from './staff-consultations-layout';
 
 type BookingFailure = { message: string; status?: number };
 
@@ -209,7 +210,7 @@ function localStart(date:string,time:string):Date|undefined {
 function initialOfferDate(){const date=new Date();date.setDate(date.getDate()+1);return calendarDayKey(date);}
 
 /** An advisor offers a time customers can book. */
-function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; primary: boolean; language: WebLanguage }) {
+function OfferPanel({ onOffered, primary, language, standalone = false }: { onOffered: () => void; primary: boolean; language: WebLanguage; standalone?: boolean }) {
   const copy = bookingCopyFor(language);
   const [{ date, time, minutes, note, busy, status }, set] = useFields<{
     date: string;
@@ -222,31 +223,29 @@ function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; p
   const setDate = (value: string) => set('date', value);
   const setTime = (value: string) => set('time', value);
   const setNote = (value: string) => set('note', value);
-  const setBusy = (value: boolean) => set('busy', value);
-  const setStatus = (value: { error?: BookingFailure; done?: boolean; invalid?: boolean }) => set('status', value);
 
   const offer = async () => {
     if (busy) return;
     const start = localStart(date, time);
-    if (!start) return setStatus({ invalid: true });
-    setBusy(true);
-    setStatus({});
+    if (!start) return set('status', { invalid: true });
+    set('busy', true);
+    set('status', {});
     try {
       await offerSlot({ startsAt: start.toISOString(), endsAt: new Date(start.getTime() + minutes * 60_000).toISOString(), note: note.trim() || undefined });
-      setStatus({ done: true });
+      set('status', { done: true });
       setDate(initialOfferDate());
       setTime('09:00');
       setNote('');
       onOffered();
     } catch (caught) {
-      setStatus({ error: failure(caught) });
+      set('status', { error: failure(caught) });
     } finally {
-      setBusy(false);
+      set('busy', false);
     }
   };
 
   return (
-    <Section aria-labelledby="consult-offer-heading" className="gap-4 border-t border-border pt-8">
+    <Section aria-labelledby="consult-offer-heading" className={standalone ? "min-w-0 gap-4" : "gap-4 border-t border-border pt-8"}>
       <H2 id="consult-offer-heading" className="my-0 font-display text-2xl font-semibold text-text">
         {copy.offerHeading}
       </H2>
@@ -347,7 +346,7 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
       </View>
       {firstBooking ? (
         <View className="gap-3">
-          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(firstBooking.startsAt))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
+          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(firstBooking.startsAt))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} localization={copy.calendar} />
           <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
           {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
         </View>
@@ -362,11 +361,13 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
   );
 
   if (advisor && signedIn && !pending) {
+    const primary = !mine?.some((slot) => slot.status === 'booked' && slot.canJoin);
     return (
-      <InboxPage title={copy.title}>
-        {upcoming}
-        <OfferPanel language={language} primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} />
-      </InboxPage>
+      <StaffConsultationsLayout
+        title={copy.title}
+        upcoming={upcoming}
+        offer={<OfferPanel language={language} primary={primary} standalone={storefront} onOffered={() => void load()} />}
+      />
     );
   }
 

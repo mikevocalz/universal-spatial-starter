@@ -11,6 +11,7 @@ export const consultationsCopy = {
 
   mineHeading: 'Your consultations',
   calendarHeading: 'Your appointment calendar',
+  calendar: undefined,
   allUpcoming: 'Show all upcoming consultations',
   noAppointmentsOnDay: 'No booked consultations on this day.',
   mineEmpty: 'Nothing booked yet.',

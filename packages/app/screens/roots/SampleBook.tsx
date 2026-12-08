@@ -3,7 +3,7 @@
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import type { ProductCard } from '../../content/model';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -11,21 +11,22 @@ import { PageSections, SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { swatchImage } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
-import { homeRuntimeCopy as homeCopy } from '../../storefront/copy/home-runtime';
-import { MATERIALS, type Material, type MaterialId } from '../../storefront/materials';
+import { homeRuntimeCopy as homeInterface } from '../../storefront/copy/home-runtime';
+import type { HomeInterface } from '../../copy/storefront-interface';
+import type { Material, MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { HomeBentoMotion, HomeChapter, HomeChapterBackdrop, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, matchesHomeMaterial, type HomeOffer, type HomeView } from './home-model';
 import { CONTROL_BASE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
+import { isMaterialId } from './sample-book-material';
+import { LazyBookPlate, useCentredRow, useUrlMaterial, writeUrl } from './sample-book-browser';
 
 
 const display = 'font-display text-text';
 const spec = 'font-sans text-text-muted';
 const reading = 'font-sans text-text';
 const textLink = 'min-h-11 justify-center';
-const MATERIAL_PARAM = 'material';
-const isMaterialId = (value: string | null | undefined): value is MaterialId => MATERIALS.some(({ id }) => id === value);
-const offeredOn = (n: number) => n === 1 ? 'Made up in 1 piece' : `${n} pieces`;
+
 function PiecePhoto({ page, sizes, priority }: { page: Page; sizes: string; priority?: boolean }) {
   const image = page.offer?.photos?.[page.material.id] ?? page.piece.image;
   return (
@@ -34,14 +35,14 @@ function PiecePhoto({ page, sizes, priority }: { page: Page; sizes: string; prio
     </View>
   );
 }
-function Price({ money }: { money: HomeOffer['priceFrom'] }) {
-  return money ? <Text className="font-sans text-sm text-text-muted">{homeCopy.fromPrefix} {formatMoney(money)}</Text> : null;
+function Price({ money, copy }: { money: HomeOffer['priceFrom']; copy: HomeInterface }) {
+  return money ? <Text className="font-sans text-sm text-text-muted">{copy.fromPrefix} {formatMoney(money)}</Text> : null;
 }
 
 const web = Platform.OS === 'web';
 
 type Page = { material: Material; piece: ProductCard; offer: HomeOffer | undefined; offeredOn: number };
-type HomeStore = ReturnType<typeof useInstanceStore<{ material: MaterialId | null; active: MaterialId | null }>>;
+export type HomeStore = ReturnType<typeof useInstanceStore<{ material: MaterialId | null; active: MaterialId | null }>>;
 
 /**
  * For each material the featured pieces come in, the piece that answers it:
@@ -61,24 +62,7 @@ function bookPages(home: HomeView, materials: readonly Material[], pieces: reado
   });
 }
 
-const productHref = (handle: string, material: MaterialId | null) => `/products/${encodeURIComponent(handle)}${material ? `?${MATERIAL_PARAM}=${material}` : ''}`;
-
-/** `?material=` on web, read after hydration and written with replaceState. */
-function useUrlMaterial(store: HomeStore, valid: string) {
-  useEffect(() => {
-    if (!web) return;
-    const value = new URLSearchParams(window.location.search).get(MATERIAL_PARAM);
-    if (isMaterialId(value) && valid.split(',').includes(value)) store.setState({ material: value, active: value });
-  }, [store, valid]);
-}
-
-function writeUrl(material: MaterialId | null) {
-  if (!web) return;
-  const url = new URL(window.location.href);
-  if (material) url.searchParams.set(MATERIAL_PARAM, material);
-  else url.searchParams.delete(MATERIAL_PARAM);
-  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-}
+const productHref = (handle: string, material: MaterialId | null) => `/products/${encodeURIComponent(handle)}${material ? `?material=${material}` : ''}`;
 
 /**
  * The cover. Ground: the chosen cloth, out to the window's left edge (it is a
@@ -87,8 +71,7 @@ function writeUrl(material: MaterialId | null) {
  * and the page. Subject: the card with the Payload hero words, the cloth's
  * name at poster size and its price. The index tabs choose the cloth.
  */
-function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[]; store: HomeStore }) {
-  const copy = homeCopy;
+function Cover({ home, pages, store, copy }: { home: HomeView; pages: readonly Page[]; store: HomeStore; copy: HomeInterface }) {
   const chosen = useStore(store, (s) => s.material);
   const page = pages.find((p) => p.material.id === chosen) ?? pages.find((p) => p.material.id === 'walnut') ?? pages.find((p) => p.material.id === 'cognac-leather') ?? pages[0];
   const hero = home.page.hero;
@@ -137,7 +120,7 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
         <View className="gap-4">
           <View className="flex-row flex-wrap gap-x-6 gap-y-1">
             <Text className={`${spec} text-xs`}>{page.material.family}</Text>
-            <Text className={`${spec} text-xs`}>{offeredOn(page.offeredOn)}</Text>
+            <Text className={`${spec} text-xs`}>{copy.offeredOn(page.offeredOn)}</Text>
           </View>
           <Text aria-live="polite" className={`${display} font-black leading-[0.92] text-5xl md:text-6xl`}>{page.material.name}</Text>
           <H1 id="home-title" className={`${reading} my-0 max-w-[30ch] text-lg leading-snug md:text-xl`}>{hero?.heading || copy.heroHeading}</H1>
@@ -159,16 +142,16 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
           <View className="flex-row flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <View className="gap-1">
               <Text className={`${display} text-base font-bold`}>{page.piece.title}</Text>
-              <Price money={price} />
+              <Price copy={copy} money={price} />
             </View>
             <Link prefetch={false} href={productHref(page.piece.handle, page.material.id)} className={`rounded-control ${FOCUS_RING}`}>
               <View className={`${CONTROL_BASE} min-h-12 px-5 ${LOOK_FACE.solid.face}`}>
-                <Text className="font-sans text-base font-semibold text-on-cta">{homeCopy.leadAction}</Text>
+                <Text className="font-sans text-base font-semibold text-on-cta">{copy.leadAction}</Text>
               </View>
             </Link>
           </View>
           {hero?.action ? (
-            <Link prefetch={false} href={hero.action.href}><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label}</Text></View></Link>
+            <Link prefetch={false} href={hero.action.href}><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{hero.action.href === '/products/arc-sofa' && hero.action.label === copy.previousSeedHeroAction ? copy.heroAction : hero.action.label}</Text></View></Link>
           ) : null}
         </View>
 
@@ -177,70 +160,7 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
   );
 }
 
-/** On web, the row crossing the middle of the window is the active one. */
-function useCentredRow(onRow: (id: MaterialId) => void) {
-  const list = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const node = list.current;
-    if (!web || !node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver((entries) => {
-      const id = entries.find((e) => e.isIntersecting)?.target.getAttribute('data-row');
-      if (isMaterialId(id)) onRow(id);
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    // Compact rows already contain their photographs. Updating the hidden
-    // sticky plate on every crossing makes touch scrolling rebuild the rows.
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    const sync = () => {
-      observer.disconnect();
-      if (desktop.matches) node.querySelectorAll('[data-row]').forEach(row => observer.observe(row));
-    };
-    sync();
-    desktop.addEventListener('change', sync);
-    return () => { desktop.removeEventListener('change', sync); observer.disconnect(); };
-  }, [onRow]);
-  return list;
-}
-
-/**
- * Every material, close up (critic round 1, change 2). Rows run the full
- * width. On a wide window the plate (the cloth with its piece) sticks on the
- * left and overlaps the left edge of the row in the middle of the window, so
- * it crosses the row it belongs to and no column stands empty. On a phone the
- * active row carries the plate inline.
- */
-function LazyBookPlate({ children }: { children: ReactNode }) {
-  const node = useRef<HTMLElement | null>(null);
-  const store = useInstanceStore(() => ({ mounted: !web }));
-  const mounted = useStore(store, (state) => state.mounted);
-  useEffect(() => {
-    if (!web || mounted || !node.current) return;
-    const show = () => store.setState({ mounted: true });
-    if (typeof IntersectionObserver === 'undefined') {
-      show();
-      return;
-    }
-    // Chrome's built-in lazy window lets several large swatches compete with
-    // the cover. Start each plate just before it comes into view instead.
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      show();
-    }, { rootMargin: '280px 0px' });
-    observer.observe(node.current);
-    return () => observer.disconnect();
-  }, [mounted, store]);
-  return (
-    <View ref={node as never} className="w-full max-w-sm lg:hidden">
-      {mounted ? children : <View aria-hidden className="w-full">
-        <View className="aspect-square w-[84%] rounded-surface bg-surface-sunken" />
-        <View className="w-full pb-[18%]" />
-      </View>}
-    </View>
-  );
-}
-
-function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
-  const copy = homeCopy;
+function Book({ pages, store, copy }: { pages: readonly Page[]; store: HomeStore; copy: HomeInterface }) {
   const active = useStore(store, (s) => s.active) ?? pages[0]?.material.id;
   const onRow = useCallback((id: MaterialId) => store.setState({ active: id }), [store]);
   const list = useCentredRow(onRow);
@@ -279,14 +199,14 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
                     <Text className={`${display} text-3xl font-black leading-none md:text-4xl`}>{p.material.name}</Text>
                     <View className="flex-row flex-wrap gap-x-4 gap-y-1">
                       <Text className={`${spec} text-sm`}>{p.material.family}</Text>
-                      <Text className={`${spec} text-sm`}>{offeredOn(p.offeredOn)}</Text>
+                      <Text className={`${spec} text-sm`}>{copy.offeredOn(p.offeredOn)}</Text>
                     </View>
                   </View>
                   <View className="gap-1 lg:w-64 lg:items-end">
                     <Link prefetch={false} href={productHref(p.piece.handle, p.material.id)}>
                       <View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{p.piece.title}</Text></View>
                     </Link>
-                    <Price money={p.offer?.priceFrom} />
+                    <Price copy={copy} money={p.offer?.priceFrom} />
                   </View>
                 </View>
               </View>
@@ -298,7 +218,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
   );
 }
 
-export function SampleBook({ home }: { home: HomeView }) {
+export function SampleBook({ home, copy = homeInterface }: { home: HomeView; copy?: HomeInterface }) {
   const picker = useInstanceStore<{ material: MaterialId | null; active: MaterialId | null }>(() => ({ material: null, active: null }));
   const selected = useStore(picker, (s) => s.material);
   const setSelected = (next: MaterialId | null) => picker.setState({ material: next });
@@ -308,7 +228,7 @@ export function SampleBook({ home }: { home: HomeView }) {
   const pieces = featured?.products ?? [];
   const materials = availableHomeMaterials(pieces.flatMap(({ handle }) => home.offers.get(handle) ?? []));
   const pages = bookPages(home, materials, pieces);
-  useUrlMaterial(picker, materials.map(({ id }) => id).join(','));
+  useUrlMaterial(picker, materials);
   if (!featured || !hero || !pages.length) return <PageSections page={home.page} />;
   const active = materials.find((material) => material.id === selected);
   const cards = featured.products.filter(({ handle }) => matchesHomeMaterial(home.offers.get(handle), active?.id ?? null));
@@ -318,8 +238,8 @@ export function SampleBook({ home }: { home: HomeView }) {
 
   return (
     <View className="w-full">
-      <Cover home={home} pages={pages} store={picker} />
-      <Book pages={pages} store={picker} />
+      <Cover copy={copy} home={home} pages={pages} store={picker} />
+      <Book copy={copy} pages={pages} store={picker} />
       <HomeChapterBackdrop>
         {image ? <HomeChapter tone="walnut"><HomeEditorialMotion className="aspect-[3/2] w-full overflow-hidden rounded-surface md:aspect-[21/9]"><Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" /></HomeEditorialMotion></HomeChapter> : null}
         <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
@@ -330,9 +250,9 @@ export function SampleBook({ home }: { home: HomeView }) {
             <Section aria-labelledby="atelier-featured-heading" className="gap-6">
               <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
                 <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
-                  {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
+                  {active ? `${copy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
                 </H2>
-                {active ? <Pressable role="button" onPress={() => { setSelected(null); writeUrl(null); }} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text></Pressable> : null}
+                {active ? <Pressable role="button" onPress={() => { setSelected(null); writeUrl(null); }} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.materialsClear}</Text></Pressable> : null}
               </View>
               <HomeMaterialMotion selection={active?.id ?? null}>
                 <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
@@ -348,7 +268,7 @@ export function SampleBook({ home }: { home: HomeView }) {
                             <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
                             <View className="flex-row flex-wrap justify-between gap-2">
                               <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
-                              {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
+                              {price ? <Text className="font-sans text-sm tabular-nums text-text">{copy.fromPrefix} {formatMoney(price)}</Text> : null}
                             </View>
                           </View>
                         </Link>
