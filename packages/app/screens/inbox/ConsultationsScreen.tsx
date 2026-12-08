@@ -5,11 +5,11 @@ import { Link } from 'solito/link';
 import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
-import { appointmentCounts, appointmentsOnDay, consultationJoinState } from '../../inbox/appointment-calendar';
+import { appointmentCounts, appointmentsOnDay, consultationJoinState, replaceConsultation } from '../../inbox/appointment-calendar';
 import { bookingCopyFor, bookingDisplayTime, bookingFailureMessage } from '../../copy/consultations-localized';
 import type { WebLanguage } from '../../copy/web-language';
-import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
-import type { Slot, Topic } from '../../inbox/types';
+import { bookSlot, cancelSlot, InboxError, listMoveOptions, listMySlots, listOpenSlots, moveSlot, offerSlot } from '../../inbox/api';
+import type { ConsultationMoveOption, Slot, Topic } from '../../inbox/types';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
 import { RouteButton } from '../account/route-button';
 import { useFields } from './local-state';
@@ -24,25 +24,87 @@ const failure = (error: unknown): BookingFailure => error instanceof InboxError
   ? { message: error.message, status: error.status }
   : { message: String(error) };
 
-/** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
-function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; observedAt: number; onChanged: () => void; language: WebLanguage }) {
+function ChangeTime({ slot, language, onClose, onChanged, onMoved }: {
+  slot: Slot; language: WebLanguage; onClose: () => void; onChanged: () => void; onMoved: (slot: Slot) => void;
+}) {
   const copy = bookingCopyFor(language);
-  const [{ confirming, busy, error }, set] = useFields<{ confirming: boolean; busy: boolean; error: BookingFailure | undefined }>(() => ({ confirming: false, busy: false, error: undefined }));
+  const [{ options, loadError, moveError, selected, retry, busy }, set] = useFields<{
+    options?: ConsultationMoveOption[]; loadError?: BookingFailure; moveError?: BookingFailure;
+    selected?: string; retry: number; busy: boolean;
+  }>(() => ({ retry: 0, busy: false }));
+  const saving = useRef(false);
+  const id = slot.id;
+  const refresh = () => { set('options', undefined); set('loadError', undefined); set('selected', undefined); set('retry', (n) => n + 1); };
+  useEffect(() => {
+    let active = true;
+    listMoveOptions(id).then(
+      (slots) => { if (active) set('options', slots); },
+      (error: unknown) => { if (active) set('loadError', failure(error)); },
+    );
+    return () => { active = false; };
+  }, [id, retry, set]);
+
+  const target = options?.find((option) => option.id === selected);
+  const confirm = async () => {
+    if (!target || saving.current) return;
+    saving.current = true;
+    set('busy', true);
+    set('moveError', undefined);
+    try {
+      onMoved(await moveSlot(slot, target));
+    } catch (error) {
+      const refused = failure(error);
+      set('moveError', refused);
+      if (refused.status === 409) { refresh(); onChanged(); }
+    } finally {
+      saving.current = false;
+      set('busy', false);
+    }
+  };
+
+  return <View className="gap-3 border-t border-border pt-4">
+    <P className="my-0 font-sans text-sm text-text-muted">{copy.changeTimeHint}</P>
+    <LiveStatus>
+      <ErrorMessage message={moveError?.status === 409 ? copy.moveConflict : bookingFailureMessage(moveError ?? loadError, language)} />
+    </LiveStatus>
+    {loadError ? <ActionButton title={copy.retryTimes} look="secondary" onPress={refresh} />
+      : !options ? <SessionSkeleton label={copy.loadingTimes} />
+      : options.length ? <ChoiceGroup label={copy.timesHeading} value={selected ?? ''}
+        options={options.map((item) => ({ value: item.id, label: bookingDisplayTime(item.startsAt, language, formatWhen),
+          hint: copy.minutes(Math.round((Date.parse(item.endsAt) - Date.parse(item.startsAt)) / 60_000)) }))}
+        onChange={(value) => { if (!saving.current) set('selected', value); }} />
+      : <Text className="font-sans text-sm text-text-muted">{copy.noMoveTimes}</Text>}
+    <View className="flex-row flex-wrap items-center gap-3">
+      {options?.length ? <ActionButton title={copy.confirmMove} disabled={!target || busy} loading={busy} onPress={() => void confirm()} /> : null}
+      <ActionButton title={copy.keep} look="secondary" disabled={busy} onPress={onClose} />
+    </View>
+  </View>;
+}
+
+/** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
+function BookingRow({ slot, observedAt, onChanged, onMoved, language }: {
+  slot: Slot; observedAt: number; onChanged: () => void; onMoved: (slot: Slot) => void; language: WebLanguage;
+}) {
+  const copy = bookingCopyFor(language);
+  const [{ confirming, busy, error, changing }, set] = useFields<{ confirming: boolean; busy: boolean; error?: BookingFailure; changing: boolean }>(() => ({ confirming: false, busy: false, changing: false }));
   const setConfirming = (value: boolean) => set('confirming', value);
   const setBusy = (value: boolean) => set('busy', value);
   const setError = (value: BookingFailure | undefined) => set('error', value);
   const other = slot.you === 'customer' ? slot.staff : slot.customer;
   const join = consultationJoinState(slot, observedAt);
+  const canMove = slot.status === 'booked' && slot.you === 'customer' && Number.isSafeInteger(slot.revision) && Date.parse(slot.startsAt) > observedAt;
 
   const cancel = async () => {
     setBusy(true);
     setError(undefined);
     try {
-      await cancelSlot(slot.id);
+      await cancelSlot(slot.id, slot.revision);
       onChanged();
     } catch (caught) {
-      setError(failure(caught));
+      const reason = failure(caught);
+      setError(reason);
       setBusy(false);
+      if (reason.status === 409) { setConfirming(false); onChanged(); }
     }
   };
 
@@ -64,7 +126,8 @@ function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; obs
           <Button title={copy.join} variant="outline" size="lg" disabled />
           <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(bookingDisplayTime(join.opensAt, language, formatWhen))}</Text>
         </View> : null}
-        {confirming ? (
+        {canMove && !confirming && !changing ? <Button title={copy.changeTime} variant="outline" size="lg" onPress={() => set('changing', true)} /> : null}
+        {changing ? null : confirming ? (
           <>
             <ActionButton title={busy ? copy.cancelling : copy.cancel} look="secondary" loading={busy} onPress={() => void cancel()} />
             <ActionButton title={copy.keep} look="secondary" onPress={() => setConfirming(false)} />
@@ -81,6 +144,7 @@ function BookingRow({ slot, observedAt, onChanged, language }: { slot: Slot; obs
           </Link>
         ) : null}
       </View>
+      {changing ? <ChangeTime slot={slot} language={language} onClose={() => set('changing', false)} onChanged={onChanged} onMoved={onMoved} /> : null}
     </View>
   );
 }
@@ -116,7 +180,7 @@ function BookPanel({ onBooked, language }: { onBooked: (slot: Slot) => void; lan
     set('busy', slot.id);
     set('error', undefined);
     try {
-      const booked = await bookSlot(slot.id);
+      const booked = await bookSlot(slot.id, undefined, slot.revision);
       set('confirmed', booked);
       onBooked(booked);
       refresh();
@@ -282,7 +346,9 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
   const copy = bookingCopyFor(language);
   const storefrontTitle = storefront ? copy.book : copy.title;
   const { signedIn, pending, role } = useInboxSession();
-  const [{ bookings, error, selectedDay }, set] = useFields<{ bookings: { slots: Slot[]; observedAt: number } | undefined; error: BookingFailure | undefined; selectedDay: string | undefined }>(() => ({ bookings: undefined, error: undefined, selectedDay: undefined }));
+  const [{ bookings, error, selectedDay, movedTime }, set] = useFields<{
+    bookings?: { slots: Slot[]; observedAt: number }; error?: BookingFailure; selectedDay?: string; movedTime?: string;
+  }>(() => ({}));
   const bookingRevision = useRef(0);
   const mine = bookings?.slots;
   const firstBooking = mine?.[0];
@@ -306,6 +372,7 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
       set('bookings', undefined);
       set('error', undefined);
       set('selectedDay', undefined);
+      set('movedTime', undefined);
       return;
     }
     void load();
@@ -317,13 +384,13 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
     };
   }, [signedIn, load, set]);
 
-  const confirmBooking = (slot: Slot) => {
+  const confirmBooking = (slot: Slot, previousId?: string) => {
     bookingRevision.current++;
     set('error', undefined);
     set('selectedDay', undefined);
+    set('movedTime', previousId ? slot.startsAt : undefined);
     set('bookings', (previous) => ({
-      slots: [...(previous?.slots ?? []).filter((existing) => existing.id !== slot.id), slot]
-        .sort((left, right) => Date.parse(left.startsAt) - Date.parse(right.startsAt)),
+      slots: replaceConsultation(previous?.slots ?? [], slot, previousId),
       observedAt: Date.now(),
     }));
   };
@@ -336,12 +403,14 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
       </H2>
       <LiveStatus>
         <ErrorMessage message={bookingFailureMessage(error, language)} />
+        {movedTime ? <Text className="font-sans text-base text-text">{copy.moved(bookingDisplayTime(movedTime, language, formatWhen))}</Text> : null}
       </LiveStatus>
       {error ? <ActionButton title={copy.retryMine} look="secondary" onPress={() => void load()} /> : null}
       {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
       <View role="list">
         {bookings ? visibleSlots.map((slot) => (
-          <BookingRow language={language} key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()} />
+          <BookingRow language={language} key={slot.id} slot={slot} observedAt={bookings.observedAt} onChanged={() => void load()}
+            onMoved={(saved) => confirmBooking(saved, slot.id)} />
         )) : null}
       </View>
       {firstBooking ? (

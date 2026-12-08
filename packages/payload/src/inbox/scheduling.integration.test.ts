@@ -61,7 +61,7 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     const req = await createRequest({
       payload,
       req: new Request('http://localhost:3000/payload-api/consultation-slots' + route, {
-        method: 'POST',
+        method: path === '/:id/move-options' ? 'GET' : 'POST',
         headers: body ? { 'content-type': 'application/json' } : {},
         body: body ? JSON.stringify(body) : undefined,
       }),
@@ -129,6 +129,37 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     assert.equal((await move(source.id, customer, { toSlotId: target })).status, 400);
     const [left, right] = await Promise.all([read(source.id), read(target)]);
     assert.deepEqual([left.status, left.revision, right.status, right.revision], ['booked', source.revision, 'open', 0]);
+  });
+
+  it('lists only the owner’s same-advisor times and rejects a destination that changed after selection', async () => {
+    const [staff, customer, outsider, otherStaff] = await Promise.all([person('designer'), person('customer'), person('customer'), person('designer')]);
+    const source = await booked(staff, customer, later(50));
+    const target = await offer(staff, later(51));
+    await offer(otherStaff, later(52));
+    const options = (viewer: Person | undefined) => call('/:id/move-options', viewer, undefined, source.id);
+    assert.equal((await options(undefined)).status, 401);
+    assert.equal((await options(outsider)).status, 404);
+    assert.equal((await options(staff)).status, 404);
+    const offered = await options(customer);
+    assert.equal(offered.status, 200);
+    assert.equal(offered.headers.get('cache-control'), 'private, no-store');
+    const { slots } = await offered.json() as { slots: { id: string; startsAt: string; endsAt: string; revision: number }[] };
+    const current = await read(target);
+    assert.deepEqual(slots, [{ id: String(target), startsAt: current.startsAt, endsAt: current.endsAt, revision: current.revision }]);
+    const newStart = later(54);
+    const revised = await move(target, staff, { startsAt: newStart.toISOString(), endsAt: new Date(+newStart + 30 * 60_000).toISOString(), expectedRevision: 0 });
+    assert.equal(revised.status, 200, await revised.clone().text());
+    const staleDestination = await move(source.id, customer, { toSlotId: target, expectedRevision: source.revision, expectedTargetRevision: 0 });
+    assert.equal(staleDestination.status, 409);
+    assert.match(await staleDestination.text(), /new time changed/);
+    assert.equal((await read(source.id)).status, 'booked');
+    const refreshed = await options(customer);
+    const [updated] = (await refreshed.json() as { slots: typeof slots }).slots;
+    assert.equal(new Date(updated!.startsAt).toISOString(), newStart.toISOString());
+    const saved = await move(source.id, customer, { toSlotId: target, expectedRevision: source.revision, expectedTargetRevision: updated!.revision });
+    assert.equal(saved.status, 200);
+    assert.equal((await read(target)).conversation, source.conversation);
+    assert.equal((await read(source.id)).status, 'open');
   });
 
   it('rolls a failed move back completely: both slots, the thread and the outbox', async () => {
