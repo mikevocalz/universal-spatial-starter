@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect, useId, useRef } from 'react';
+import { lazy, Suspense, useEffect, useId } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
@@ -10,6 +10,7 @@ import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { useStorefrontInterface } from '../roots/use-storefront-language';
 import { CatalogFeedback } from './catalog-feedback-entry';
+import { useCatalogInitialRefresh } from './catalog-initial-refresh';
 
 const FilterDialog = lazy(() => import('./CatalogFilterSheet'));
 const loadGrid = () => import('./CatalogGrid');
@@ -42,9 +43,7 @@ export function CatalogSection({ title: customTitle, collection, defaultOrder = 
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
-  // The server gave this exact CMS query's page, including its next offset.
-  // Recognize it through Strict Mode replay; any deliberate request is a new object.
-  const serverRequest = useRef(starter ? request : undefined);
+  const scheduleRefresh = useCatalogInitialRefresh(starter ? request : undefined);
   const page = useStore(store, (s) => s.page);
   const categories = useStore(store, (s) => s.categories);
   const categoriesLoading = useStore(store, s => s.categoriesLoading);
@@ -90,26 +89,9 @@ export function CatalogSection({ title: customTitle, collection, defaultOrder = 
         () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
       );
     };
-    if (request === serverRequest.current) {
-      // Cached server data paints immediately. Refresh in the background only
-      // after the first-screen image work has had time to start.
-      let idle: number | undefined;
-      const timer = setTimeout(() => {
-        if (typeof globalThis.requestIdleCallback === 'function') {
-          idle = globalThis.requestIdleCallback(load, { timeout: 1500 });
-        } else {
-          load();
-        }
-      }, 2500);
-      return () => {
-        current = false;
-        clearTimeout(timer);
-        if (idle !== undefined) globalThis.cancelIdleCallback(idle);
-      };
-    }
-    load();
-    return () => { current = false; };
-  }, [collection, request, store]);
+    const cancel = scheduleRefresh(request, load);
+    return () => { current = false; cancel?.(); };
+  }, [collection, request, scheduleRefresh, store]);
 
   function apply(change: Partial<Filters>) {
     store.setState({ page: INITIAL_PAGE, request: { filters: { ...filters, ...change }, offset: 0 } });
@@ -125,12 +107,12 @@ export function CatalogSection({ title: customTitle, collection, defaultOrder = 
       apply({ query, order: orderForQuery(query, filters, browseOrder) });
     }
   };
-  const sorts: { id: CatalogOrder; title: string }[] = [
-    { id: 'newest', title: catalogCopy.sortNewest },
-    { id: 'name-asc', title: catalogCopy.sortNameAsc },
-    { id: 'name-desc', title: catalogCopy.sortNameDesc },
+  const sortOptions: { value: CatalogSearchOrder; label: string }[] = [
+    { value: 'newest', label: catalogCopy.sortNewest },
+    { value: 'name-asc', label: catalogCopy.sortNameAsc },
+    { value: 'name-desc', label: catalogCopy.sortNameDesc },
   ];
-  const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...sorts] : sorts;
+  if (filters.query) sortOptions.unshift({ value: 'relevance', label: catalogCopy.sortRelevance });
   const resultCount = page.total ?? page.products.length;
   const resultUnit = resultCount === 1 ? catalogCopy.resultSingular : catalogCopy.resultPlural;
   // Search-as-you-type uses the same URL-safe input, filter controls and result
@@ -219,8 +201,8 @@ export function CatalogSection({ title: customTitle, collection, defaultOrder = 
               })}
             </View>
             <View className="shrink-0"><FixedSemanticSelect compact label={catalogCopy.sortLabel} value={filters.order}
-              options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
-              onValueChange={value => { const option = sortOptions.find(item => item.id === value); if (option) apply({ order: option.id }); }} /></View>
+              options={sortOptions}
+              onValueChange={value => { const option = sortOptions.find(item => item.value === value); if (option) apply({ order: option.value }); }} /></View>
           </View>
           {filtersOpen ? <Suspense fallback={null}><FilterDialog
             copy={catalogCopy} selected={filters.categoryId} categories={categories} loading={categoriesLoading}

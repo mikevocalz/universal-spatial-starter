@@ -32,7 +32,10 @@ export interface CalendarMonthLocalization {
 /** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
  * Native iOS and Android resolve their platform forks instead.
  */
-export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, allowReselect, localization, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>>; allowReselect?: boolean; localization?: CalendarMonthLocalization }) {
+export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, allowReselect, localization: browserLabels, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>>; allowReselect?: boolean; localization?: CalendarMonthLocalization }) {
+  // Native has always used the platform-language date surface. The web
+  // app's explicit storefront language does not ship a second formatter there.
+  const localization = Platform.OS === 'web' ? browserLabels : undefined;
   const { min: minimumDate, max: maximumDate } = calendarBounds(bounds);
   const store = useInstanceStore(() => ({ month: startOfCalendarMonth(value), forValue: value }));
   const navigation = useStore(store);

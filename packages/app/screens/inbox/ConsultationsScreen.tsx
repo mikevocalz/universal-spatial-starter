@@ -223,26 +223,24 @@ function OfferPanel({ onOffered, primary, language, standalone = false }: { onOf
   const setDate = (value: string) => set('date', value);
   const setTime = (value: string) => set('time', value);
   const setNote = (value: string) => set('note', value);
-  const setBusy = (value: boolean) => set('busy', value);
-  const setStatus = (value: { error?: BookingFailure; done?: boolean; invalid?: boolean }) => set('status', value);
 
   const offer = async () => {
     if (busy) return;
     const start = localStart(date, time);
-    if (!start) return setStatus({ invalid: true });
-    setBusy(true);
-    setStatus({});
+    if (!start) return set('status', { invalid: true });
+    set('busy', true);
+    set('status', {});
     try {
       await offerSlot({ startsAt: start.toISOString(), endsAt: new Date(start.getTime() + minutes * 60_000).toISOString(), note: note.trim() || undefined });
-      setStatus({ done: true });
+      set('status', { done: true });
       setDate(initialOfferDate());
       setTime('09:00');
       setNote('');
       onOffered();
     } catch (caught) {
-      setStatus({ error: failure(caught) });
+      set('status', { error: failure(caught) });
     } finally {
-      setBusy(false);
+      set('busy', false);
     }
   };
 
