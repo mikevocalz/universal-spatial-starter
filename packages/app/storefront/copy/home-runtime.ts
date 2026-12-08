@@ -16,4 +16,5 @@ export const homeRuntimeCopy = {
   featuredRetry: 'Load them again',
   shopAction: 'Shop furniture',
   showroomAction: 'Visit the showroom',
+  offeredOn: (count: number) => count === 1 ? 'Made up in 1 piece' : count + ' pieces',
 } as const;

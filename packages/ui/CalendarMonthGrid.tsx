@@ -21,7 +21,8 @@ function dayCell(selected: boolean, today: boolean, enabled: boolean): { face: s
 }
 
 export interface CalendarMonthLocalization {
-  locale: string;
+  month: (date: Date) => string;
+  day: (date: Date) => string;
   previousMonth: string;
   nextMonth: string;
   weekdays: readonly [string, string, string, string, string, string, string];
@@ -42,10 +43,7 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
   const previousEnabled = !minimumDate || previous.slice(0, 7) >= minimumDate.slice(0, 7);
   const nextEnabled = !maximumDate || next.slice(0, 7) <= maximumDate.slice(0, 7);
 
-  const dayFormatter = localization ? new Intl.DateTimeFormat(localization.locale, { dateStyle: 'full' }) : undefined;
-  const title = localization
-    ? new Intl.DateTimeFormat(localization.locale, { month: 'long', year: 'numeric' }).format(calendarDateToLocalDate(month))
-    : calendarMonthTitle(month);
+  const title = localization?.month(calendarDateToLocalDate(month)) ?? calendarMonthTitle(month);
   return (
     <View role="group" aria-label={label} className={'gap-2 rounded-surface border border-border bg-surface-raised p-3 ' + (className ?? '')}>
       <Text className="text-sm font-medium text-text">{label}</Text>
@@ -66,7 +64,7 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
               const cell = dayCell(selected, date === today, enabled);
               const count = eventCounts?.[date] ?? 0;
               const dateValue = calendarDateToLocalDate(date);
-              const dateLabel = dayFormatter?.format(dateValue) ?? dateValue.toDateString();
+              const dateLabel = localization?.day(dateValue) ?? dateValue.toDateString();
               const countLabel = localization?.appointments(count) ?? (count === 1 ? '1 appointment' : `${count} appointments`);
               return (
                 <View key={date} role="cell" className="flex-1">

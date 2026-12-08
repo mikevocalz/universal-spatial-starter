@@ -8,8 +8,7 @@ import type { ProductDetail } from '../../storefront/product-detail';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { catalogCopyFor } from '../../copy/storefront-interface-localized';
-import { useStorefrontLanguage } from '../roots/use-storefront-language';
+import { useStorefrontInterface } from '../roots/use-storefront-language';
 import { CatalogFeedback } from './catalog-feedback-entry';
 
 const FilterDialog = lazy(() => import('./CatalogFilterSheet'));
@@ -32,8 +31,7 @@ function orderForQuery(query: string, previous: Filters, browseOrder: CatalogOrd
 export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
 
 export function CatalogSection({ title: customTitle, collection, defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; collection?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
-  const language = useStorefrontLanguage();
-  const catalogCopy = catalogCopyFor(language);
+  const { language, catalog: catalogCopy } = useStorefrontInterface();
   const discovery = defaultOrder === 'relevance';
   const title = customTitle ?? (discovery ? catalogCopy.searchTitle : catalogCopy.shopTitle);
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;

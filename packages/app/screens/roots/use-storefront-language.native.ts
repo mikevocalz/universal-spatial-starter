@@ -1,5 +1,7 @@
-import type { WebLanguage } from '../../copy/web-language';
+import { catalogCopy } from '../../copy/catalog';
+import { showroomCopy } from '../../copy/showroom';
+import { contentCopy } from '../../content/copy';
+import { homeRuntimeCopy } from '../../storefront/copy/home-runtime';
 
-export function useStorefrontLanguage(): WebLanguage {
-  return 'en';
-}
+const englishStorefront = { language: 'en' as const, catalog: catalogCopy, home: homeRuntimeCopy, showroom: showroomCopy, failure: contentCopy };
+export function useStorefrontInterface() { return englishStorefront; }

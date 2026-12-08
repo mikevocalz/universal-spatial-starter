@@ -13,9 +13,10 @@ import type { Slot, Topic } from '../../inbox/types';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
 import { RouteButton } from '../account/route-button';
 import { useFields } from './local-state';
-import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { ChoiceGroup, formatWhen, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
 import { StorefrontSectionPage } from '../StorefrontSectionPage';
 import { StorefrontSectionPhoto } from '../StorefrontSectionPhoto';
+import { StaffConsultationsLayout } from './staff-consultations-layout';
 
 type BookingFailure = { message: string; status?: number };
 
@@ -363,23 +364,12 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
 
   if (advisor && signedIn && !pending) {
     const primary = !mine?.some((slot) => slot.status === 'booked' && slot.canJoin);
-    if (!storefront) return (
-      <InboxPage title={copy.title}>
-        {upcoming}
-        <OfferPanel language={language} primary={primary} onOffered={() => void load()} />
-      </InboxPage>
-    );
     return (
-      <StorefrontSectionPage title={copy.title} wide>
-        <View className="min-w-0 gap-6 lg:flex-row lg:items-start lg:gap-8">
-          <View className="min-w-0 gap-6 rounded-media border border-border bg-surface-raised p-4 md:p-8 lg:flex-[2]">
-            {upcoming}
-          </View>
-          <View className="min-w-0 gap-6 rounded-media border border-border bg-surface-raised p-4 md:p-8 lg:flex-[3]">
-            <OfferPanel language={language} primary={primary} standalone onOffered={() => void load()} />
-          </View>
-        </View>
-      </StorefrontSectionPage>
+      <StaffConsultationsLayout
+        title={copy.title}
+        upcoming={upcoming}
+        offer={<OfferPanel language={language} primary={primary} standalone={storefront} onOffered={() => void load()} />}
+      />
     );
   }
 

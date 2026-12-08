@@ -21,7 +21,8 @@ const spanish = {
   mineHeading: 'Tus consultas',
   calendarHeading: 'Tu calendario de citas',
   calendar: {
-    locale: 'es',
+    month: new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format,
+    day: new Intl.DateTimeFormat('es', { dateStyle: 'full' }).format,
     previousMonth: 'Mes anterior',
     nextMonth: 'Mes siguiente',
     weekdays: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],

@@ -8,16 +8,14 @@ import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
 import { LoadFailed } from '../../content/load-failed';
 import { useLoad } from '../../content/use-load';
-import { loadFailedCopyFor, showroomCopyFor } from '../../copy/storefront-interface-localized';
-import { useStorefrontLanguage } from './use-storefront-language';
+import { useStorefrontInterface } from './use-storefront-language';
 import { fetchShowroom } from '../../showroom/model';
 import { RootEmptyState } from './RootEmptyState';
 import { ShowroomRoomCards } from './showroom-room-cards-entry';
 
 /** The Showroom tab: every published curated room, each opening its tour. */
 export function ShowroomScreen() {
-  const language = useStorefrontLanguage();
-  const showroomCopy = showroomCopyFor(language);
+  const { language, showroom: showroomCopy, failure } = useStorefrontInterface();
   useEffect(() => {
     analytics.capture('showroom_viewed');
   }, []);
@@ -25,7 +23,7 @@ export function ShowroomScreen() {
   if (load.state === 'error') {
     return (
       <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
-        <LoadFailed copy={loadFailedCopyFor(language)} onRetry={retry} />
+        <LoadFailed copy={failure} onRetry={retry} />
       </StorefrontPage>
     );
   }

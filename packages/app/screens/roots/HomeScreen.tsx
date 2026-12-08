@@ -12,8 +12,7 @@ import { PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { usesMedusaCatalog } from '../../storefront/commerce-env';
 import { catalogProductDetail } from '../../storefront/product-detail';
-import { homeCopyFor, loadFailedCopyFor } from '../../copy/storefront-interface-localized';
-import { useStorefrontLanguage } from './use-storefront-language';
+import { useStorefrontInterface } from './use-storefront-language';
 import { homeOffer } from './home-offer';
 import type { Load } from '../../content/load';
 import { fetchHome, type HomeView } from './home-model';
@@ -22,8 +21,7 @@ const SampleBook = lazy(() => import('./SampleBook').then((m) => ({ default: m.S
 
 /** The Atelier storefront's editorial landing page, not the Showcase or the Shop catalog. */
 export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
-  const language = useStorefrontLanguage();
-  const homeCopy = homeCopyFor(language);
+  const { home: homeCopy, failure } = useStorefrontInterface();
   const { load, retry } = useLoad(initial, () => fetchHome(
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
@@ -43,7 +41,7 @@ export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
       {home ? <Suspense fallback={<PageSkeleton />}><SampleBook home={home} copy={homeCopy} /></Suspense> : null}
       {load.state === 'loading' ? <PageSkeleton /> : null}
-      {load.state === 'error' ? <LoadFailed copy={loadFailedCopyFor(language)} onRetry={retry} /> : null}
+      {load.state === 'error' ? <LoadFailed copy={failure} onRetry={retry} /> : null}
       <View className="w-full max-w-content-wide gap-4 self-center px-4 pb-24 pt-8 md:px-10">
         {load.state === 'missing' ? (
           <>
