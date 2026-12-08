@@ -2,8 +2,9 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { Text, Time } from '@acme/ui/html';
-import type { WebLanguage } from '@acme/app/copy/web-language';
 import { useWebLanguage } from '@acme/app/screens/shell/use-web-language';
+
+type WebLanguage = ReturnType<typeof useWebLanguage>['language'];
 
 const Language = createContext<WebLanguage>('en');
 
