@@ -1,7 +1,8 @@
 'use client';
 import { Button } from '@acme/ui/Button';
 import { P, View } from '@acme/ui/tw';
-import { catalogInterface, type CatalogInterface } from '../../copy/storefront-interface';
+import { catalogCopy as catalogInterface } from '../../copy/catalog';
+import type { CatalogInterface } from '../../copy/storefront-interface';
 import { CatalogEmpty } from './CatalogEmpty';
 
 type Props = {

@@ -4,7 +4,8 @@ import { OptionPicker } from '@acme/ui/OptionPicker';
 import { ResponsiveDialog } from '@acme/ui/ResponsiveDialog';
 import { Text, View } from '@acme/ui/tw';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { catalogInterface, type CatalogInterface } from '../../copy/storefront-interface';
+import { catalogCopy as catalogInterface } from '../../copy/catalog';
+import type { CatalogInterface } from '../../copy/storefront-interface';
 
 interface Props {
   copy?: CatalogInterface;

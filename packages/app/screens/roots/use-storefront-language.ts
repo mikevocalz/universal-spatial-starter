@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { catalogInterface, homeInterface, loadFailedInterface } from '../../copy/storefront-interface';
+import { catalogCopy as catalogInterface } from '../../copy/catalog';
+import { homeRuntimeCopy as homeInterface } from '../../storefront/copy/home-runtime';
+import { contentCopy as loadFailedInterface } from '../../content/copy';
 import { showroomCopy } from '../../copy/showroom';
 import { useWebLanguage } from '../shell/use-web-language';
 

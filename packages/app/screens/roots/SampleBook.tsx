@@ -3,7 +3,7 @@
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import type { ProductCard } from '../../content/model';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -11,20 +11,22 @@ import { PageSections, SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { swatchImage } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
-import { homeInterface, type HomeInterface } from '../../copy/storefront-interface';
-import { MATERIALS, type Material, type MaterialId } from '../../storefront/materials';
+import { homeRuntimeCopy as homeInterface } from '../../storefront/copy/home-runtime';
+import type { HomeInterface } from '../../copy/storefront-interface';
+import type { Material, MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { HomeBentoMotion, HomeChapter, HomeChapterBackdrop, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, matchesHomeMaterial, type HomeOffer, type HomeView } from './home-model';
 import { CONTROL_BASE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
+import { isMaterialId } from './sample-book-material';
+import { LazyBookPlate, useCentredRow, useUrlMaterial, writeUrl } from './sample-book-browser';
 
 
 const display = 'font-display text-text';
 const spec = 'font-sans text-text-muted';
 const reading = 'font-sans text-text';
 const textLink = 'min-h-11 justify-center';
-const MATERIAL_PARAM = 'material';
-const isMaterialId = (value: string | null | undefined): value is MaterialId => MATERIALS.some(({ id }) => id === value);
+
 function PiecePhoto({ page, sizes, priority }: { page: Page; sizes: string; priority?: boolean }) {
   const image = page.offer?.photos?.[page.material.id] ?? page.piece.image;
   return (
@@ -40,7 +42,7 @@ function Price({ money, copy }: { money: HomeOffer['priceFrom']; copy: HomeInter
 const web = Platform.OS === 'web';
 
 type Page = { material: Material; piece: ProductCard; offer: HomeOffer | undefined; offeredOn: number };
-type HomeStore = ReturnType<typeof useInstanceStore<{ material: MaterialId | null; active: MaterialId | null }>>;
+export type HomeStore = ReturnType<typeof useInstanceStore<{ material: MaterialId | null; active: MaterialId | null }>>;
 
 /**
  * For each material the featured pieces come in, the piece that answers it:
@@ -60,24 +62,7 @@ function bookPages(home: HomeView, materials: readonly Material[], pieces: reado
   });
 }
 
-const productHref = (handle: string, material: MaterialId | null) => `/products/${encodeURIComponent(handle)}${material ? `?${MATERIAL_PARAM}=${material}` : ''}`;
-
-/** `?material=` on web, read after hydration and written with replaceState. */
-function useUrlMaterial(store: HomeStore, valid: string) {
-  useEffect(() => {
-    if (!web) return;
-    const value = new URLSearchParams(window.location.search).get(MATERIAL_PARAM);
-    if (isMaterialId(value) && valid.split(',').includes(value)) store.setState({ material: value, active: value });
-  }, [store, valid]);
-}
-
-function writeUrl(material: MaterialId | null) {
-  if (!web) return;
-  const url = new URL(window.location.href);
-  if (material) url.searchParams.set(MATERIAL_PARAM, material);
-  else url.searchParams.delete(MATERIAL_PARAM);
-  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-}
+const productHref = (handle: string, material: MaterialId | null) => `/products/${encodeURIComponent(handle)}${material ? `?material=${material}` : ''}`;
 
 /**
  * The cover. Ground: the chosen cloth, out to the window's left edge (it is a
@@ -175,68 +160,6 @@ function Cover({ home, pages, store, copy }: { home: HomeView; pages: readonly P
   );
 }
 
-/** On web, the row crossing the middle of the window is the active one. */
-function useCentredRow(onRow: (id: MaterialId) => void) {
-  const list = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const node = list.current;
-    if (!web || !node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver((entries) => {
-      const id = entries.find((e) => e.isIntersecting)?.target.getAttribute('data-row');
-      if (isMaterialId(id)) onRow(id);
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    // Compact rows already contain their photographs. Updating the hidden
-    // sticky plate on every crossing makes touch scrolling rebuild the rows.
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    const sync = () => {
-      observer.disconnect();
-      if (desktop.matches) node.querySelectorAll('[data-row]').forEach(row => observer.observe(row));
-    };
-    sync();
-    desktop.addEventListener('change', sync);
-    return () => { desktop.removeEventListener('change', sync); observer.disconnect(); };
-  }, [onRow]);
-  return list;
-}
-
-/**
- * Every material, close up (critic round 1, change 2). Rows run the full
- * width. On a wide window the plate (the cloth with its piece) sticks on the
- * left and overlaps the left edge of the row in the middle of the window, so
- * it crosses the row it belongs to and no column stands empty. On a phone the
- * active row carries the plate inline.
- */
-function LazyBookPlate({ children }: { children: ReactNode }) {
-  const node = useRef<HTMLElement | null>(null);
-  const store = useInstanceStore(() => ({ mounted: !web }));
-  const mounted = useStore(store, (state) => state.mounted);
-  useEffect(() => {
-    if (!web || mounted || !node.current) return;
-    const show = () => store.setState({ mounted: true });
-    if (typeof IntersectionObserver === 'undefined') {
-      show();
-      return;
-    }
-    // Chrome's built-in lazy window lets several large swatches compete with
-    // the cover. Start each plate just before it comes into view instead.
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      show();
-    }, { rootMargin: '280px 0px' });
-    observer.observe(node.current);
-    return () => observer.disconnect();
-  }, [mounted, store]);
-  return (
-    <View ref={node as never} className="w-full max-w-sm lg:hidden">
-      {mounted ? children : <View aria-hidden className="w-full">
-        <View className="aspect-square w-[84%] rounded-surface bg-surface-sunken" />
-        <View className="w-full pb-[18%]" />
-      </View>}
-    </View>
-  );
-}
-
 function Book({ pages, store, copy }: { pages: readonly Page[]; store: HomeStore; copy: HomeInterface }) {
   const active = useStore(store, (s) => s.active) ?? pages[0]?.material.id;
   const onRow = useCallback((id: MaterialId) => store.setState({ active: id }), [store]);
@@ -305,7 +228,7 @@ export function SampleBook({ home, copy = homeInterface }: { home: HomeView; cop
   const pieces = featured?.products ?? [];
   const materials = availableHomeMaterials(pieces.flatMap(({ handle }) => home.offers.get(handle) ?? []));
   const pages = bookPages(home, materials, pieces);
-  useUrlMaterial(picker, materials.map(({ id }) => id).join(','));
+  useUrlMaterial(picker, materials);
   if (!featured || !hero || !pages.length) return <PageSections page={home.page} />;
   const active = materials.find((material) => material.id === selected);
   const cards = featured.products.filter(({ handle }) => matchesHomeMaterial(home.offers.get(handle), active?.id ?? null));

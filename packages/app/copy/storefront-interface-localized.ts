@@ -1,5 +1,8 @@
 import { showroomCopy } from './showroom.ts';
-import { catalogInterface, homeInterface, loadFailedInterface, type CatalogInterface, type HomeInterface, type LoadFailedInterface, type ShowroomInterface } from './storefront-interface.ts';
+import { catalogCopy as catalogInterface } from './catalog.ts';
+import { homeRuntimeCopy as homeInterface } from '../storefront/copy/home-runtime.ts';
+import { contentCopy as loadFailedInterface } from '../content/copy.ts';
+import type { CatalogInterface, HomeInterface, LoadFailedInterface, ShowroomInterface } from './storefront-interface.ts';
 import type { WebLanguage } from './web-language.ts';
 
 const catalogSpanish = {

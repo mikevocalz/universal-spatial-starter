@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { catalogCopyFor, homeCopyFor, loadFailedCopyFor, showroomCopyFor } from './storefront-interface-localized.ts';
-import { catalogInterface, homeInterface } from './storefront-interface.ts';
+import { catalogCopy as catalogInterface } from './catalog.ts';
+import { homeRuntimeCopy as homeInterface } from '../storefront/copy/home-runtime.ts';
 import { websiteSearchCopyFor } from './website-search-localized.ts';
 import { resolveWebLanguage } from './web-language.ts';
 

@@ -2,7 +2,8 @@
 
 import { Button } from '@acme/ui/Button';
 import { H1, P, Section } from '@acme/ui/tw';
-import { loadFailedInterface, type LoadFailedInterface } from '../copy/storefront-interface';
+import { contentCopy as loadFailedInterface } from './copy';
+import type { LoadFailedInterface } from '../copy/storefront-interface';
 
 /** The read failed: say so, keep the bag, offer the retry. */
 export function LoadFailed({ onRetry, copy = loadFailedInterface }: { onRetry: () => void; copy?: LoadFailedInterface }) {

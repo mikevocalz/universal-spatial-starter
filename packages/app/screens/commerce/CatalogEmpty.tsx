@@ -3,7 +3,8 @@ import { EmptyState } from '@acme/ui/EmptyState';
 import { Button } from '@acme/ui/Button';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { motifImage } from '@acme/assets/motif';
-import { catalogInterface, type CatalogInterface } from '../../copy/storefront-interface';
+import { catalogCopy as catalogInterface } from '../../copy/catalog';
+import type { CatalogInterface } from '../../copy/storefront-interface';
 import { useBusinessModule } from '../../business/modules-context';
 import { entryPath } from '../../navigation/registry';
 
