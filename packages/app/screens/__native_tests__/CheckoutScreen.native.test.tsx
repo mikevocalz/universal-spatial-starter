@@ -2,10 +2,17 @@
 import { screen } from '@testing-library/react-native';
 import { bagStore, hydrateBag } from '../../storefront/bag';
 import { checkoutStore } from '../../storefront/checkout';
+import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
+import { STRIPE_PROVIDER_ID } from '@acme/commerce/storefront/checkout-store';
 import { DELIVERY_SLOTS, SHIPPING_OPTIONS, cartFixture, whiteGloveCartFixture } from '../__fixtures__/commerce';
 import { CheckoutScreen } from '../commerce/CheckoutScreen';
 import { renderScreen } from './render';
+
+jest.mock('../../storefront/commerce-env', () => ({
+  ...jest.requireActual('../../storefront/commerce-env'),
+  stripePublishableKey: jest.fn(),
+}));
 
 beforeAll(async () => {
   await hydrateBag();
@@ -14,6 +21,7 @@ beforeAll(async () => {
 beforeEach(() => {
   bagStore.setState({ cart: null, cartId: null, count: 0, status: 'ready', error: null, busy: false });
   checkoutStore.getState().reset();
+  jest.mocked(stripePublishableKey).mockReturnValue('');
 });
 
 const ADDRESS_LABELS = [
@@ -29,6 +37,33 @@ const ADDRESS_LABELS = [
 ];
 
 describe('CheckoutScreen (native)', () => {
+  it.each([
+    ['live publishable', 'pk_' + 'live_fixture', false],
+    ['secret', 'sk_' + 'test_fixture', false],
+    ['unset', '', false],
+    ['test publishable', 'pk_' + 'test_fixture', true],
+  ] as const)('only opens a Stripe payment session with an allowed key (%s)', async (_label, key, allowed) => {
+    const cart = cartFixture();
+    const startPayment = checkoutStore.getState().startPayment;
+    const start = jest.fn(async () => false);
+    jest.mocked(stripePublishableKey).mockReturnValue(key);
+    bagStore.setState({ cart, cartId: cart.id, count: 3 });
+    checkoutStore.setState({ step: 'payment', providers: [STRIPE_PROVIDER_ID], startPayment: start });
+    try {
+      await renderScreen(<CheckoutScreen />);
+      if (allowed) {
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(start).toHaveBeenCalledWith(STRIPE_PROVIDER_ID);
+        expect(screen.getByText(checkoutCopy.paymentLoading)).toBeOnTheScreen();
+      } else {
+        expect(start).not.toHaveBeenCalled();
+        expect(screen.getByText(checkoutCopy.noPayment)).toBeOnTheScreen();
+      }
+    } finally {
+      checkoutStore.setState({ startPayment });
+    }
+  });
+
   it('sends an empty bag back to the shop', async () => {
     await renderScreen(<CheckoutScreen />);
 

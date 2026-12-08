@@ -21,13 +21,13 @@ import { menuChoice, menuLineDetails, restaurantContext } from "../../../../pack
 import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
 import { enqueueOrderEvent } from "../../src/modules/business-notifications/producers"
 
-import { setKitchenNotifier, type KitchenNotification } from "../../src/modules/restaurant/notifications"
+import { setKitchenNotifier, type KitchenNotification, type KitchenNotifier } from "../../src/modules/restaurant/notifications"
 import type { Ticket, TicketEvent } from "../../src/modules/restaurant/service"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { restaurant } from "../../src/restaurant"
 import { dropOrderKitchenClaims, holdKitchenStock, releaseKitchenStock } from "../../src/restaurant-stock"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
-import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
+import { flushKitchenNotifications, kitchenOutboxNotifier } from "../../src/workflows/restaurant/kitchen-notifications"
 import { restaurantCartMergeTransactionId } from "../../src/workflows/restaurant/merge-restaurant-cart"
 import { createKitchenTicketWorkflow } from "../../src/workflows/restaurant/create-kitchen-ticket"
 import { transitionKitchenTicket } from "../../src/workflows/restaurant/transition-kitchen-ticket"
@@ -37,6 +37,16 @@ jest.setTimeout(240 * 1000)
 
 const sent: KitchenNotification[] = []
 let accepting = true
+const capture: KitchenNotifier = {
+  async notify(n) {
+    if (!accepting) return false
+    // The scheduled worker and the transition can offer the same event at
+    // once. Match the production outbox's occurrence uniqueness. Different
+    // event ids for one transition must still fail the assertions below.
+    if (!sent.some((entry) => entry.event === n.event && entry.orderId === n.orderId && entry.occurrenceId === n.occurrenceId)) sent.push(n)
+    return true
+  },
+}
 
 medusaIntegrationTestRunner({
   env: { BUSINESS_INDUSTRY: "restaurant" },
@@ -57,7 +67,7 @@ medusaIntegrationTestRunner({
 
     beforeAll(() => {
       process.env.BUSINESS_INDUSTRY = "restaurant"
-      setKitchenNotifier({ notify: async (n) => (accepting ? (sent.push(n), true) : false) })
+      setKitchenNotifier(capture)
     })
     afterAll(() => setKitchenNotifier(null))
 
@@ -703,9 +713,10 @@ medusaIntegrationTestRunner({
         await walk(ticket.id, ["accept"])
         expect(sent).toHaveLength(0)
         accepting = true
-        expect(await flushKitchenNotifications(container)).toBe(1)
-        expect(await flushKitchenNotifications(container)).toBe(0)
+        // The scheduled worker may do the recovery before this flush runs.
+        await flushKitchenNotifications(container, { ticket_id: ticket.id })
         expect(sent.map((n) => n.event)).toEqual(["order_accepted"])
+        expect(await flushKitchenNotifications(container, { ticket_id: ticket.id })).toBe(0)
       })
 
       it("uses the production outbox once for kitchen acceptance and ready pickup, never for placement", async () => {
@@ -726,10 +737,16 @@ medusaIntegrationTestRunner({
           await move(ticket.id, { action: "accept", expected_version: 0, request_id })
           await move(ticket.id, { action: "start", expected_version: 1, request_id: rid() })
           await move(ticket.id, { action: "ready", expected_version: 2, request_id: rid() })
-          expect((await records()).map((row) => row.event)).toEqual(["order_accepted", "ready_for_pickup"])
+          const initial = await records()
+          expect(initial.map((row) => row.event)).toEqual(["order_accepted", "ready_for_pickup"])
+          const accepted = initial[0]!
+          const port = kitchenOutboxNotifier(() => db)
+          const occurrence = { event: "order_accepted", orderId: order.id, occurrenceId: String(accepted.occurrence_id), customerId: null, displayId: null } as const
+          expect(await Promise.all([port.notify(occurrence), port.notify(occurrence)])).toEqual([true, true])
+          expect(await records()).toEqual(initial)
           expect(await flushKitchenNotifications(container, { ticket_id: ticket.id })).toBe(0)
         } finally {
-          setKitchenNotifier({ notify: async (n) => (accepting ? (sent.push(n), true) : false) })
+          setKitchenNotifier(capture)
           if (oldCapture === undefined) delete process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED
           else process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED = oldCapture
         }

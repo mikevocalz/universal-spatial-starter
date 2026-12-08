@@ -50,7 +50,9 @@ test('disabled modules deny every operation and 404 every custom endpoint, even 
       assert.equal((await endpoint.handler(admin)).status, 404, `${slug} ${own.method} ${own.path}`);
     }
   }
-  assert.equal(customEndpoints(ConsultationSlots).length, 7, 'open, mine, series, book, cancel, join and move');
+  assert.deepEqual(customEndpoints(ConsultationSlots).map(({ method, path }) => `${method.toUpperCase()} ${path}`).sort(), [
+    'GET /:id/move-options', 'GET /mine', 'GET /open', 'POST /:id/book', 'POST /:id/cancel', 'POST /:id/join', 'POST /:id/move', 'POST /series',
+  ]);
   assert.equal(await collection('showroom-rooms').access.readVersions?.({ req: admin, slug: 'showroom-rooms' }), false);
 
   assert.ok(Array.isArray(config.endpoints));

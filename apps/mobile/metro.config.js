@@ -106,7 +106,6 @@ const resolveNativeSentryFeedback = nativeSentryFeedbackResolver(
   process.env.ATELIER_SENTRY_NATIVE_FEEDBACK === "1",
 );
 
-
 /**
  * posthog-react-native's package entry (dist/index.js) also requires its
  * provider, hooks, error boundary, mask view and the full surveys UI, none of

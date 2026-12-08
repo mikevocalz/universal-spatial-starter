@@ -7,7 +7,10 @@ import { anyone, CONTENT_EDITORS, hasRole } from '../access/helpers.ts';
 export const Materials: CollectionConfig = {
   slug: 'materials',
   labels: { singular: 'Material', plural: 'Materials' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'family', 'premium', 'updatedAt'], group: 'Catalog' },
+  admin: {
+    useAsTitle: 'name', defaultColumns: ['name', 'family', 'premium', 'updatedAt'], group: 'Catalog',
+    components: { views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } } },
+  },
   versions: false,
   access: {
     read: anyone,

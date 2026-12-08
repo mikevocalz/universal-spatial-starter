@@ -7,7 +7,7 @@
 import { PAYLOAD_API_PATH } from '@acme/auth';
 import { payloadTransport } from '../account/auth-client';
 import { fetchCatalogPage } from '../storefront/catalog-query';
-import type { CatalogProduct, Conversation, Message, Quote, Role, RoomRef, Slot, Topic } from './types';
+import type { CatalogProduct, ConsultationMoveOption, Conversation, Message, Quote, Role, RoomRef, Slot, Topic } from './types';
 
 /** A refused or failed Inbox call. `status` 0 means the network failed before an answer. */
 export class InboxError extends Error {
@@ -86,9 +86,18 @@ export const listOpenSlots = (topic?: Topic) => call<{ slots: Slot[] }>('GET', `
 
 export const listMySlots = () => call<{ slots: Slot[] }>('GET', '/consultation-slots/mine').then((data) => data.slots);
 
-export const bookSlot = (id: string, note?: string) => call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/book`, note ? { note } : {}).then((data) => data.slot);
+export const bookSlot = (id: string, note?: string, expectedRevision?: number) =>
+  call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/book`, { note, expectedRevision }).then((data) => data.slot);
 
-export const cancelSlot = (id: string) => call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/cancel`, {}).then((data) => data.slot);
+export const cancelSlot = (id: string, expectedRevision?: number) =>
+  call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/cancel`, { expectedRevision }).then((data) => data.slot);
+
+export const listMoveOptions = (id: string) => call<{ slots: ConsultationMoveOption[] }>('GET', `/consultation-slots/${encodeURIComponent(id)}/move-options`).then((data) => data.slots);
+
+export const moveSlot = (source: Pick<Slot, 'id' | 'revision'>, target: ConsultationMoveOption) =>
+  call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(source.id)}/move`, {
+    toSlotId: target.id, expectedRevision: source.revision, expectedTargetRevision: target.revision,
+  }).then((data) => data.slot);
 
 /** An advisor offers a time. Goes through the collection's own create, which forces the advisor to the caller. */
 export const offerSlot = (input: { startsAt: string; endsAt: string; note?: string }) => call<{ doc: { id: number | string } }>('POST', '/consultation-slots', input);

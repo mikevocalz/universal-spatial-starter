@@ -63,6 +63,17 @@ payment data, prices and inventory are not written to this index. Without the
 staff instance, typed POS lookup gives a retryable unavailable state. Browsing
 and exact barcode/SKU scans continue to use live Medusa data.
 
+## Check a running deployment
+
+Open **Health** in Payload to check Storefront search and POS product search
+separately. Payload uses its existing server-side Medusa admin credentials
+(`MEDUSA_BACKEND_URL` and `MEDUSA_ADMIN_API_KEY`). Its read-only
+`GET /admin/catalog-search/health` request attempts one bounded empty-result
+query per enabled index, through the server's configured provider and query
+key. No document, search term, credential or topology is returned. A responding
+index does not prove freshness or completeness. Verify a known product and a
+recent catalog change before turning on search for buyers.
+
 ## Search surface audit
 
 | Surface | Control | Data and scope |
