@@ -1,7 +1,9 @@
-import { Article, Figure, Header, Heading, Link, List, ListItem, LocalizedArticle, Nav, Paragraph, Section, Text, Time } from '@acme/ui/html';
+import type { ReactNode } from 'react';
+import { Article, Figure, Header, Heading, Link, List, ListItem, LocalizedArticle, Nav, Paragraph, Section, Text } from '@acme/ui/html';
 import { View } from '@acme/ui/html/elements';
 import { JournalPhoto } from './JournalPhoto';
 import { JournalShelf } from './JournalShelf';
+import { JournalDate, JournalLanguage, JournalOriginalLanguage, JournalText } from './JournalLanguage';
 import type { projectJournalArticle, projectJournalAuthor } from '../../../../packages/payload/src/blog/public-projection';
 
 type ArticleData = NonNullable<ReturnType<typeof projectJournalArticle>>;
@@ -9,7 +11,6 @@ type AuthorData = NonNullable<ReturnType<typeof projectJournalAuthor>>;
 export type ThreadComment = { id: string; parentId: string | null; depth: number; body: string; createdAt: string;
   author: { name: string; initials: string } };
 export type ThreadData = { comments: readonly ThreadComment[]; locked: boolean };
-const date = new Intl.DateTimeFormat('en', { timeZone: 'UTC', dateStyle: 'long' });
 const title = 'my-0 text-pretty font-display text-4xl font-semibold leading-[1.05] tracking-tight text-text sm:text-5xl lg:text-7xl';
 const sectionTitle = 'my-0 font-display text-2xl font-semibold leading-tight text-text md:text-3xl';
 const page = 'mx-auto w-full max-w-content-wide px-4 pb-24 pt-9 font-sans text-text sm:px-6 md:px-10 md:pt-14';
@@ -26,8 +27,8 @@ function AuthorMark({ author, large = false }: { author: AuthorData; large?: boo
 }
 function PublishedLine({ story }: { story: ArticleData }) {
   return <Paragraph className="my-0 font-sans text-sm text-text-muted">
-    <Time dateTime={story.publishedAt}>{date.format(new Date(story.publishedAt))}</Time>
-    {' · '}{story.readingMinutes} min read
+    <JournalDate iso={story.publishedAt} />
+    {' · '}<JournalText item="readingTime" count={story.readingMinutes} />
   </Paragraph>;
 }
 function Byline({ authors }: { authors: readonly AuthorData[] }) {
@@ -48,15 +49,15 @@ function StoryCard({ story }: { story: ArticleData }) {
   return <Article className="min-w-0 space-y-3 border-b border-border pb-6">
     <Link href={'/blog/' + story.slug} className="group block rounded-xs text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
       {story.cover && <JournalPhoto cover={story.cover} sizes="(min-width: 80rem) 30vw, (min-width: 48rem) 45vw, 88vw" className="aspect-[3/2] w-full overflow-hidden rounded-surface bg-surface-sunken" />}
-      <Heading level={3} className="mb-0 mt-4 text-pretty font-display text-2xl font-semibold leading-tight text-text group-hover:underline md:text-3xl">{story.title}</Heading>
+      <Heading level={3} {...{ lang: story.language }} className="mb-0 mt-4 text-pretty font-display text-2xl font-semibold leading-tight text-text group-hover:underline md:text-3xl">{story.title}</Heading>
     </Link>
-    {!!story.excerpt && <Paragraph className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{story.excerpt}</Paragraph>}
+    {!!story.excerpt && <Paragraph {...{ lang: story.language }} className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{story.excerpt}</Paragraph>}
     <PublishedLine story={story} />
     <Byline authors={story.authors} />
   </Article>;
 }
 
-function Stories({ stories, heading = 'More stories' }: { stories: readonly ArticleData[]; heading?: string }) {
+function Stories({ stories, heading = <JournalText item="more" /> }: { stories: readonly ArticleData[]; heading?: ReactNode }) {
   if (!stories.length) return null;
   return <Section className="space-y-6 border-t border-border pt-7" aria-labelledby="journal-more-stories">
     <Heading level={2} id="journal-more-stories" className={sectionTitle}>{heading}</Heading>
@@ -70,9 +71,9 @@ function HomeStoryCard({ story }: { story: ArticleData }) {
   return <Article className="w-[82%] shrink-0 snap-start gap-3 sm:w-[56%] lg:w-[42%]">
     <Link href={'/blog/' + story.slug} className="group block rounded-xs text-text focus-visible:outline-2 focus-visible:outline-focus">
       {story.cover && <JournalPhoto cover={story.cover} sizes="(min-width: 64rem) 40vw, 85vw" className="aspect-[3/2] w-full overflow-hidden rounded-surface bg-surface-sunken" />}
-      <Heading level={3} className="mb-0 mt-4 font-display text-2xl font-semibold leading-tight text-text group-hover:underline md:text-3xl">{story.title}</Heading>
+      <Heading level={3} {...{ lang: story.language }} className="mb-0 mt-4 font-display text-2xl font-semibold leading-tight text-text group-hover:underline md:text-3xl">{story.title}</Heading>
     </Link>
-    {!!story.excerpt && <Paragraph className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{story.excerpt}</Paragraph>}
+    {!!story.excerpt && <Paragraph {...{ lang: story.language }} className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{story.excerpt}</Paragraph>}
   </Article>;
 }
 
@@ -83,24 +84,24 @@ export function HomeJournal({ stories }: { stories: readonly ArticleData[] }) {
 
 export function JournalIndex({ stories }: { stories: readonly ArticleData[] }) {
   const [lead, ...rest] = stories;
-  return <Section className={`${page} space-y-12 md:space-y-16`}>
+  return <JournalLanguage><Section className={`${page} space-y-12 md:space-y-16`}>
     <Header className="grid gap-4 border-b border-border pb-7 md:grid-cols-[minmax(0,1fr)_minmax(16rem,25rem)] md:items-end">
-      <Heading className={title}>Atelier Journal</Heading>
-      <Paragraph className="my-0 max-w-content-measure font-sans text-lg leading-relaxed text-text-secondary">Room arrangements, material studies and lighting notes from the Atelier showroom.</Paragraph>
+      <Heading className={title}><JournalText item="title" /></Heading>
+      <Paragraph className="my-0 max-w-content-measure font-sans text-lg leading-relaxed text-text-secondary"><JournalText item="intro" /></Paragraph>
     </Header>
     {lead ? <Article className={`grid min-w-0 gap-6 md:items-center md:gap-10 ${lead.cover ? 'md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}`}>
       {lead.cover && <JournalPhoto cover={lead.cover} sizes="(min-width: 48rem) 58vw, 95vw" className="aspect-[4/3] w-full overflow-hidden rounded-surface bg-surface-sunken md:aspect-[5/4]" priority />}
       <View className="min-w-0 space-y-4 lg:space-y-5">
-        <Paragraph className={label}>Latest story</Paragraph>
+        <Paragraph className={label}><JournalText item="latest" /></Paragraph>
         <Heading level={2} className="my-0 text-pretty font-display text-3xl font-semibold leading-tight text-text lg:text-5xl"><Link href={`/blog/${lead.slug}`} className="rounded-xs text-text hover:underline focus-visible:outline-2 focus-visible:outline-focus">{lead.title}</Link></Heading>
         {!!(lead.deck || lead.excerpt) && <Paragraph className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-secondary lg:text-lg">{lead.deck || lead.excerpt}</Paragraph>}
         <Byline authors={lead.authors} />
         <PublishedLine story={lead} />
-        <Link href={`/blog/${lead.slug}`} className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}>Read the story <Text aria-hidden={true}>→</Text></Link>
+        <Link href={`/blog/${lead.slug}`} className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}><JournalText item="read" /> <Text aria-hidden={true}>→</Text></Link>
       </View>
-    </Article> : <Paragraph className="font-sans text-text-secondary">No stories have been published yet.</Paragraph>}
+    </Article> : <Paragraph className="font-sans text-text-secondary"><JournalText item="empty" /></Paragraph>}
     <Stories stories={rest} />
-  </Section>;
+  </Section></JournalLanguage>;
 }
 function ParagraphContent({ paragraph, inlineFormat }: ArticleData['body'][number]) {
   if (!inlineFormat) return paragraph;
@@ -118,10 +119,11 @@ function ParagraphContent({ paragraph, inlineFormat }: ArticleData['body'][numbe
 
 export function JournalArticle({ story, thread }: { story: ArticleData; thread?: ThreadData | null }) {
   const contents = story.body.flatMap((section, index) => section.heading ? [{ title: section.heading, id: `journal-section-${index + 1}` }] : []);
-  return <LocalizedArticle className={`${page} space-y-8 md:space-y-12`} lang={story.language}>
+  return <JournalLanguage><LocalizedArticle className={`${page} space-y-8 md:space-y-12`} lang={story.language}>
     <Header className="mx-auto w-full max-w-4xl space-y-5 text-left sm:text-center md:space-y-7">
-      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> Atelier Journal</Link>
+      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> <JournalText item="title" /></Link>
       <Heading className={title}>{story.title}</Heading>
+      <JournalOriginalLanguage original={story.language} />
       {!!story.deck && <Paragraph className="mx-auto my-0 max-w-2xl text-pretty font-sans text-lg leading-relaxed text-text-secondary md:text-2xl">{story.deck}</Paragraph>}
       <View className="flex flex-col flex-wrap gap-x-7 gap-y-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-center">
         <Byline authors={story.authors} />
@@ -132,8 +134,8 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
       <JournalPhoto cover={story.cover} sizes="(min-width: 80rem) 72rem, 95vw" className="aspect-[4/3] w-full overflow-hidden rounded-surface bg-surface-sunken md:aspect-[2/1]" priority />
     </Figure>}
     <View className={`mx-auto grid w-full max-w-5xl gap-y-8 ${contents.length > 1 ? 'lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-12' : ''}`}>
-      {contents.length > 1 && <Nav aria-label="In this story" className="self-start border-b border-border pb-4 lg:sticky lg:top-28 lg:border-b-0 lg:border-l lg:pb-0 lg:pl-4">
-        <Paragraph className={label}>In this story</Paragraph>
+      {contents.length > 1 && <Nav aria-labelledby="journal-toc" className="self-start border-b border-border pb-4 lg:sticky lg:top-28 lg:border-b-0 lg:border-l lg:pb-0 lg:pl-4">
+        <Paragraph id="journal-toc" className={label}><JournalText item="contents" /></Paragraph>
         <List className="my-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 lg:block lg:space-y-1">
           {contents.map(item => <ListItem key={item.id}><Link href={`#${item.id}`} className={`inline-flex min-h-11 items-center text-sm leading-snug ${navLink}`}>{item.title}</Link></ListItem>)}
         </List>
@@ -143,21 +145,21 @@ export function JournalArticle({ story, thread }: { story: ArticleData; thread?:
           {!!section.heading && <Heading level={2} className={sectionTitle}>{section.heading}</Heading>}
           <Paragraph className="my-0 whitespace-pre-line font-sans text-lg leading-[1.75] text-text"><ParagraphContent {...section}/></Paragraph>
         </Section>)}
-        <Section className="space-y-4 border-y border-border py-6" aria-label="About the authors">
-          <Heading level={2} className={sectionTitle}>{story.authors.length === 1 ? 'About the author' : 'About the authors'}</Heading>
+        <Section className="space-y-4 border-y border-border py-6" aria-labelledby="journal-about-author">
+          <Heading level={2} id="journal-about-author" className={sectionTitle}><JournalText item={story.authors.length === 1 ? "author" : "authors"} /></Heading>
           <Byline authors={story.authors} />
           {story.authors.map(author => author.bio ? <Paragraph key={author.slug} className="my-0 whitespace-pre-line font-sans text-base leading-relaxed text-text-secondary">{author.bio}</Paragraph> : null)}
         </Section>
         {thread && <Discussion thread={thread}/>}
-        <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> All stories</Link>
+        <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> <JournalText item="all" /></Link>
       </View>
     </View>
-  </LocalizedArticle>;
+  </LocalizedArticle></JournalLanguage>;
 }
 export function JournalAuthor({ author, stories }: { author: AuthorData; stories: readonly ArticleData[] }) {
-  return <Section className={`${page} space-y-10`}>
+  return <JournalLanguage><Section className={`${page} space-y-10`}>
     <Header className="space-y-5">
-      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> Atelier Journal</Link>
+      <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${navLink}`}><Text aria-hidden={true}>←</Text> <JournalText item="title" /></Link>
       <View className="flex flex-wrap items-center gap-4 sm:gap-6">
         <AuthorMark author={author} large />
         <View className="min-w-0 space-y-1">
@@ -166,10 +168,10 @@ export function JournalAuthor({ author, stories }: { author: AuthorData; stories
         </View>
       </View>
       {!!author.bio && <Paragraph className="my-0 max-w-2xl whitespace-pre-line font-sans text-lg leading-relaxed text-text-secondary">{author.bio}</Paragraph>}
-      {author.website && <Link href={author.website} className={navLink}>Author website</Link>}
+      {author.website && <Link href={author.website} className={navLink}><JournalText item="website" /></Link>}
     </Header>
-    <Stories heading="Stories by this author" stories={stories.filter(story => story.authors.some(item => item.slug === author.slug))} />
-  </Section>;
+    <Stories heading={<JournalText item="byAuthor" />} stories={stories.filter(story => story.authors.some(item => item.slug === author.slug))} />
+  </Section></JournalLanguage>;
 }
 
 function Replies({ comments, parentId }: { comments: readonly ThreadComment[]; parentId: string | null }) {
@@ -179,7 +181,7 @@ function Replies({ comments, parentId }: { comments: readonly ThreadComment[]; p
     {level.map(comment => <ListItem key={comment.id} className="space-y-1">
       <Paragraph className="font-sans text-text-secondary">
         <Text className="font-sans font-semibold text-text">{comment.author.name}</Text>
-        {' · '}<Time className="font-sans text-text-secondary" dateTime={comment.createdAt}>{date.format(new Date(comment.createdAt))}</Time>
+        {' · '}<JournalDate className="font-sans text-text-secondary" iso={comment.createdAt} />
       </Paragraph>
       <Paragraph className="font-sans text-text whitespace-pre-line">{comment.body}</Paragraph>
       <Replies comments={comments} parentId={comment.id}/>
@@ -191,10 +193,10 @@ function Discussion({ thread }: { thread: ThreadData }) {
   const count = thread.comments.length;
   return <Section className="space-y-6 border-t border-border pt-10" aria-labelledby="discussion">
     <Heading level={2} id="discussion" className={sectionTitle}>
-      {count === 1 ? '1 comment' : `${count} comments`}
+      <JournalText item="comments" count={count} />
     </Heading>
-    {thread.locked && <Paragraph className="font-sans text-text-secondary">Comments are closed on this story.</Paragraph>}
+    {thread.locked && <Paragraph className="font-sans text-text-secondary"><JournalText item="closed" /></Paragraph>}
     {count ? <Replies comments={thread.comments} parentId={null}/>
-      : !thread.locked && <Paragraph className="font-sans text-text-secondary">No comments yet.</Paragraph>}
+      : !thread.locked && <Paragraph className="font-sans text-text-secondary"><JournalText item="noComments" /></Paragraph>}
   </Section>;
 }

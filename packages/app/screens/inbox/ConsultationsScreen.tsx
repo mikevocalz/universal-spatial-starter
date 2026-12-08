@@ -209,7 +209,7 @@ function localStart(date:string,time:string):Date|undefined {
 function initialOfferDate(){const date=new Date();date.setDate(date.getDate()+1);return calendarDayKey(date);}
 
 /** An advisor offers a time customers can book. */
-function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; primary: boolean; language: WebLanguage }) {
+function OfferPanel({ onOffered, primary, language, standalone = false }: { onOffered: () => void; primary: boolean; language: WebLanguage; standalone?: boolean }) {
   const copy = bookingCopyFor(language);
   const [{ date, time, minutes, note, busy, status }, set] = useFields<{
     date: string;
@@ -246,7 +246,7 @@ function OfferPanel({ onOffered, primary, language }: { onOffered: () => void; p
   };
 
   return (
-    <Section aria-labelledby="consult-offer-heading" className="gap-4 border-t border-border pt-8">
+    <Section aria-labelledby="consult-offer-heading" className={standalone ? "min-w-0 gap-4" : "gap-4 border-t border-border pt-8"}>
       <H2 id="consult-offer-heading" className="my-0 font-display text-2xl font-semibold text-text">
         {copy.offerHeading}
       </H2>
@@ -347,7 +347,7 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
       </View>
       {firstBooking ? (
         <View className="gap-3">
-          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(firstBooking.startsAt))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
+          <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date(firstBooking.startsAt))} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} localization={copy.calendar} />
           <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
           {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
         </View>
@@ -362,11 +362,24 @@ export function ConsultationsScreen({ language = 'en', storefront = false }: { l
   );
 
   if (advisor && signedIn && !pending) {
-    return (
+    const primary = !mine?.some((slot) => slot.status === 'booked' && slot.canJoin);
+    if (!storefront) return (
       <InboxPage title={copy.title}>
         {upcoming}
-        <OfferPanel language={language} primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} />
+        <OfferPanel language={language} primary={primary} onOffered={() => void load()} />
       </InboxPage>
+    );
+    return (
+      <StorefrontSectionPage title={copy.title} wide>
+        <View className="min-w-0 gap-6 lg:flex-row lg:items-start lg:gap-8">
+          <View className="min-w-0 gap-6 rounded-media border border-border bg-surface-raised p-4 md:p-8 lg:flex-[2]">
+            {upcoming}
+          </View>
+          <View className="min-w-0 gap-6 rounded-media border border-border bg-surface-raised p-4 md:p-8 lg:flex-[3]">
+            <OfferPanel language={language} primary={primary} standalone onOffered={() => void load()} />
+          </View>
+        </View>
+      </StorefrontSectionPage>
     );
   }
 

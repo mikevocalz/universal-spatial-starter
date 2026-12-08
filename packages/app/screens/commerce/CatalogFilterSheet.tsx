@@ -4,9 +4,10 @@ import { OptionPicker } from '@acme/ui/OptionPicker';
 import { ResponsiveDialog } from '@acme/ui/ResponsiveDialog';
 import { Text, View } from '@acme/ui/tw';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { catalogCopy } from '../../copy/catalog';
+import { catalogInterface, type CatalogInterface } from '../../copy/storefront-interface';
 
 interface Props {
+  copy?: CatalogInterface;
   selected: string;
   categories: readonly { id: string; name: string }[];
   loading: boolean;
@@ -15,19 +16,19 @@ interface Props {
   onClose: () => void;
 }
 
-export default function CatalogFilterSheet({ selected, categories, loading, onRetry, onApply, onClose }: Props) {
+export default function CatalogFilterSheet({ selected, categories, loading, onRetry, onApply, onClose, copy = catalogInterface }: Props) {
   const store = useInstanceStore(() => ({ category: selected }));
   const draft = useStore(store, s => s.category);
   return (
-    <ResponsiveDialog open title="Filter furniture" closeLabel="Close filters" onClose={onClose} scrollableBody
-      actions={<Button fullWidth title="Show results" onPress={() => onApply(draft)} />}>
+    <ResponsiveDialog open title={copy.filterTitle} closeLabel={copy.closeFilters} onClose={onClose} scrollableBody
+      actions={<Button fullWidth title={copy.showResults} onPress={() => onApply(draft)} />}>
       <View className="gap-3">
-        <OptionPicker label="Category" value={draft} onValueChange={category => store.setState({ category })}
-          options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} />
+        <OptionPicker label={copy.category} value={draft} onValueChange={category => store.setState({ category })}
+          options={[{ value: '', label: copy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} />
         {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">
-          {loading ? 'Loading categories…' : 'No categories available.'}
+          {loading ? copy.loadingCategories : copy.noCategories}
         </Text> : null}
-        {!loading && !categories.length ? <Button variant="outline" title="Reload categories" onPress={onRetry} /> : null}
+        {!loading && !categories.length ? <Button variant="outline" title={copy.reloadCategories} onPress={onRetry} /> : null}
       </View>
     </ResponsiveDialog>
   );
