@@ -343,9 +343,18 @@ function OfferPanel({ onOffered, primary, language, standalone = false }: { onOf
  * /consultations/[id]/call.
  */
 export function ConsultationsScreen({ language = 'en', storefront = false }: { language?: WebLanguage; storefront?: boolean } = {}) {
+  const session = useInboxSession();
+  // Keep private results, selected dates and in-flight callbacks with their
+  // original session, even when both accounts are signed in as customers.
+  const scope = session.userId === undefined ? 'signed-out' : 'account:' + session.userId;
+  return <ConsultationsSession key={scope} session={session} language={language} storefront={storefront} />;
+}
+
+function ConsultationsSession({ session: { signedIn, pending, role }, language, storefront }: {
+  session: ReturnType<typeof useInboxSession>; language: WebLanguage; storefront: boolean;
+}) {
   const copy = bookingCopyFor(language);
   const storefrontTitle = storefront ? copy.book : copy.title;
-  const { signedIn, pending, role } = useInboxSession();
   const [{ bookings, error, selectedDay, movedTime }, set] = useFields<{
     bookings?: { slots: Slot[]; observedAt: number }; error?: BookingFailure; selectedDay?: string; movedTime?: string;
   }>(() => ({}));

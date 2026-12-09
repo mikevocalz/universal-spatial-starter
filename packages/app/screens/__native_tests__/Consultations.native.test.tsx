@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { cancelSlot, InboxError, listMoveOptions, listMySlots, listOpenSlots, moveSlot } from '../../inbox/api';
 import type { Slot } from '../../inbox/types';
 import { ConsultationsScreen } from '../inbox/ConsultationsScreen';
@@ -17,9 +17,10 @@ jest.mock('../../inbox/api', () => ({
     constructor(message: string, status: number) { super(message); this.status = status; }
   },
 }));
+let mockAccountId = 'customer';
 jest.mock('../inbox/parts', () => ({
   ...jest.requireActual('../inbox/parts'),
-  useInboxSession: () => ({ signedIn: true, pending: false, role: 'customer' }),
+  useInboxSession: () => ({ userId: mockAccountId, signedIn: true, pending: false, role: 'customer' }),
 }));
 jest.mock('../StorefrontSectionPhoto', () => ({ StorefrontSectionPhoto: () => null }));
 
@@ -35,6 +36,7 @@ const updated = { ...option, startsAt: hoursAhead(60), endsAt: hoursAhead(61), r
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAccountId = 'customer';
   jest.mocked(listMySlots).mockResolvedValue([source]);
   jest.mocked(listOpenSlots).mockResolvedValue([]);
 });
@@ -57,4 +59,24 @@ it('requires explicit confirmation, then refreshes the new time after a conflict
   expect(moveSlot).toHaveBeenNthCalledWith(2, source, updated);
   expect(cancelSlot).not.toHaveBeenCalled();
   expect(screen.getAllByRole('button', { name: 'Change time' })).toHaveLength(1);
+});
+
+
+it('isolates loaded and late appointments when signed-in accounts change', async () => {
+  let finishPrevious!: (slots: Slot[]) => void;
+  const previous = new Promise<Slot[]>((resolve) => { finishPrevious = resolve; });
+  const priorSlot = { ...source, note: 'First private appointment' };
+  jest.mocked(listMySlots).mockResolvedValueOnce([priorSlot]).mockReturnValueOnce(previous).mockResolvedValueOnce([]);
+  const view = await renderScreen(<ConsultationsScreen />);
+  expect(await screen.findByText('First private appointment')).toBeOnTheScreen();
+
+  mockAccountId = 'second-customer';
+  await view.rerender(<ConsultationsScreen />);
+  expect(screen.queryByText('First private appointment')).not.toBeOnTheScreen();
+
+  mockAccountId = 'third-customer';
+  await view.rerender(<ConsultationsScreen />);
+  await act(async () => finishPrevious([{ ...source, note: 'Late private appointment' }]));
+  expect(listMySlots).toHaveBeenCalledTimes(3);
+  expect(screen.queryByText('Late private appointment')).not.toBeOnTheScreen();
 });
