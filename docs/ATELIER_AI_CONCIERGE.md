@@ -161,13 +161,22 @@ Gemini model, not this UI, determines supported language quality.
 
 Text is disabled unless all of `ATELIER_CONCIERGE_TEXT_ENABLED=true`,
 `ATELIER_GEMINI_API_KEY`, `ATELIER_GEMINI_TEXT_MODEL` and a bounded positive
-`ATELIER_CONCIERGE_TEXT_DAILY_LIMIT` are set on Payload. The additional public
+`ATELIER_CONCIERGE_TEXT_DAILY_LIMIT` are set on Payload. The default audience,
+`ATELIER_CONCIERGE_TEXT_AUDIENCE=demo`, also requires
+`ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS` with the comma-separated Payload IDs
+of dedicated demo customer accounts. Use clean test accounts and synthetic
+prompts for an unpaid Gemini demo. An empty or malformed list disables text.
+For a separately approved customer rollout, a non-demo store can explicitly set
+`ATELIER_CONCIERGE_TEXT_AUDIENCE=customers` with no demo list; review provider
+terms and production data handling first. The demo storefront does not accept
+that setting. The additional public
 `NEXT_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT` / `EXPO_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT`
 switches only mount the optional product panel; they do not enable a provider.
 Never publish the Gemini key via either public prefix. Migrate the private schema
 before enabling the text route. No vendor calls or live migration were used for local proof.
 
-Only an authenticated customer can read, send or clear their text history.
+Only an eligible authenticated customer can read or send text. A customer can
+still clear their own history after demo access is revoked.
 Private rows are deleted with the customer; clear scrubs message contents while
 retaining that day's minimal replay/quota accounting. The text deployment quota
 is separate from live-avatar billing; both customer and deployment caps charge
