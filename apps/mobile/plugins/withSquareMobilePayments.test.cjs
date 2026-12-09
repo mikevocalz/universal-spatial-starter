@@ -4,7 +4,7 @@ const { spawnSync } = require('node:child_process');
 const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-const { SETUP_PHASE_NAME, addSetupPhase, addSquareMaven, resolveOptions, setAndroidManifest, setEntitlements, setInfoPlist } = require('./withSquareMobilePayments');
+const { SETUP_PHASE_NAME, addPodfileFixups, addSetupPhase, addSquareMaven, resolveOptions, setAndroidManifest, setEntitlements, setInfoPlist } = require('./withSquareMobilePayments');
 
 const APP_ID = 'sandbox-sq0idb-AbCdEfGhIjKlMnOp';
 const ENTITLEMENT = 'com.apple.developer.proximity-reader.payment.acceptance';
@@ -129,4 +129,44 @@ test('Square setup uses ad-hoc signing only for an unsigned simulator build with
     assert.equal(readFileSync(call, 'utf8'), identity, label);
   }
   assert.equal(simulate({ TEST_EXIT: '7' }).status, 7, 'do not swallow failures in Square setup');
+});
+
+test('Podfile fixups are added once, inside an existing post_integrate hook or a new one', () => {
+  const podfile = "target 'Starter' do\n  post_install do |installer|\n  end\nend\n";
+  const patched = addPodfileFixups(podfile);
+  assert.equal(addPodfileFixups(patched), patched);
+  assert.equal(patched.match(/^post_integrate do \|installer\|$/gm).length, 1);
+  assert.match(patched, /phase\.name == 'Square Mobile Payments SDK setup'/);
+  const existing = addPodfileFixups("post_integrate do |installer|\n  puts 'mine'\nend\n");
+  assert.equal(existing.match(/post_integrate do/g).length, 1);
+  assert.match(existing, /# @generated end square-mobile-payments-cocoapods\n  puts 'mine'\nend\n$/);
+  assert.throws(() => addPodfileFixups('post_integrate do |i|\nend\n'), /installer/);
+});
+
+test('Podfile fixups make the embed strip writable and move Square setup after the embed phase', (t) => {
+  if (spawnSync('ruby', ['-v']).status !== 0) return t.skip('ruby is not installed');
+  const dir = mkdtempSync(join(tmpdir(), 'Square pods '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const support = join(dir, 'Pods/Target Support Files/Pods-Starter');
+  mkdirSync(support, { recursive: true });
+  const script = join(support, 'Pods-Starter-frameworks.sh');
+  writeFileSync(script, 'strip_invalid_archs() {\n  binary="$1"\n  warn_missing_arch=${2:-true}\n}\n');
+  writeFileSync(join(dir, 'Podfile'), addPodfileFixups(''));
+  const harness = [
+    'Phase = Struct.new(:name); Target = Struct.new(:build_phases)',
+    'class Project; attr_reader :native_targets, :saves; def initialize(t); @native_targets = t; @saves = 0; end; def save; @saves += 1; end; end',
+    "phases = ['Bundle', 'Square Mobile Payments SDK setup', 'Upload Debug Symbols to Sentry', '[CP] Embed Pods Frameworks', '[CP] Copy Pods Resources'].map { |n| Phase.new(n) }",
+    'project = Project.new([Target.new(phases)])',
+    'installer = Struct.new(:sandbox, :aggregate_targets).new(Struct.new(:root).new(ARGV[0]), [Struct.new(:user_project).new(project)])',
+    "module Pod; module UI; def self.warn(m); abort(m); end; end; end",
+    "body = File.read(ARGV[1])[/# @generated begin.*?\\n(.*)  # @generated end/m, 1]",
+    '2.times { eval(body) }',
+    "puts phases.map(&:name).join('|'), project.saves",
+  ].join('\n');
+  const run = spawnSync('ruby', ['-e', harness, join(dir, 'Pods'), join(dir, 'Podfile')], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, 'Bundle|Upload Debug Symbols to Sentry|[CP] Embed Pods Frameworks|Square Mobile Payments SDK setup|[CP] Copy Pods Resources\n1\n');
+  const patched = readFileSync(script, 'utf8');
+  assert.equal(patched.match(/chmod -R u\+w "\$\(dirname "\$binary"\)"/g).length, 1);
+  assert.equal(spawnSync('/bin/sh', ['-n', script]).status, 0);
 });
