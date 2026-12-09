@@ -1,6 +1,7 @@
 import { defineConfig } from 'playwright/test';
+import { readDatabaseUrl } from '../../packages/payload/src/env.ts';
 
-const database = new URL(process.env.DATABASE_URL ?? 'postgresql://invalid/invalid');
+const database = new URL(readDatabaseUrl(process.env) ?? 'postgresql://invalid/invalid');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) || !database.pathname.endsWith('_test')) {
   throw new Error('Admin visual tests require a disposable loopback DATABASE_URL ending in _test.');
 }

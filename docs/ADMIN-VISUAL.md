@@ -8,8 +8,9 @@ form state and database persistence; Materials requests are not mocked.
 
 The visual suite checks keyboard row selection and a Studio+ checkbox change
 through save and reload. It compares the table and checkbox field with reviewed
-PNG baselines in `tooling/admin-visual/snapshots/`. Only the table's relative
-timestamp cells are masked. Animations are disabled, and locale, timezone,
+PNG baselines in `tooling/admin-visual/snapshots/`. Only the table's timestamp
+cells are normalized to fixed text and masked: proportional clock digits would
+otherwise change auto-sized column widths beneath the mask. Animations are disabled, and locale, timezone,
 colour scheme and viewport are fixed. CI fails on missing or changed baselines;
 it never updates them automatically. The HTML report includes expected, actual
 and difference images, with a trace for failed interactions.

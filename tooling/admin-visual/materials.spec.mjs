@@ -38,10 +38,15 @@ test('shared collection table and keyboard row selection', async ({ page }) => {
   await select.press('Space');
   await expect(select).not.toBeChecked();
   await select.blur();
-  // IDs and relative timestamps vary with database creation time. Keep all
-  // layout, text, actions and row selection visible to the comparison.
+  // Payload's proportional timestamp digits change the auto-sized column
+  // widths even under a screenshot mask. Normalize only that volatile cell
+  // before masking it, so a different test execution time cannot move columns.
+  const timestamps = table.locator('tbody tr td:last-child');
+  await timestamps.evaluateAll(cells => {
+    for (const cell of cells) cell.textContent = 'December 9th 2026, 12:00 PM';
+  });
   await expect(page.locator('.acme-dt-scroll').filter({ has: table })).toHaveScreenshot('materials-table.png', {
-    mask: [table.locator('tbody tr td:last-child')],
+    mask: [timestamps],
   });
 });
 
