@@ -1,3 +1,29 @@
+diff --git a/NitroCanvasInVision.podspec b/NitroCanvasInVision.podspec
+index b1fce6e..dfec111 100644
+--- a/NitroCanvasInVision.podspec
++++ b/NitroCanvasInVision.podspec
+@@ -21,12 +21,20 @@ Pod::Spec.new do |s|
+ 
+   # Package.swift: the CBridge target (cpp/, public headers in cpp/include) is
+   # imported by Swift as NitroCanvasInVisionCBridge; cxxSources is empty.
++  # cpp/include ships that module's map, so it is not passed as a c_module:
++  # the helper would write a second NitroCanvasInVisionCBridge map and Clang
++  # would reject the redefinition. Put the shipped map on both search paths.
+   NitroV1CocoaPods.configure(
+     s,
+     package_dir: __dir__,
+     module_name: "NitroCanvasInVision",
+     cxx_sources: ["cpp"],
+-    c_modules: { "NitroCanvasInVisionCBridge" => "cpp/include" },
++  )
++  c_bridge_include = "\"#{File.join(File.realpath(__dir__), "cpp", "include")}\""
++  xcconfig = s.attributes_hash["pod_target_xcconfig"]
++  s.pod_target_xcconfig = xcconfig.merge(
++    "HEADER_SEARCH_PATHS" => "#{xcconfig["HEADER_SEARCH_PATHS"]} #{c_bridge_include}",
++    "SWIFT_INCLUDE_PATHS" => "#{xcconfig["SWIFT_INCLUDE_PATHS"]} #{c_bridge_include}",
+   )
+   s.frameworks = "CoreVideo", "IOSurface", "Metal"
+ end
 diff --git a/cpp/include/CanvasInViroCBridge.h b/cpp/include/CanvasInViroCBridge.h
 index 9e10965ba3a34001764115a0f8d66ba723c71980..c9571ac95c54d46c463a34dd6a34f08b1c5596b6 100644
 --- a/cpp/include/CanvasInViroCBridge.h
@@ -43,24 +69,3 @@ new file mode 100644
 +  header "CanvasInViroCBridge.h"
 +  export *
 +}
-diff --git a/nitro_v1_cocoapods.rb b/nitro_v1_cocoapods.rb
-index 1df8872..03a9318 100644
---- a/nitro_v1_cocoapods.rb
-+++ b/nitro_v1_cocoapods.rb
-@@ -149,7 +149,15 @@ module NitroV1CocoaPods
-     )
-     module_dirs = [apple_cxx_dir]
-     c_modules.each do |name, include_dir|
--      module_dirs << write_modulemap(name, umbrella_dir: File.join(package_dir, include_dir), requires_cplusplus: false)
-+      full_include_dir = File.join(package_dir, include_dir)
-+      # An include dir that ships its own module map (the one SwiftPM uses)
-+      # already defines the module, and it is on the header search path below.
-+      # A second, generated map would make Clang report a redefinition.
-+      if File.exist?(File.join(full_include_dir, "module.modulemap"))
-+        module_dirs << full_include_dir
-+      else
-+        module_dirs << write_modulemap(name, umbrella_dir: full_include_dir, requires_cplusplus: false)
-+      end
-     end
- 
-     dep_header_dirs = []
