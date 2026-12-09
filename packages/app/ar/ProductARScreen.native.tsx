@@ -55,7 +55,9 @@ function Controls({ product, variant, materialName, store, stage, ask }: {
           ? arCopy.modelLoading
           : modelState === 'failed'
             ? arCopy.modelFailed
-            : arCopy.placedHint;
+            : product.arPlacement === 'wall'
+              ? arCopy.placedHint
+              : arCopy.floorPlacedHint;
 
   const snapshot = async () => {
     if (ui.getState().busy) return;

@@ -37,6 +37,7 @@ export const arCopy = {
   },
   placeFloor: 'Tap the floor where the piece should stand',
   placeWall: 'Tap the wall where the piece should hang',
+  floorPlacedHint: 'Walk around to see the piece from different angles.',
   placedHint: 'Drag to move. Turn with two fingers.',
   modelLoading: 'Loading the 3D model',
   modelFailed: 'The 3D model did not load. Check your connection and try again.',

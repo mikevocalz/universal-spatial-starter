@@ -13,7 +13,7 @@ export interface ProductARState {
   /** The live turn while a rotate gesture is under way. */
   readonly gestureDeg: number;
   readonly model: 'loading' | 'ready' | 'failed';
-  /** Bumped by `reset`, so the plane selector remounts and the customer can place again. */
+  /** Bumped by `reset`, so the plane selector clears its selection and the customer can place again. */
   readonly session: number;
   track(state: number, reason: number): void;
   place(point: Vec3, normal: Vec3): void;
