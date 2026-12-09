@@ -133,12 +133,12 @@ catalog:
   react-dom: 19.3.1
   react-native: 0.88.1
   react-native-web: 0.21.4
-  expo: 58.1.1
+  expo: 58.1.2
   "@expo/env": 2.6.0
-  "@expo/metro-runtime": 58.0.18
+  "@expo/metro-runtime": 58.0.19
   expo-asset: 58.0.21
   # Reads bundled .riv bytes for ViroRivePanel (packages/spatial/useRiveBytes).
-  expo-file-system: 58.0.16
+  expo-file-system: 58.0.17
   expo-constants: 58.0.16
   # Native build number for @acme/observability/runtime (Sentry release, PostHog).
   expo-application: 58.1.2
@@ -173,12 +173,12 @@ catalog:
   expo-apple-authentication: 58.0.3
   expo-auth-session: 58.0.20
   expo-crypto: 58.0.9
-  expo-secure-store: 58.0.3
+  expo-secure-store: 58.0.4
   expo-web-browser: 58.1.0
   react-native-passkey: 3.6.2
-  expo-router: 58.0.34
+  expo-router: 58.0.35
   expo-splash-screen: 58.0.15
-  expo-status-bar: 58.0.5
+  expo-status-bar: 58.0.6
   expo-symbols: 58.0.5
   expo-system-ui: 58.0.7
   expo-build-properties: 58.0.12
@@ -211,7 +211,7 @@ catalog:
   react-native-svg: 15.16.2
   react-native-pulsar: 1.7.0
   "@expo/html-elements": 58.0.3
-  "@expo/ui": 58.1.0
+  "@expo/ui": 58.1.1
   expo-paste-input: 0.2.2
   expo-drag-drop-content-view: 0.9.2
 
@@ -496,10 +496,10 @@ patchedDependencies:
   react-native-webgpu@0.26.0: patches/react-native-webgpu@0.26.0.patch
   '@medusajs/js-sdk@2.23.1': patches/@medusajs__js-sdk@2.23.1.patch
   # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
-  '@expo/ui@58.1.0': patches/@expo__ui@58.1.0.patch
+  '@expo/ui@58.1.1': patches/@expo__ui@58.1.1.patch
   expo-application@58.1.2: patches/expo-application@58.1.2.patch
   expo-notifications@58.1.11: patches/expo-notifications@58.1.11.patch
-  expo@58.1.1: patches/expo@58.1.1.patch
+  expo@58.1.2: patches/expo@58.1.2.patch
   expo-modules-core@58.2.1: patches/expo-modules-core@58.2.1.patch
   # Remove when Expo's bundled versions include the upstream manifests.
   react-native@0.88.1: patches/react-native@0.88.1.patch

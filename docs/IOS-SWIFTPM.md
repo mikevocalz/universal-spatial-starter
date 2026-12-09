@@ -40,6 +40,8 @@ A manifest passing inspection is **not** a native compile. The SwiftPM build job
 - Pager View 10.0.3 ships SwiftPM but is not a Starter dependency. Do not add it solely for this migration.
 - The registry workflow checks the exact SwiftPM pins above separately because Expo SDK 58's published matrix still names older versions.
 
+Expo's online SDK 58 check moved to Expo 58.1.2 and the matching Expo UI, Metro Runtime, FileSystem, Router, SecureStore and StatusBar patch releases. The existing Expo and Expo UI SwiftPM patches apply unchanged to the new tarballs. Keep React Native at 0.88.1: the online SDK compatibility check still expects it even though Expo 58.1.2's bundled prebuild template recommends 0.88.2. The prebuild template does not override the workspace catalog. Keep the online check and the exact SwiftPM override validation enabled.
+
 ## Work remaining
 
 - Expo Router and each autolinked native package: verify actual package manifest / `swiftpmConfig`, including generated code and resources. Never silently exclude a required module.
