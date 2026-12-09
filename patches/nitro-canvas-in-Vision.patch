@@ -43,3 +43,24 @@ new file mode 100644
 +  header "CanvasInViroCBridge.h"
 +  export *
 +}
+diff --git a/nitro_v1_cocoapods.rb b/nitro_v1_cocoapods.rb
+index 1df8872..03a9318 100644
+--- a/nitro_v1_cocoapods.rb
++++ b/nitro_v1_cocoapods.rb
+@@ -149,7 +149,15 @@ module NitroV1CocoaPods
+     )
+     module_dirs = [apple_cxx_dir]
+     c_modules.each do |name, include_dir|
+-      module_dirs << write_modulemap(name, umbrella_dir: File.join(package_dir, include_dir), requires_cplusplus: false)
++      full_include_dir = File.join(package_dir, include_dir)
++      # An include dir that ships its own module map (the one SwiftPM uses)
++      # already defines the module, and it is on the header search path below.
++      # A second, generated map would make Clang report a redefinition.
++      if File.exist?(File.join(full_include_dir, "module.modulemap"))
++        module_dirs << full_include_dir
++      else
++        module_dirs << write_modulemap(name, umbrella_dir: full_include_dir, requires_cplusplus: false)
++      end
+     end
+ 
+     dep_header_dirs = []
