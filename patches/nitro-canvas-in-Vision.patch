@@ -1,0 +1,71 @@
+diff --git a/NitroCanvasInVision.podspec b/NitroCanvasInVision.podspec
+index b1fce6e..dfec111 100644
+--- a/NitroCanvasInVision.podspec
++++ b/NitroCanvasInVision.podspec
+@@ -21,12 +21,20 @@ Pod::Spec.new do |s|
+ 
+   # Package.swift: the CBridge target (cpp/, public headers in cpp/include) is
+   # imported by Swift as NitroCanvasInVisionCBridge; cxxSources is empty.
++  # cpp/include ships that module's map, so it is not passed as a c_module:
++  # the helper would write a second NitroCanvasInVisionCBridge map and Clang
++  # would reject the redefinition. Put the shipped map on both search paths.
+   NitroV1CocoaPods.configure(
+     s,
+     package_dir: __dir__,
+     module_name: "NitroCanvasInVision",
+     cxx_sources: ["cpp"],
+-    c_modules: { "NitroCanvasInVisionCBridge" => "cpp/include" },
++  )
++  c_bridge_include = "\"#{File.join(File.realpath(__dir__), "cpp", "include")}\""
++  xcconfig = s.attributes_hash["pod_target_xcconfig"]
++  s.pod_target_xcconfig = xcconfig.merge(
++    "HEADER_SEARCH_PATHS" => "#{xcconfig["HEADER_SEARCH_PATHS"]} #{c_bridge_include}",
++    "SWIFT_INCLUDE_PATHS" => "#{xcconfig["SWIFT_INCLUDE_PATHS"]} #{c_bridge_include}",
+   )
+   s.frameworks = "CoreVideo", "IOSurface", "Metal"
+ end
+diff --git a/cpp/include/CanvasInViroCBridge.h b/cpp/include/CanvasInViroCBridge.h
+index 9e10965ba3a34001764115a0f8d66ba723c71980..c9571ac95c54d46c463a34dd6a34f08b1c5596b6 100644
+--- a/cpp/include/CanvasInViroCBridge.h
++++ b/cpp/include/CanvasInViroCBridge.h
+@@ -3,7 +3,16 @@
+ #pragma once
+
+ #include <stdbool.h>
++// Use Clang's target types on Apple so Swift can import the C facade without
++// an extra explicit stdint module. These are the same types as stdint.h.
++#if defined(__APPLE__) && defined(__clang__)
++typedef __UINTPTR_TYPE__ CIVUIntPtr;
++typedef __UINT32_TYPE__ CIVUInt32;
++#else
+ #include <stdint.h>
++typedef uintptr_t CIVUIntPtr;
++typedef uint32_t CIVUInt32;
++#endif
+
+ #ifdef __cplusplus
+ extern "C" {
+@@ -26,9 +35,9 @@ int  CIVAllocate(int width, int height, bool sRGB, CIVRoute route);
+ // Exactly one of iosurface / ahardwareBuffer / surfaceTextureGLId is meaningful.
+ void CIVSubmitFrame(int id,
+                     int width, int height, bool sRGB,
+-                    uintptr_t iosurface,
+-                    uintptr_t ahardwareBuffer,
+-                    uint32_t  surfaceTextureGLId);
++                    CIVUIntPtr iosurface,
++                    CIVUIntPtr ahardwareBuffer,
++                    CIVUInt32  surfaceTextureGLId);
+
+ // Bump dirty without changing payload (Route A updateTexImage refresh).
+ void CIVMarkDirty(int id);
+diff --git a/cpp/include/module.modulemap b/cpp/include/module.modulemap
+new file mode 100644
+--- /dev/null
++++ b/cpp/include/module.modulemap
+@@ -0,0 +1,6 @@
++// Claim this public header explicitly, even when the app's shared
++// include map also lists the same file as a textual header.
++module NitroCanvasInVisionCBridge {
++  header "CanvasInViroCBridge.h"
++  export *
++}

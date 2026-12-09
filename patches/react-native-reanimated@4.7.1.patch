@@ -1,0 +1,16 @@
+diff --git a/apple/reanimated/apple/sensor/ReanimatedSensorType.h b/apple/reanimated/apple/sensor/ReanimatedSensorType.h
+--- a/apple/reanimated/apple/sensor/ReanimatedSensorType.h
++++ b/apple/reanimated/apple/sensor/ReanimatedSensorType.h
+@@ -1,3 +1,6 @@
++#ifndef REANIMATED_APPLE_SENSOR_TYPE_H
++#define REANIMATED_APPLE_SENSOR_TYPE_H
++
+ typedef NS_ENUM(NSUInteger, ReanimatedSensorType) {
+   ACCELEROMETER = 1,
+   GYROSCOPE = 2,
+@@ -5,3 +8,5 @@
+   MAGNETIC_FIELD = 4,
+   ROTATION_VECTOR = 5,
+ };
++
++#endif // REANIMATED_APPLE_SENSOR_TYPE_H

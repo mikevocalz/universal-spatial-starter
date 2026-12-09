@@ -1,0 +1,159 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..0c30817
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,31 @@
++// swift-tools-version: 6.2
++import PackageDescription
++
++// Expo mirrors this manifest and injects the app's React Native and Expo
++// binary interfaces, JSI headers and macro flags. Keep the Objective-C++
++// helper as a distinct SwiftPM target without changing pod source membership.
++let package = Package(
++  name: "expo-ui",
++  platforms: [.iOS("16.4")],
++  products: [
++    .library(name: "ExpoUI", targets: ["ExpoUI"]),
++  ],
++  dependencies: [],
++  targets: [
++    .target(
++      name: "ExpoUI",
++      dependencies: ["ExpoUIObjC"],
++      path: "ios",
++      exclude: ["ExpoUI.podspec", "ExpoUIObjC"],
++      linkerSettings: [.linkedFramework("Foundation"), .linkedFramework("UIKit")]
++    ),
++    .target(
++      name: "ExpoUIObjC",
++      path: "ios/ExpoUIObjC",
++      publicHeadersPath: ".",
++      linkerSettings: [.linkedFramework("Foundation")]
++    ),
++  ],
++  swiftLanguageModes: [.v5],
++  cxxLanguageStandard: .cxx20
++)
+diff --git a/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.h b/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.h
+new file mode 100644
+index 0000000..b30328f
+--- /dev/null
++++ b/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.h
+@@ -0,0 +1,16 @@
++// Copyright 2025-present 650 Industries. All rights reserved.
++
++#import <Foundation/Foundation.h>
++#import <ExpoModulesCore/Platform.h>
++
++NS_ASSUME_NONNULL_BEGIN
++
++@interface ExpoUITouchHandlerHelper : NSObject
++
+++ (nullable UIGestureRecognizer *)createAndAttachTouchHandlerForView:(UIView *)view;
++
+++ (void)detachTouchHandler:(UIGestureRecognizer *)touchHandler fromView:(UIView *)view;
++
++@end
++
++NS_ASSUME_NONNULL_END
+diff --git a/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.mm b/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.mm
+new file mode 100644
+index 0000000..eb34427
+--- /dev/null
++++ b/ios/ExpoUIObjC/ExpoUITouchHandlerHelper.mm
+@@ -0,0 +1,26 @@
++// Copyright 2015-present 650 Industries. All rights reserved.
++
++#import "ExpoUITouchHandlerHelper.h"
++#import <ExpoModulesCore/Platform.h>
++#import <React/RCTSurfaceTouchHandler.h>
++
++@implementation ExpoUITouchHandlerHelper
++
+++ (nullable UIGestureRecognizer *)createAndAttachTouchHandlerForView:(UIView *)view {
++  for (UIGestureRecognizer *recognizer in [view.gestureRecognizers copy]) {
++    if ([recognizer isKindOfClass:[RCTSurfaceTouchHandler class]]) {
++      return nil;
++    }
++  }
++  RCTSurfaceTouchHandler *touchHandler = [[RCTSurfaceTouchHandler alloc] init];
++  [touchHandler attachToView:view];
++  return touchHandler;
++}
++
+++ (void)detachTouchHandler:(UIGestureRecognizer *)touchHandler fromView:(UIView *)view {
++  if ([touchHandler isKindOfClass:[RCTSurfaceTouchHandler class]]) {
++    [(RCTSurfaceTouchHandler *)touchHandler detachFromView:view];
++  }
++}
++
++@end
+diff --git a/ios/ExpoUITouchHandlerHelper.h b/ios/ExpoUITouchHandlerHelper.h
+deleted file mode 100644
+index b30328f..0000000
+--- a/ios/ExpoUITouchHandlerHelper.h
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// Copyright 2025-present 650 Industries. All rights reserved.
+-
+-#import <Foundation/Foundation.h>
+-#import <ExpoModulesCore/Platform.h>
+-
+-NS_ASSUME_NONNULL_BEGIN
+-
+-@interface ExpoUITouchHandlerHelper : NSObject
+-
+-+ (nullable UIGestureRecognizer *)createAndAttachTouchHandlerForView:(UIView *)view;
+-
+-+ (void)detachTouchHandler:(UIGestureRecognizer *)touchHandler fromView:(UIView *)view;
+-
+-@end
+-
+-NS_ASSUME_NONNULL_END
+diff --git a/ios/ExpoUITouchHandlerHelper.mm b/ios/ExpoUITouchHandlerHelper.mm
+deleted file mode 100644
+index eb34427..0000000
+--- a/ios/ExpoUITouchHandlerHelper.mm
++++ /dev/null
+@@ -1,26 +0,0 @@
+-// Copyright 2015-present 650 Industries. All rights reserved.
+-
+-#import "ExpoUITouchHandlerHelper.h"
+-#import <ExpoModulesCore/Platform.h>
+-#import <React/RCTSurfaceTouchHandler.h>
+-
+-@implementation ExpoUITouchHandlerHelper
+-
+-+ (nullable UIGestureRecognizer *)createAndAttachTouchHandlerForView:(UIView *)view {
+-  for (UIGestureRecognizer *recognizer in [view.gestureRecognizers copy]) {
+-    if ([recognizer isKindOfClass:[RCTSurfaceTouchHandler class]]) {
+-      return nil;
+-    }
+-  }
+-  RCTSurfaceTouchHandler *touchHandler = [[RCTSurfaceTouchHandler alloc] init];
+-  [touchHandler attachToView:view];
+-  return touchHandler;
+-}
+-
+-+ (void)detachTouchHandler:(UIGestureRecognizer *)touchHandler fromView:(UIView *)view {
+-  if ([touchHandler isKindOfClass:[RCTSurfaceTouchHandler class]]) {
+-    [(RCTSurfaceTouchHandler *)touchHandler detachFromView:view];
+-  }
+-}
+-
+-@end
+diff --git a/ios/RNHostView.swift b/ios/RNHostView.swift
+index dfd743a..d6c9510 100644
+--- a/ios/RNHostView.swift
++++ b/ios/RNHostView.swift
+@@ -2,6 +2,9 @@
+ 
+ import SwiftUI
+ import ExpoModulesCore
++#if SWIFT_PACKAGE
++import ExpoUIObjC
++#endif
+ 
+ internal final class RNHostViewProps: ExpoSwiftUI.ViewProps {
+   @Field var matchContentsHorizontal: Bool = false

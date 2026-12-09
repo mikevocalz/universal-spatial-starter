@@ -1,0 +1,34 @@
+diff --git a/ios/WorkletsAdapter/Package.swift b/ios/WorkletsAdapter/Package.swift
+new file mode 100644
+index 0000000..0fea6de
+--- /dev/null
++++ b/ios/WorkletsAdapter/Package.swift
+@@ -0,0 +1,28 @@
++// swift-tools-version: 6.2
++import PackageDescription
++
++// Compile the original source-only provider against matching Expo interfaces and
++// the existing RN autolinker alias, not a second copy of either runtime.
++let package = Package(
++  name: "ExpoModulesWorkletsAdapter",
++  platforms: [.iOS("16.4")],
++  products: [.library(name: "ExpoModulesWorkletsAdapter", targets: ["ExpoModulesWorkletsAdapter"])],
++  dependencies: [
++    .package(name: "ExpoModulesWorkletsHeaders", path: "../ExpoModulesWorkletsHeaders"),
++    .package(name: "RNWorklets", path: "../../../libs/RNWorklets"),
++  ],
++  targets: [
++    .target(
++      name: "ExpoModulesWorkletsAdapter",
++      dependencies: [
++        .product(name: "ExpoModulesWorkletsHeaders", package: "ExpoModulesWorkletsHeaders"),
++        .product(name: "RNWorklets", package: "RNWorklets"),
++      ],
++      path: ".",
++      sources: ["ExpoWorkletsBridgeProvider.mm"],
++      publicHeadersPath: ".",
++      linkerSettings: [.linkedFramework("Foundation")]
++    ),
++  ],
++  cxxLanguageStandard: .cxx20
++)

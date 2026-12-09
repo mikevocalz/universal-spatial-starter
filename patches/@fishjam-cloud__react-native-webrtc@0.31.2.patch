@@ -1,0 +1,167 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..8150026
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,103 @@
++// swift-tools-version: 6.0
++import PackageDescription
++
++// Use the same custom WebRTC build and miniaudio ABI as the 0.31.2 pod.
++let miniaudioDefinitions = [
++    "MA_NO_DEVICE_IO", "MA_NO_DECODING", "MA_NO_ENCODING",
++    "MA_NO_GENERATION", "MA_NO_RESOURCE_MANAGER", "MA_NO_NODE_GRAPH",
++]
++let internalHeaders = [
++    "ios/RCTWebRTC", "ios/RCTWebRTC/videoEffects", "common/cpp/vendor",
++    "common/cpp/fishjam-audio", "common/cpp/fishjam-video", "common/cpp/fishjam-video/public",
++]
++let systemFrameworks = [
++    "Accelerate", "AudioToolbox", "AVFoundation", "AVKit", "CallKit",
++    "CoreAudio", "CoreGraphics", "CoreVideo", "GLKit", "Intents", "Metal",
++    "PushKit", "ReplayKit", "UIKit", "VideoToolbox",
++]
++
++let package = Package(
++    name: "FishjamReactNativeWebrtc",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "FishjamReactNativeWebrtc", targets: ["FishjamReactNativeWebrtc"])],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(url: "https://github.com/fishjam-cloud/webrtc.git", revision: "60a24e02ee64a5ef465fc3b6017e633140473a8d"),
++    ],
++    targets: [
++        .target(
++            name: "FishjamReactNativeWebrtc",
++            dependencies: [
++                .product(name: "ReactHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++                .product(name: "WebRTC", package: "webrtc"),
++            ],
++            path: ".",
++            sources: [
++                "common/cpp/fishjam-audio/FJAudioFrameScheduler.cpp",
++                "common/cpp/fishjam-audio/FJAudioPushJSI.cpp",
++                "common/cpp/fishjam-audio/FJAudioSinkJSI.cpp",
++                "common/cpp/fishjam-video/FJCameraFrameProcessorCore.cpp",
++                "common/cpp/fishjam-video/FJCameraFrameProcessorJSI.cpp",
++                "common/cpp/fishjam-video/FJVideoPushJSI.cpp",
++                "ios/RCTWebRTC/BroadcastPickerHelper.m",
++                "ios/RCTWebRTC/CallKitManager.m",
++                "ios/RCTWebRTC/CameraFrameTap.mm",
++                "ios/RCTWebRTC/CaptureController.m",
++                "ios/RCTWebRTC/CustomAudioSourceController.m",
++                "ios/RCTWebRTC/CustomVideoBufferPool.m",
++                "ios/RCTWebRTC/CustomVideoCaptureController.m",
++                "ios/RCTWebRTC/DataChannelWrapper.m",
++                "ios/RCTWebRTC/DialtonePlayer.m",
++                "ios/RCTWebRTC/FulfillRequestManager.m",
++                "ios/RCTWebRTC/H264BackgroundSafeEncoder.m",
++                "ios/RCTWebRTC/H264BackgroundSafeEncoderFactory.m",
++                "ios/RCTWebRTC/I420Converter.m",
++                "ios/RCTWebRTC/PIPController.m",
++                "ios/RCTWebRTC/RCTConvert+WebRTC.m",
++                "ios/RCTWebRTC/RTCMediaStreamTrack+React.m",
++                "ios/RCTWebRTC/RTCVideoViewManager.m",
++                "ios/RCTWebRTC/SampleBufferVideoCallView.m",
++                "ios/RCTWebRTC/ScreenCaptureController.m",
++                "ios/RCTWebRTC/ScreenCapturePickerViewManager.m",
++                "ios/RCTWebRTC/ScreenCapturer.m",
++                "ios/RCTWebRTC/SerializeUtils.m",
++                "ios/RCTWebRTC/SocketConnection.m",
++                "ios/RCTWebRTC/TrackCapturerEventsEmitter.m",
++                "ios/RCTWebRTC/VideoCaptureController.m",
++                "ios/RCTWebRTC/VoIPManager.m",
++                "ios/RCTWebRTC/WebRTCModule+AudioOutputDevices.m",
++                "ios/RCTWebRTC/WebRTCModule+AudioSink.mm",
++                "ios/RCTWebRTC/WebRTCModule+CallKit.m",
++                "ios/RCTWebRTC/WebRTCModule+CameraFrameProcessor.mm",
++                "ios/RCTWebRTC/WebRTCModule+CustomAudio.mm",
++                "ios/RCTWebRTC/WebRTCModule+CustomVideo.mm",
++                "ios/RCTWebRTC/WebRTCModule+Permissions.m",
++                "ios/RCTWebRTC/WebRTCModule+PushKit.m",
++                "ios/RCTWebRTC/WebRTCModule+RTCAudioSession.m",
++                "ios/RCTWebRTC/WebRTCModule+RTCDataChannel.m",
++                "ios/RCTWebRTC/WebRTCModule+RTCMediaStream.m",
++                "ios/RCTWebRTC/WebRTCModule+RTCPeerConnection.m",
++                "ios/RCTWebRTC/WebRTCModule+Transceivers.m",
++                "ios/RCTWebRTC/WebRTCModule+VideoTrackAdapter.m",
++                "ios/RCTWebRTC/WebRTCModule.m",
++                "ios/RCTWebRTC/WebRTCModuleOptions.m",
++                "ios/RCTWebRTC/videoEffects/ProcessorProvider.m",
++                "ios/RCTWebRTC/videoEffects/VideoEffectProcessor.m",
++            ],
++            publicHeadersPath: "spm-headers",
++            cSettings: internalHeaders.map { .headerSearchPath($0) }
++                + miniaudioDefinitions.map { .define($0, to: "1") }
++                + [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .unsafeFlags(["-fobjc-arc"])],
++            cxxSettings: internalHeaders.map { .headerSearchPath($0) }
++                // The audio sink is the sole SwiftPM consumer of this vendored MiniAudio.
++                + [.define("FJ_SWIFTPM_PRIVATE_MINIAUDIO", to: "1")]
++                + miniaudioDefinitions.map { .define($0, to: "1") }
++                + [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .unsafeFlags(["-fobjc-arc"])],
++            linkerSettings: systemFrameworks.map { .linkedFramework($0) }
++                + [.linkedLibrary("sqlite3"), .linkedLibrary("c"), .linkedLibrary("c++")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/package.json b/package.json
+index a018ce9..ae3a34c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,6 @@
+ {
+     "name": "@fishjam-cloud/react-native-webrtc",
++    "swiftpmConfig": { "name": "FishjamReactNativeWebrtc" },
+     "version": "0.31.2",
+     "repository": {
+         "type": "git",
+diff --git a/spm-headers/FishjamReactNativeWebrtc.h b/spm-headers/FishjamReactNativeWebrtc.h
+new file mode 100644
+index 0000000..f7e4607
+--- /dev/null
++++ b/spm-headers/FishjamReactNativeWebrtc.h
+@@ -0,0 +1,8 @@
++#pragma once
++
++// Keep private C++/JSI headers out of the Clang module imported by Swift.
++#import "../ios/RCTWebRTC/WebRTCModule.h"
++#import "../ios/RCTWebRTC/WebRTCModuleOptions.h"
++#import "../ios/RCTWebRTC/CallKitManager.h"
++#import "../ios/RCTWebRTC/VoIPManager.h"
++#import "../ios/RCTWebRTC/RTCVideoViewManager.h"
+diff --git a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+--- a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
++++ b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+@@ -17,7 +17,16 @@
+ #include <mutex>
+ #include <vector>
+
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++// Keep Fishjam's converter private: other packages link their own MiniAudio.
++#define MA_API static
++#define MA_IMPLEMENTATION
+ #include "miniaudio.h"
++#undef MA_IMPLEMENTATION
++#undef MA_API
++#else
++#include "miniaudio.h"
++#endif
+
+ #pragma mark - FJAudioSinkBox
+
+diff --git a/common/cpp/vendor/miniaudio.h b/common/cpp/vendor/miniaudio.h
+--- a/common/cpp/vendor/miniaudio.h
++++ b/common/cpp/vendor/miniaudio.h
+@@ -14573,6 +14573,9 @@
+ {
+     ma_atomic_flag_clear_explicit(pSpinlock, ma_atomic_memory_order_release);
+ }
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++static
++#endif
+ ma_atomic_spinlock ma_atomic_global_lock;
+ #if defined(MA_ATOMIC_MODERN_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC_ASM) || defined(MA_ATOMIC_LEGACY_GCC) || defined(MA_ATOMIC_LEGACY_GCC_ASM)
+     #if defined(MA_X64) || (defined(MA_X86) && ((defined(__GNUC__) && defined(__i486__)) || (defined(_M_IX86) && _M_IX86 >= 400)))

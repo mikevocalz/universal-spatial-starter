@@ -19,6 +19,7 @@ ATELIER runs on iOS, Android, Quest and PICO (one Expo app), the web (Next.js 16
 5. **No Session Replay in Sentry.** PostHog records sessions; two replay products would double the cost and the privacy surface. Replay code is excluded from the web bundle (`includeWebReplay: false`, `bundleSizeOptimizations`).
 6. **Unconfigured is a supported state.** No DSN: no init, one development warning per runtime, `getObservabilityStatus()` is `unconfigured`, every helper is a no-op, builds produce no source maps.
 7. **Web loads Sentry after `load`.** The browser SDK is a lazy chunk (about 60 KB gzip) so it stays out of first-load JS; early errors are buffered and Web Vitals are still captured.
+8. **No native feedback widget by default.** The starter does not register Sentry feedback or expose a feedback button. On the pinned SDK, native Metro substitutes a pass-through for the optional widget mounted by `Sentry.wrap`; touch breadcrumbs, profiling, error capture, and Expo Router integration still use Sentry's own implementation. To add Sentry's native widget, set `ATELIER_SENTRY_NATIVE_FEEDBACK=1` for Metro and rebuild the app. A different SDK version uses the upstream provider until revalidated.
 8. **Sampling per environment**, overridable by optional variables: traces and profiles 1.0 in development, 0.5 in staging, 0.1 in production. Profiling on native only.
 
 ## Alternatives considered

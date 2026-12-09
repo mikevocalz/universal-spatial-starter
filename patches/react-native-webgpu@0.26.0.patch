@@ -1,0 +1,13 @@
+diff --git a/Package.swift b/Package.swift
+--- a/Package.swift
++++ b/Package.swift
+@@ -70,6 +70,9 @@
+         .define("RCT_NEW_ARCH_ENABLED", to: "1"),
+         .define("RCT_REMOVE_LEGACY_ARCH", to: "1"),
+
++        // Skia vendors a separate Dawn cache; keep both implementations distinct.
++        .define("DawnBlobCache", to: "RNWebGPUSwiftPMDawnBlobCache"),
++
+         // React's prebuilt C++ ABI is NDEBUG-gated (DebugStringConvertible's
+         // vtable and ShadowNode layout diverge). Omitting either breaks the
+         // Release link.

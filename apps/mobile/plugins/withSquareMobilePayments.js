@@ -16,7 +16,9 @@
 //                     to sign, so it stays off until the owner has it.
 //   squareStand       true declares the Square Stand and reader accessory protocols.
 //                     External accessory protocols need Apple MFi approval at review.
-const { AndroidConfig, withAndroidManifest, withEntitlementsPlist, withInfoPlist, withProjectBuildGradle, withXcodeProject } = require('expo/config-plugins');
+const { AndroidConfig, withAndroidManifest, withDangerousMod, withEntitlementsPlist, withInfoPlist, withProjectBuildGradle, withXcodeProject } = require('expo/config-plugins');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const SQUARE_MAVEN = 'https://sdk.squareup.com/public/android/';
 const APPLICATION_ID_KEY = 'dev.spatialstarter.square.APPLICATION_ID';
@@ -26,7 +28,13 @@ const SETUP_PHASE_NAME = 'Square Mobile Payments SDK setup';
 const SETUP_SCRIPT = [
   'SETUP_SCRIPT="${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}/SquareMobilePaymentsSDK.framework/setup"',
   'if [ -f "$SETUP_SCRIPT" ]; then',
-  '  "$SETUP_SCRIPT"',
+  // Square re-signs the relocated embedded frameworks even when Xcode skips
+  // app signing. The simulator can sign them ad hoc without a certificate.
+  '  if [ "${PLATFORM_NAME:-}" = "iphonesimulator" ] && [ "${ACTION:-build}" = "build" ] && [ "${CODE_SIGNING_ALLOWED:-}" = "NO" ] && [ -z "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then',
+  '    EXPANDED_CODE_SIGN_IDENTITY=- "$SETUP_SCRIPT"',
+  '  else',
+  '    "$SETUP_SCRIPT"',
+  '  fi',
   'fi',
 ].join('\n');
 
@@ -100,8 +108,11 @@ function setAndroidManifest(manifest, options) {
 function addSetupPhase(project) {
   const target = project.getFirstTarget();
   const phases = project.hash.project.objects.PBXShellScriptBuildPhase ?? {};
-  const exists = Object.values(phases).some((phase) => typeof phase === 'object' && phase.name === `"${SETUP_PHASE_NAME}"`);
-  if (!exists) {
+  const existing = Object.values(phases).find((phase) => typeof phase === 'object' && phase.name === `"${SETUP_PHASE_NAME}"`);
+  if (existing) {
+    // Match xcode.addBuildPhase encoding when updating an existing prebuild.
+    existing.shellScript = `"${SETUP_SCRIPT.replaceAll('"', '\\"')}"`;
+  } else {
     project.addBuildPhase([], 'PBXShellScriptBuildPhase', SETUP_PHASE_NAME, target.uuid, { shellPath: '/bin/sh', shellScript: SETUP_SCRIPT });
   }
   const configurations = project.pbxXCBuildConfigurationSection();
@@ -110,6 +121,58 @@ function addSetupPhase(project) {
     config.buildSettings.ENABLE_USER_SCRIPT_SANDBOXING = 'NO';
   }
   return project;
+}
+
+const PODFILE_BEGIN = '  # @generated begin square-mobile-payments-cocoapods (apps/mobile/plugins/withSquareMobilePayments.js)';
+const PODFILE_END = '  # @generated end square-mobile-payments-cocoapods';
+// CocoaPods appends "[CP] Embed Pods Frameworks" after the phases prebuild wrote,
+// so the setup phase would run before Square's framework is embedded (a silent
+// no-op). Square's README wants it after that phase. The embed script also strips
+// simulator slices in place with lipo, which fails on Square's framework because
+// rsync -a keeps its read-only folders: lipo cannot replace the binary and stops
+// with "open() failed, errno=17 (File exists)", and the setup script could not
+// move the nested frameworks out. Both fixes run once pods are
+// integrated and leave builds without the CocoaPods embed phase untouched.
+const PODFILE_FIXUPS = [
+  "  Dir.glob(File.join(installer.sandbox.root.to_s, 'Target Support Files', '*', '*-frameworks.sh')).each do |script|",
+  '    text = File.read(script)',
+  "    next if text.include?('square-mobile-payments: writable before lipo')",
+  "    patched = text.sub(/^(strip_invalid_archs\\(\\) \\{\\n\\s*binary=\"\\$1\"\\n)/) { \"#{$1}  # square-mobile-payments: writable before lipo\\n  chmod -R u+w \\\"$(dirname \\\"$binary\\\")\\\" 2>/dev/null || true\\n\" }",
+  "    Pod::UI.warn(\"Square: strip_invalid_archs not found in #{script}\") if patched == text",
+  '    File.write(script, patched) if patched != text',
+  '  end',
+  '  installer.aggregate_targets.map(&:user_project).compact.uniq.each do |project|',
+  '    moved = false',
+  '    project.native_targets.each do |target|',
+  '      phases = target.build_phases',
+  `      setup = phases.find { |phase| phase.respond_to?(:name) && phase.name == '${SETUP_PHASE_NAME}' }`,
+  "      embed = phases.find { |phase| phase.respond_to?(:name) && phase.name == '[CP] Embed Pods Frameworks' }",
+  '      next unless setup && embed && phases.index(setup) < phases.index(embed)',
+  '      phases.delete(setup)',
+  '      phases.insert(phases.index(embed) + 1, setup)',
+  '      moved = true',
+  '    end',
+  '    project.save if moved',
+  '  end',
+].join('\n');
+
+/** Adds the CocoaPods fixups to the Podfile's post_integrate hook, once. */
+function addPodfileFixups(contents) {
+  let podfile = contents;
+  const start = podfile.indexOf(PODFILE_BEGIN);
+  if (start !== -1) {
+    const stop = podfile.indexOf(PODFILE_END, start);
+    if (stop === -1) throw new Error('withSquareMobilePayments: unterminated generated block in the Podfile.');
+    podfile = podfile.slice(0, start) + podfile.slice(stop + PODFILE_END.length + 1);
+  }
+  const block = `${PODFILE_BEGIN}\n${PODFILE_FIXUPS}\n${PODFILE_END}\n`;
+  const hook = /^post_integrate do \|(\w+)\|\n/m.exec(podfile);
+  if (hook) {
+    if (hook[1] !== 'installer') throw new Error('withSquareMobilePayments: the Podfile post_integrate hook must name its argument installer.');
+    const at = hook.index + hook[0].length;
+    return podfile.slice(0, at) + block + podfile.slice(at);
+  }
+  return `${podfile.replace(/\n*$/, '\n')}\npost_integrate do |installer|\n${block}end\n`;
 }
 
 module.exports = function withSquareMobilePayments(config, rawOptions) {
@@ -126,6 +189,14 @@ module.exports = function withSquareMobilePayments(config, rawOptions) {
     mod.modResults = addSetupPhase(mod.modResults);
     return mod;
   });
+  config = withDangerousMod(config, [
+    'ios',
+    (cfg) => {
+      const podfile = path.join(cfg.modRequest.platformProjectRoot, 'Podfile');
+      if (fs.existsSync(podfile)) fs.writeFileSync(podfile, addPodfileFixups(fs.readFileSync(podfile, 'utf8')));
+      return cfg;
+    },
+  ]);
   config = withProjectBuildGradle(config, (mod) => {
     if (mod.modResults.language !== 'groovy') throw new Error('withSquareMobilePayments: expected a Groovy android/build.gradle.');
     mod.modResults.contents = addSquareMaven(mod.modResults.contents);
@@ -143,3 +214,5 @@ module.exports.setEntitlements = setEntitlements;
 module.exports.addSquareMaven = addSquareMaven;
 module.exports.setAndroidManifest = setAndroidManifest;
 module.exports.SETUP_PHASE_NAME = SETUP_PHASE_NAME;
+module.exports.addSetupPhase = addSetupPhase;
+module.exports.addPodfileFixups = addPodfileFixups;

@@ -110,11 +110,19 @@
     "typescript": "catalog:"
   },
   "private": true,
+  "swiftpmConfig": {
+    "modules": [{ "name": "ViroAdapter", "path": "ios/starter-spm/ViroAdapter" }]
+  },
   "expo": {
     "install": {
       "exclude": [
         "react",
-        "react-dom"
+        "react-dom",
+        "react-native-screens",
+        "react-native-gesture-handler",
+        "react-native-keyboard-controller",
+        "react-native-svg",
+        "@sentry/react-native"
       ]
     },
     "autolinking": {

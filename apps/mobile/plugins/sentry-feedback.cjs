@@ -2,7 +2,7 @@
 
 const path = require("node:path");
 
-const supportedSentryVersion = "8.28.1";
+const supportedSentryVersion = "8.38.0";
 const feedbackPassthrough = path.join(__dirname, "../stubs/sentry-feedback-provider.mjs");
 
 // Sentry.wrap imports the optional feedback UI even when the app doesn't
