@@ -21,10 +21,19 @@ function run(t, options = {}) {
   writeFileSync(join(app, 'Atelier'), '', { mode: 0o755 });
   if (!options.noBundle) writeFileSync(join(app, 'main.jsbundle'), 'bundle');
   const runtime = (version, identifier) => ({ version, identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${identifier}`, isAvailable: true });
-  const type = (identifier, min, max, productFamily = 'iPhone') => ({ identifier, productFamily, minRuntimeVersionString: min, maxRuntimeVersionString: max });
+  const type = (identifier, min, max, productFamily = 'iPhone') => ({
+    identifier: `com.apple.CoreSimulator.SimDeviceType.${identifier}`, productFamily,
+    minRuntimeVersionString: min, maxRuntimeVersionString: max,
+  });
+  const phone = type('phone', '27.1', '30.0');
+  const duo = type('duo', '27.2', '30.0');
   writeFileSync(join(root, 'inventory'), JSON.stringify({
-    runtimes: options.noRuntime ? [] : [runtime('27.0', '27-0'), runtime('27.2', '27-2'), runtime('27.10', '27-10')],
-    devicetypes: [type('old', '26.0', '27.0'), type('tablet', '26.0', '30.0', 'iPad'), type('phone', '27.1', '30.0')],
+    runtimes: options.noRuntime ? [] : options.restricted ? [
+      { ...runtime('27.2', '27-2-Duo'), supportedDeviceTypes: [duo] },
+      { ...runtime('27.2', '27-2'), supportedDeviceTypes: [phone, duo] },
+      { ...runtime('27.10', '27-10-Duo'), supportedDeviceTypes: [duo] },
+    ] : [runtime('27.0', '27-0'), runtime('27.2', '27-2'), runtime('27.10', '27-10')],
+    devicetypes: [type('old', '26.0', '27.0'), type('tablet', '26.0', '30.0', 'iPad'), phone, duo],
   }));
   const stub = (name, body) => writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   stub('plutil', 'case "$2" in CFBundleIdentifier) echo dev.spatialstarter.app ;; CFBundleExecutable) echo Atelier ;; *) exit 1 ;; esac');
@@ -50,7 +59,7 @@ function run(t, options = {}) {
 test('installs, launches and cleans up on the newest compatible iPhone runtime', (t) => {
   const result = run(t);
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.calls, /simctl create Atelier SwiftPM smoke phone com\.apple\.CoreSimulator\.SimRuntime\.iOS-27-10/);
+  assert.match(result.calls, /simctl create Atelier SwiftPM smoke com\.apple\.CoreSimulator\.SimDeviceType\.phone com\.apple\.CoreSimulator\.SimRuntime\.iOS-27-10/);
   assert.match(result.calls, /simctl install simulator-uuid/);
   assert.match(result.calls, /simctl launch simulator-uuid dev\.spatialstarter\.app/);
   assert.match(result.calls, /simctl io simulator-uuid screenshot/);
@@ -75,4 +84,11 @@ test('fails closed without an embedded bundle or compatible runtime', (t) => {
   assert.equal(noRuntime.status, 1);
   assert.match(noRuntime.stdout, /No available iOS runtime/);
   assert.doesNotMatch(noRuntime.calls, /simctl create/);
+});
+
+
+test('uses the runtime-specific supported device list over the global OS ranges', (t) => {
+  const result = run(t, { restricted: true });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.calls, /simctl create Atelier SwiftPM smoke com\.apple\.CoreSimulator\.SimDeviceType\.duo com\.apple\.CoreSimulator\.SimRuntime\.iOS-27-10-Duo/);
 });

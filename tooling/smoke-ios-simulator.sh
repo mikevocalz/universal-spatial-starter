@@ -35,12 +35,19 @@ const compatible = (a, b) => {
   }
   return 0;
 };
-const ios = runtimes.filter((item) => item.isAvailable && item.identifier.startsWith('com.apple.CoreSimulator.SimRuntime.iOS-'))
-  .sort((a, b) => compatible(version(b.version), version(a.version)));
-for (const runtime of ios) {
-  const target = devicetypes.find((item) => item.productFamily === 'iPhone' && item.minRuntimeVersionString &&
+const isPhone = (item) => item.productFamily === 'iPhone' &&
+  typeof item.identifier === 'string' && item.identifier.startsWith('com.apple.CoreSimulator.SimDeviceType.');
+const supportedPhones = (runtime) => Array.isArray(runtime.supportedDeviceTypes)
+  ? runtime.supportedDeviceTypes.filter(isPhone)
+  : devicetypes.filter((item) => isPhone(item) && item.minRuntimeVersionString &&
     compatible(version(runtime.version), version(item.minRuntimeVersionString)) >= 0 &&
     (!item.maxRuntimeVersionString || compatible(version(runtime.version), version(item.maxRuntimeVersionString)) <= 0));
+const ios = runtimes.filter((item) => item.isAvailable && item.identifier.startsWith('com.apple.CoreSimulator.SimRuntime.iOS-'))
+  .sort((a, b) => compatible(version(b.version), version(a.version)) || supportedPhones(b).length - supportedPhones(a).length);
+for (const runtime of ios) {
+  // Some runtime variants support only one model even though the global
+  // device catalog lists several with a matching min/max OS version.
+  const target = supportedPhones(runtime)[0];
   if (target) {
     process.stdout.write(`${target.identifier} ${runtime.identifier}`);
     process.exit(0);
