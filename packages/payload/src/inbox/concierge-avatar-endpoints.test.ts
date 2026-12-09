@@ -8,12 +8,12 @@ const customer = (id: number) => ({ collection: 'users', role: 'customer', id })
 const request = (method: string, user: unknown) =>
   Object.assign(new Request('https://atelier.invalid/payload-api/atelier-concierge/avatar', { method: method.toUpperCase() }), { user }) as never;
 
-function endpoints(reply: () => Response | Promise<Response>, configured = true) {
+function endpoints(reply: () => Response | Promise<Response>, configured = true, env: NodeJS.ProcessEnv = {}) {
   const calls: { url: string; init: RequestInit | undefined }[] = [];
   const list = conciergeAvatarEndpoints(() => (configured ? worker : undefined), async (url, init) => {
     calls.push({ url: String(url), init });
     return reply();
-  });
+  }, () => env);
   return { calls, get: list.find((e) => e.method === 'get')!, post: list.find((e) => e.method === 'post')! };
 }
 
@@ -35,6 +35,33 @@ test('reports availability and refuses when the worker is not configured', async
   assert.deepEqual(await disabled.json(), { available: false });
   assert.equal((await off.post.handler(request('post', customer(5)))).status, 503);
   assert.equal(off.calls.length, 0);
+});
+
+test('the demo storefront exposes only the same dedicated accounts as text and fails closed', async () => {
+  const env: NodeJS.ProcessEnv = { ATELIER_DEMO_STORE: 'true' };
+  const { calls, get, post } = endpoints(() =>
+    Response.json({ url: 'wss://room.example.test', token: 'participant' }, { status: 201 }), true, env);
+  for (const settings of [{}, { ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS: '42,invalid' },
+    { ATELIER_CONCIERGE_TEXT_AUDIENCE: 'customers' }]) {
+    delete env.ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS;
+    delete env.ATELIER_CONCIERGE_TEXT_AUDIENCE;
+    Object.assign(env, settings);
+    assert.deepEqual(await (await get.handler(request('get', customer(42)))).json(), { available: false });
+    assert.equal((await post.handler(request('post', customer(42)))).status, 503);
+  }
+  delete env.ATELIER_CONCIERGE_TEXT_AUDIENCE;
+  env.ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS = '42';
+  const masked = await get.handler(request('get', customer(41)));
+  assert.deepEqual(await masked.json(), { available: false });
+  assert.equal(masked.headers.get('cache-control'), 'private, no-store');
+  assert.equal((await post.handler(request('post', customer(41)))).status, 503);
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await (await get.handler(request('get', customer(42)))).json(), { available: true });
+  assert.equal((await post.handler(request('post', customer(42)))).status, 201);
+  assert.equal(calls.length, 1);
+  env.ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS = '41';
+  assert.equal((await post.handler(request('post', customer(42)))).status, 503);
+  assert.equal(calls.length, 1);
 });
 
 test('forwards only the authenticated customer id with the worker secret and returns the room', async () => {
