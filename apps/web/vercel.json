@@ -1,3 +1,4 @@
 {
+  "git": { "deploymentEnabled": { "fix/atelier-private-concierge-demo": false } },
   "crons": [{ "path": "/api/demo-orders/dispatch", "schedule": "*/5 * * * *" }]
 }

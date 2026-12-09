@@ -51,6 +51,7 @@ test('auth-derived customer, durable replay, private history and clearing on rea
   const sent = new Promise<void>((resolve) => { entered = resolve; });
   const gate = new Promise<void>((resolve) => { release = resolve; });
   const endpoint = conciergeTextEndpoints(() => ({
+    customerIds: null,
     dailyLimit: 3,
     async generate({ turns, language }) {
       calls.push({ language, turns });

@@ -1,5 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload';
 import { readRole, readUserId } from '../access/roles.ts';
+import { conciergeTextAudience } from './concierge-text-audience.ts';
 import { fail, json } from './http.ts';
 
 /**
@@ -13,7 +14,11 @@ export type AvatarWorker = { url: URL; secret: string };
 
 export function avatarWorker(env: Readonly<Record<string, string | undefined>>): AvatarWorker | undefined {
   const secret = env.ATELIER_AVATAR_WORKER_SECRET;
-  if (env.ATELIER_CONCIERGE_AVATAR_ENABLED !== 'true' || !secret || secret.length < 32 || !env.ATELIER_AVATAR_WORKER_URL) return undefined;
+  // The demo switch is separate from the legacy customer rollout switch.
+  const enabled = env.ATELIER_DEMO_STORE === 'true'
+    ? env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED
+    : env.ATELIER_CONCIERGE_AVATAR_ENABLED;
+  if (enabled !== 'true' || !secret || secret.length < 32 || !env.ATELIER_AVATAR_WORKER_URL) return undefined;
   try {
     const url = new URL('/sessions', env.ATELIER_AVATAR_WORKER_URL);
     return url.protocol === 'http:' || url.protocol === 'https:' ? { url, secret } : undefined;
@@ -42,14 +47,21 @@ function room(value: unknown): { url: string; token: string } | undefined {
 export function conciergeAvatarEndpoints(
   readWorker: () => AvatarWorker | undefined = () => avatarWorker(process.env),
   transport: typeof fetch = fetch,
+  readEnvironment: () => NodeJS.ProcessEnv = () => process.env,
 ): Endpoint[] {
+  const canUseAvatar = (customer: number) => {
+    const env = readEnvironment();
+    if (env.ATELIER_DEMO_STORE !== 'true') return true;
+    return conciergeTextAudience(env)?.has(customer) === true;
+  };
   return [
     {
       path: '/atelier-concierge/avatar',
       method: 'get',
       async handler(req) {
-        if (customerOf(req) === undefined) return fail(401, 'Sign in as a customer first.');
-        return json({ available: readWorker() !== undefined });
+        const customer = customerOf(req);
+        if (customer === undefined) return fail(401, 'Sign in as a customer first.');
+        return json({ available: canUseAvatar(customer) && readWorker() !== undefined });
       },
     },
     {
@@ -58,6 +70,7 @@ export function conciergeAvatarEndpoints(
       async handler(req) {
         const customer = customerOf(req);
         if (customer === undefined) return fail(401, 'Sign in as a customer first.');
+        if (!canUseAvatar(customer)) return fail(503, UNAVAILABLE);
         const worker = readWorker();
         if (!worker) return fail(503, UNAVAILABLE);
         let response: Response;

@@ -3,14 +3,21 @@ import { readRole, readUserId } from '../access/roles.ts';
 import { fail, json, readBody, text } from './http.ts';
 import { ConciergeTextError, createGeminiConciergeText } from './concierge-gemini-text.ts';
 import { createConciergeTextStore, type ConciergePool } from './concierge-text-store.ts';
+import { conciergeTextAudience } from './concierge-text-audience.ts';
 
 const KEY = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function setup(env: NodeJS.ProcessEnv) {
   const dailyLimit = Number(env.ATELIER_CONCIERGE_TEXT_DAILY_LIMIT);
-  if (env.ATELIER_CONCIERGE_TEXT_ENABLED !== 'true' || !env.ATELIER_GEMINI_API_KEY ||
-      !env.ATELIER_GEMINI_TEXT_MODEL || !Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 1000) return undefined;
+  const customerIds = conciergeTextAudience(env);
+  // Only new code knows the demo switch, so older deployments cannot be activated by it.
+  const enabled = env.ATELIER_DEMO_STORE === 'true'
+    ? env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED
+    : env.ATELIER_CONCIERGE_TEXT_ENABLED;
+  if (enabled !== 'true' || !env.ATELIER_GEMINI_API_KEY ||
+      !env.ATELIER_GEMINI_TEXT_MODEL || customerIds === undefined ||
+      !Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 1000) return undefined;
   try {
-    return { dailyLimit, generate: createGeminiConciergeText({ apiKey: env.ATELIER_GEMINI_API_KEY, model: env.ATELIER_GEMINI_TEXT_MODEL }) };
+    return { customerIds, dailyLimit, generate: createGeminiConciergeText({ apiKey: env.ATELIER_GEMINI_API_KEY, model: env.ATELIER_GEMINI_TEXT_MODEL }) };
   } catch { return undefined; }
 }
 type Setup = NonNullable<ReturnType<typeof setup>>;
@@ -27,7 +34,13 @@ export function conciergeTextEndpoints(
       if (user?.collection !== 'users' || readRole(user) !== 'customer') return fail(401, 'Sign in as a customer first.');
       const id = Number(readUserId(user));
       if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) return fail(401, 'Sign in as a customer first.');
-      try { return await run(req, id, readSetup()); } catch {
+      try {
+        // Customers can still clear their own history after demo access is revoked.
+        if (method === 'delete') return await run(req, id, undefined);
+        const settings = readSetup();
+        const canUseText = settings && (settings.customerIds === null || settings.customerIds.has(id));
+        return await run(req, id, canUseText ? settings : undefined);
+      } catch {
         // Never log prompts, response text, keys or provider error bodies.
         return fail(503, 'Atelier Concierge is unavailable right now.');
       }
