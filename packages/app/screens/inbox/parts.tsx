@@ -77,26 +77,27 @@ export function formatWhen(iso: string, now = new Date()): string {
  * Better Auth's session does not carry it; it is `undefined` while loading
  * and when signed out. The server checks every role again.
  */
-export function useInboxSession(): { signedIn: boolean; pending: boolean; role: Role | undefined } {
+export function useInboxSession(): { userId: string | undefined; signedIn: boolean; pending: boolean; role: Role | undefined } {
   const session = auth().useSession();
-  const signedIn = session.user !== null;
-  const store = useInstanceStore<{ role: Role | undefined }>(() => ({ role: undefined }));
-  const role = useStore(store, (s) => s.role);
+  const userId = session.user?.id;
+  const signedIn = userId !== undefined;
+  const store = useInstanceStore<{ resolved?: { userId: string; role: Role | undefined } }>(() => ({}));
+  const resolved = useStore(store, (state) => state.resolved);
   useEffect(() => {
-    const setRole = (value: Role | undefined) => store.setState({ role: value });
-    if (!signedIn) {
-      setRole(undefined);
+    if (userId === undefined) {
+      store.setState({ resolved: undefined });
       return;
     }
     let live = true;
-    fetchMyRole()
-      .then((value) => live && setRole(value))
-      .catch(() => live && setRole(undefined));
-    return () => {
-      live = false;
+    const setRole = (role: Role | undefined) => {
+      if (live) store.setState({ resolved: { userId, role } });
     };
-  }, [signedIn, store]);
-  return { signedIn, pending: session.isPending, role };
+    fetchMyRole().then(setRole).catch(() => setRole(undefined));
+    return () => { live = false; };
+  }, [userId, store]);
+  // Hide the previous account's role on the first render of a new session.
+  const role = resolved?.userId === userId ? resolved?.role : undefined;
+  return { userId, signedIn, pending: session.isPending, role };
 }
 
 /** Staff roles that answer conversations and run consultations. */
