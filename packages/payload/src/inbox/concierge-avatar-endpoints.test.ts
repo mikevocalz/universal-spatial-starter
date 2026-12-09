@@ -12,7 +12,7 @@ const customer = (id: number) => ({ collection: 'users', role: 'customer', id })
 const request = (method: string, user: unknown) =>
   Object.assign(new Request('https://atelier.invalid/payload-api/atelier-concierge/avatar', { method: method.toUpperCase() }), { user }) as never;
 
-function endpoints(reply: () => Response | Promise<Response>, configured = true, env: NodeJS.ProcessEnv = {}) {
+function endpoints(reply: () => Response | Promise<Response>, configured = true, env: NodeJS.ProcessEnv = { NODE_ENV: 'test' }) {
   const calls: { url: string; init: RequestInit | undefined }[] = [];
   const list = conciergeAvatarEndpoints(() => (configured ? avatarWorker({ ...workerEnv, ...env }) : undefined), async (url, init) => {
     calls.push({ url: String(url), init });
@@ -43,6 +43,7 @@ test('reports availability and refuses when the worker is not configured', async
 
 test('the demo storefront exposes only the same dedicated accounts as text and fails closed', async () => {
   const env: NodeJS.ProcessEnv = {
+    NODE_ENV: 'test',
     ATELIER_DEMO_STORE: 'true',
     ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED: 'true',
   };

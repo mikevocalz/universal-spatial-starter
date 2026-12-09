@@ -4,19 +4,20 @@ import { conciergeTextAudience } from './concierge-text-audience.ts';
 import { conciergeTextEndpoints } from './concierge-text-endpoints.ts';
 
 const field = 'ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS';
+const testEnv = { NODE_ENV: 'test' } as const;
 
 test('the demo requires a bounded list of real integer customer IDs', () => {
-  assert.deepEqual(conciergeTextAudience({ [field]: '22, 31,22,2147483647' }), new Set([22, 31, 2147483647]));
+  assert.deepEqual(conciergeTextAudience({ ...testEnv, [field]: '22, 31,22,2147483647' }), new Set([22, 31, 2147483647]));
   for (const list of ['', ' ', '22,', '22,*', '22,1e2', '22,0', '22,-1', '22,2147483648',
     Array.from({ length: 21 }, (_, i) => i + 1).join(',')]) {
-    assert.equal(conciergeTextAudience({ [field]: list }), undefined, list);
+    assert.equal(conciergeTextAudience({ ...testEnv, [field]: list }), undefined, list);
   }
-  assert.equal(conciergeTextAudience({}), undefined);
-  assert.equal(conciergeTextAudience({ ATELIER_CONCIERGE_TEXT_AUDIENCE: 'typo', [field]: '22' }), undefined);
+  assert.equal(conciergeTextAudience(testEnv), undefined);
+  assert.equal(conciergeTextAudience({ ...testEnv, ATELIER_CONCIERGE_TEXT_AUDIENCE: 'typo', [field]: '22' }), undefined);
 });
 
 test('explicit customer rollout is not accepted on the demo storefront or with a conflicting list', () => {
-  const settings = { ATELIER_CONCIERGE_TEXT_AUDIENCE: 'customers' };
+  const settings = { ...testEnv, ATELIER_CONCIERGE_TEXT_AUDIENCE: 'customers' };
   assert.equal(conciergeTextAudience(settings), null);
   assert.equal(conciergeTextAudience({ ...settings, ATELIER_DEMO_STORE: 'true' }), undefined);
   assert.equal(conciergeTextAudience({ ...settings, [field]: '22' }), undefined);
