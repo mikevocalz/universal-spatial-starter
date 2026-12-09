@@ -29,7 +29,10 @@ test('only the allowlisted session can open the text panel or reach its send flo
     ATELIER_CONCIERGE_TEXT_AUDIENCE: 'demo',
     [field]: '22',
     ATELIER_CONCIERGE_TEXT_ENABLED: 'true',
-    ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED: 'false',
+    ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED: 'true',
+    ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED: 'false',
+    ATELIER_AVATAR_WORKER_URL: 'https://worker.example.test',
+    ATELIER_AVATAR_WORKER_SECRET: 'test-worker-'.repeat(4),
     ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED: 'true',
     ATELIER_GEMINI_API_KEY: 'unit-test-not-a-credential',
     ATELIER_GEMINI_TEXT_MODEL: 'gemini-test-model',
@@ -66,14 +69,14 @@ test('only the allowlisted session can open the text panel or reach its send flo
     assert.equal((await request('get', 22, role, collection)).status, 401);
     assert.equal((await request('post', 22, role, collection)).status, 401);
   }
-  // Legacy text and the private avatar flag do not activate the text demo.
+  // Ignoring both old private switches keeps text off until the paired release.
   assert.deepEqual(await (await request('get', 22)).json(), { available: false, turns: [] });
   assert.equal((await request('post', 22)).status, 503);
   assert.equal(calls.length, 0);
   process.env.ATELIER_CONCIERGE_TEXT_ENABLED = 'false';
-  process.env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED = 'TRUE';
+  process.env.ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED = 'TRUE';
   assert.equal((await request('post', 22)).status, 503);
-  process.env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED = 'true';
+  process.env.ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED = 'true';
   const notSelected = await request('get', 31);
   assert.equal(notSelected.headers.get('cache-control'), 'private, no-store');
   assert.deepEqual(await notSelected.json(), { available: false, turns: [] });

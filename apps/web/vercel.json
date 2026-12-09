@@ -1,4 +1,4 @@
 {
-  "git": { "deploymentEnabled": { "fix/atelier-private-concierge-demo": false } },
+  "git": { "deploymentEnabled": { "fix/atelier-private-concierge-demo": false, "fix/atelier-paired-concierge-release": false } },
   "crons": [{ "path": "/api/demo-orders/dispatch", "schedule": "*/5 * * * *" }]
 }

@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload';
 import { readRole, readUserId } from '../access/roles.ts';
-import { conciergeTextAudience } from './concierge-text-audience.ts';
+import { conciergeAvatarConfiguration, conciergeDemoConfiguration, type AvatarWorker } from './concierge-configuration.ts';
 import { fail, json } from './http.ts';
 
 /**
@@ -10,21 +10,9 @@ import { fail, json } from './http.ts';
  * shared secret. The worker holds the Synthesia and Gemini keys, caps
  * concurrent sessions, and returns only the browser's room URL and token.
  */
-export type AvatarWorker = { url: URL; secret: string };
-
 export function avatarWorker(env: Readonly<Record<string, string | undefined>>): AvatarWorker | undefined {
-  const secret = env.ATELIER_AVATAR_WORKER_SECRET;
-  // The demo switch is separate from the legacy customer rollout switch.
-  const enabled = env.ATELIER_DEMO_STORE === 'true'
-    ? env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED
-    : env.ATELIER_CONCIERGE_AVATAR_ENABLED;
-  if (enabled !== 'true' || !secret || secret.length < 32 || !env.ATELIER_AVATAR_WORKER_URL) return undefined;
-  try {
-    const url = new URL('/sessions', env.ATELIER_AVATAR_WORKER_URL);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? { url, secret } : undefined;
-  } catch {
-    return undefined;
-  }
+  if (env.ATELIER_DEMO_STORE === 'true') return conciergeDemoConfiguration(env)?.avatar;
+  return env.ATELIER_CONCIERGE_AVATAR_ENABLED === 'true' ? conciergeAvatarConfiguration(env) : undefined;
 }
 
 const UNAVAILABLE = 'The video concierge is unavailable right now. Try the chat instead.';
@@ -45,14 +33,16 @@ function room(value: unknown): { url: string; token: string } | undefined {
 }
 
 export function conciergeAvatarEndpoints(
-  readWorker: () => AvatarWorker | undefined = () => avatarWorker(process.env),
+  readWorker?: () => AvatarWorker | undefined,
   transport: typeof fetch = fetch,
   readEnvironment: () => NodeJS.ProcessEnv = () => process.env,
 ): Endpoint[] {
-  const canUseAvatar = (customer: number) => {
+  const workerFor = (customer: number) => {
     const env = readEnvironment();
-    if (env.ATELIER_DEMO_STORE !== 'true') return true;
-    return conciergeTextAudience(env)?.has(customer) === true;
+    if (env.ATELIER_DEMO_STORE !== 'true') return readWorker ? readWorker() : avatarWorker(env);
+    const demo = conciergeDemoConfiguration(env);
+    if (!demo?.text.customerIds.has(customer)) return undefined;
+    return readWorker ? readWorker() : demo.avatar;
   };
   return [
     {
@@ -61,7 +51,7 @@ export function conciergeAvatarEndpoints(
       async handler(req) {
         const customer = customerOf(req);
         if (customer === undefined) return fail(401, 'Sign in as a customer first.');
-        return json({ available: canUseAvatar(customer) && readWorker() !== undefined });
+        return json({ available: workerFor(customer) !== undefined });
       },
     },
     {
@@ -70,8 +60,7 @@ export function conciergeAvatarEndpoints(
       async handler(req) {
         const customer = customerOf(req);
         if (customer === undefined) return fail(401, 'Sign in as a customer first.');
-        if (!canUseAvatar(customer)) return fail(503, UNAVAILABLE);
-        const worker = readWorker();
+        const worker = workerFor(customer);
         if (!worker) return fail(503, UNAVAILABLE);
         let response: Response;
         try {

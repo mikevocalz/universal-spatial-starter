@@ -43,7 +43,7 @@ The avatar call does not go through Fishjam. Synthesia hosts the room, and the w
 - Caps: the worker runs at most `ATELIER_AVATAR_MAX_SESSIONS` agents (default 2; keep it at or below the Synthesia workspace limit) and one per customer. Requests over the cap get 429; a second call from the same customer gets 409. Synthesia's own `concurrency_limit` maps to the same 429.
 - Teardown: the agent leaves when the customer leaves for any reason, when the room closes, or 60 seconds after the start if either side never joins. Leaving ends billing. Session length and inactivity limits are set on the deployment in Synthesia Studio.
 - Language: Gemini Live hears and answers in the customer's language and switches when they do. The agent has no store tools, so it tells customers it cannot see stock, prices, orders or bookings and points them to an advisor in the Inbox.
-- Switch: off unless the worker URL and secret are set and the applicable server switch is `true`. Non-demo storefronts use `ATELIER_CONCIERGE_AVATAR_ENABLED`; with `ATELIER_DEMO_STORE=true` use only `ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED` and the same dedicated account allowlist as text. When off, `GET /atelier-concierge/avatar` answers `{ available: false }` and the Inbox shows no video panel.
+- Switch: non-demo storefronts use `ATELIER_CONCIERGE_AVATAR_ENABLED` and require the worker URL and secret. The demo uses the paired release switch described below and requires an HTTPS worker URL without embedded credentials. When off, `GET /atelier-concierge/avatar` answers `{ available: false }` for a signed-in customer and the Inbox shows no video panel.
 
 ## Language requirements
 
@@ -159,9 +159,14 @@ consultation has no AI data transfer. Auto language and an explicit per-panel
 English, Spanish or French text reply preference are supported. The configured
 Gemini model, not this UI, determines supported language quality.
 
-Text requires an explicit server switch: `ATELIER_CONCIERGE_TEXT_ENABLED=true`
-on non-demo stores, or `ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED=true` when
-`ATELIER_DEMO_STORE=true`. Demo deployments ignore both legacy enable flags.
+On non-demo stores text requires `ATELIER_CONCIERGE_TEXT_ENABLED=true`.
+With `ATELIER_DEMO_STORE=true`, use `ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED=true`
+only after both modes are ready. Demo storefronts ignore the legacy and former
+mode-specific switches. Both demo routes require valid text settings, an HTTPS
+video worker URL, its shared secret, and the same private customer allowlist.
+Configuration alone does not prove that either provider responds. Verify
+Gemini, the worker deployment, and the private database before enabling the
+paired release, then verify both modes with the designated account.
 On Payload set `ATELIER_GEMINI_API_KEY`, `ATELIER_GEMINI_TEXT_MODEL`, and a
 bounded positive `ATELIER_CONCIERGE_TEXT_DAILY_LIMIT`. The default audience,
 `ATELIER_CONCIERGE_TEXT_AUDIENCE=demo`, also requires

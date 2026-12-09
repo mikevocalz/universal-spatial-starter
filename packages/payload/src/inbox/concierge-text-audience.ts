@@ -1,5 +1,5 @@
 /** undefined keeps text off; null is explicit access for all customers. */
-export function conciergeTextAudience(env: NodeJS.ProcessEnv): ReadonlySet<number> | null | undefined {
+export function conciergeTextAudience(env: Readonly<Record<string, string | undefined>>): ReadonlySet<number> | null | undefined {
   const mode = env.ATELIER_CONCIERGE_TEXT_AUDIENCE ?? 'demo';
   const list = env.ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS?.trim();
   if (mode === 'customers' && env.ATELIER_DEMO_STORE !== 'true' && !list) return null;
