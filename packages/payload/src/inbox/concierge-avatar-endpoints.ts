@@ -14,7 +14,11 @@ export type AvatarWorker = { url: URL; secret: string };
 
 export function avatarWorker(env: Readonly<Record<string, string | undefined>>): AvatarWorker | undefined {
   const secret = env.ATELIER_AVATAR_WORKER_SECRET;
-  if (env.ATELIER_CONCIERGE_AVATAR_ENABLED !== 'true' || !secret || secret.length < 32 || !env.ATELIER_AVATAR_WORKER_URL) return undefined;
+  // The demo switch is separate from the legacy customer rollout switch.
+  const enabled = env.ATELIER_DEMO_STORE === 'true'
+    ? env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED
+    : env.ATELIER_CONCIERGE_AVATAR_ENABLED;
+  if (enabled !== 'true' || !secret || secret.length < 32 || !env.ATELIER_AVATAR_WORKER_URL) return undefined;
   try {
     const url = new URL('/sessions', env.ATELIER_AVATAR_WORKER_URL);
     return url.protocol === 'http:' || url.protocol === 'https:' ? { url, secret } : undefined;

@@ -28,6 +28,8 @@ test('only the allowlisted session can open the text panel or reach its send flo
     ATELIER_CONCIERGE_TEXT_AUDIENCE: 'demo',
     [field]: '22',
     ATELIER_CONCIERGE_TEXT_ENABLED: 'true',
+    ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED: 'false',
+    ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED: 'true',
     ATELIER_GEMINI_API_KEY: 'unit-test-not-a-credential',
     ATELIER_GEMINI_TEXT_MODEL: 'gemini-test-model',
     ATELIER_CONCIERGE_TEXT_DAILY_LIMIT: '4',
@@ -63,6 +65,14 @@ test('only the allowlisted session can open the text panel or reach its send flo
     assert.equal((await request('get', 22, role, collection)).status, 401);
     assert.equal((await request('post', 22, role, collection)).status, 401);
   }
+  // Legacy text and the private avatar flag do not activate the text demo.
+  assert.deepEqual(await (await request('get', 22)).json(), { available: false, turns: [] });
+  assert.equal((await request('post', 22)).status, 503);
+  assert.equal(calls.length, 0);
+  process.env.ATELIER_CONCIERGE_TEXT_ENABLED = 'false';
+  process.env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED = 'TRUE';
+  assert.equal((await request('post', 22)).status, 503);
+  process.env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED = 'true';
   const notSelected = await request('get', 31);
   assert.equal(notSelected.headers.get('cache-control'), 'private, no-store');
   assert.deepEqual(await notSelected.json(), { available: false, turns: [] });
@@ -72,11 +82,16 @@ test('only the allowlisted session can open the text panel or reach its send flo
   assert.deepEqual(calls.map((call) => call.values), [[22, 24]]);
   assert.equal((await request('post', 22)).status, 400);
 
+  process.env.ATELIER_DEMO_STORE = 'false';
+  assert.deepEqual(await (await request('get', 22)).json(), { available: false, turns: [] });
+  process.env.ATELIER_CONCIERGE_TEXT_ENABLED = 'true';
+  assert.deepEqual(await (await request('get', 22)).json(), { available: true, turns: [] });
+  process.env.ATELIER_DEMO_STORE = 'true';
   process.env[field] = '31';
   assert.deepEqual(await (await request('get', 22)).json(), { available: false, turns: [] });
   assert.equal((await request('post', 22)).status, 503);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
   assert.deepEqual(await (await request('delete', 22)).json(), { cleared: true });
-  assert.match(calls[1]!.sql, /WHERE customer_id=\$1/);
-  assert.deepEqual(calls[1]!.values, [22]);
+  assert.match(calls[2]!.sql, /WHERE customer_id=\$1/);
+  assert.deepEqual(calls[2]!.values, [22]);
 });

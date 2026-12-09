@@ -9,7 +9,11 @@ const KEY = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12
 function setup(env: NodeJS.ProcessEnv) {
   const dailyLimit = Number(env.ATELIER_CONCIERGE_TEXT_DAILY_LIMIT);
   const customerIds = conciergeTextAudience(env);
-  if (env.ATELIER_CONCIERGE_TEXT_ENABLED !== 'true' || !env.ATELIER_GEMINI_API_KEY ||
+  // Only new code knows the demo switch, so older deployments cannot be activated by it.
+  const enabled = env.ATELIER_DEMO_STORE === 'true'
+    ? env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED
+    : env.ATELIER_CONCIERGE_TEXT_ENABLED;
+  if (enabled !== 'true' || !env.ATELIER_GEMINI_API_KEY ||
       !env.ATELIER_GEMINI_TEXT_MODEL || customerIds === undefined ||
       !Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 1000) return undefined;
   try {
