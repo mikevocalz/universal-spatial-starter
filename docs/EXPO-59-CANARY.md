@@ -47,3 +47,24 @@ camera preview and frame processors, Fishjam capture and two-way playback,
 Skia/WebGPU rendering, native authentication and payment sheets, and the
 Viro scene and hand tracking on the applicable headset. Use local builds
 with test accounts and a non-production backend.
+
+## Verification on December 9, 2026
+
+| Check | Result |
+| --- | --- |
+| Frozen pnpm 12.25.1 install | Passed with library peer and deprecation findings |
+| Offline Expo dependency check | Passed for the bundled matrix, excluding the intentional React and React DOM pins |
+| Mobile typecheck and tests | Passed, 16/16 tests |
+| Native React render regressions | Passed, 61/61 mocked host tests in 13 suites. Expo's Jest preset emitted a transform allowlist warning without failing the suite. |
+| Android Expo prebuild, no install | Passed. The generated mobile, Quest and PICO project manifests passed the existing XR contract. Nothing was compiled or run on a device. |
+| Swift macro scan timeout | The installed canary patch honored the 30-second default and a valid override, and ignored invalid overrides in a scanner stub. An Xcode build is still needed. |
+| Native bundling and pod audit | The iOS JS export in the PICO dependency-graph test was killed with exit 137 before it produced an artifact. CocoaPods source audit needs Ruby, unavailable on this runner. |
+| Production web export | The default Metro export and one-worker attempt both terminated before writing a bundle. The direct retry exited 137. Use the existing Expo web CI job to validate the optimized bundle and Skia browser behavior. |
+| Source regressions | The 57 live routes, four Rive artboards, TypeGPU compiler resolution and strict semantic UI audit passed. Radius and colour checks found pre-existing styling issues outside the canary changes. |
+
+`pnpm peers check` still flags explicit Expo 58 / RN 0.88 qualification
+limits in XR and Nitro packages, explicit RN and Worklets caps in Kinetrell,
+and stable-only ranges in PostHog Mobile. Keep this open until the affected
+native packages pass physical-device tests. A broad npm range excluding
+pre-releases is not proof of a runtime break, but it is not a compatibility
+guarantee either.
