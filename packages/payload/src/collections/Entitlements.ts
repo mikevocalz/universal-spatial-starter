@@ -27,7 +27,10 @@ export const Entitlements: CollectionConfig = {
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'entitlementId', type: 'select', required: true, options: [...ENTITLEMENT_IDS] },
-    { name: 'active', type: 'checkbox', required: true, defaultValue: false },
+    {
+      name: 'active', type: 'checkbox', required: true, defaultValue: false,
+      admin: { components: { Field: './admin/SemanticCheckboxField.tsx#SemanticCheckboxField' } },
+    },
     { name: 'expiresAt', type: 'date' },
     { name: 'source', type: 'select', required: true, defaultValue: 'revenuecat', options: [...ENTITLEMENT_SOURCES] },
   ],
