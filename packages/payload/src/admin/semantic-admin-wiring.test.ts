@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Materials } from '../collections/Materials.ts';
+import { Entitlements } from '../collections/Entitlements.ts';
+import { MembershipPlans } from '../collections/MembershipPlans.ts';
 import { Products } from '../collections/Products.ts';
 import { ShowroomRooms } from '../collections/ShowroomRooms.ts';
 import { SpatialModels } from '../collections/SpatialModels.ts';
@@ -55,4 +57,18 @@ test('staff collections use the shared table without losing their calendar or mo
   }
   assert.deepEqual(SpatialModels.admin?.components?.beforeList, ['./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager']);
   assert.deepEqual(ConsultationSlots.admin?.components?.beforeList, ['./admin/ConsultationCalendar.tsx#ConsultationCalendar']);
+});
+
+test('billing flags keep their defaults, indexing and presence rules on the shared checkbox', () => {
+  for (const [collection, defaultValue, required, indexed] of [
+    [MembershipPlans, true, undefined, true],
+    [Entitlements, false, true, undefined],
+  ] as const) {
+    const field = collection.fields.find(field => 'name' in field && field.name === 'active');
+    assert.ok(field?.type === 'checkbox');
+    assert.equal(field.defaultValue, defaultValue);
+    assert.equal(field.required, required);
+    assert.equal(field.index, indexed);
+    assert.equal(field.admin?.components?.Field, checkbox);
+  }
 });

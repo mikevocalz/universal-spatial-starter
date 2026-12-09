@@ -28,6 +28,9 @@ export const MembershipPlans: CollectionConfig = {
     { name: 'googleProductId', type: 'text', required: true, maxLength: 120 },
     { name: 'billingPeriod', type: 'select', required: true, defaultValue: 'annual', options: ['annual'] },
     { name: 'features', type: 'array', maxRows: 20, fields: [{ name: 'feature', type: 'text', required: true, maxLength: 120 }] },
-    { name: 'active', type: 'checkbox', defaultValue: true, index: true },
+    {
+      name: 'active', type: 'checkbox', defaultValue: true, index: true,
+      admin: { components: { Field: './admin/SemanticCheckboxField.tsx#SemanticCheckboxField' } },
+    },
   ],
 };
