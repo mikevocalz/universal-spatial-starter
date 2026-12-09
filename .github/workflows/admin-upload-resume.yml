@@ -1,0 +1,71 @@
+name: Admin upload resume
+on:
+  pull_request:
+    paths:
+      - .github/workflows/admin-upload-resume.yml
+      - tooling/verify-admin-upload-resume.mjs
+      - packages/payload/src/admin/SpatialModelUploadManager.tsx
+      - packages/payload/src/models/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/admin-upload-resume.yml
+      - tooling/verify-admin-upload-resume.mjs
+      - packages/payload/src/admin/SpatialModelUploadManager.tsx
+      - packages/payload/src/models/**
+
+permissions:
+  contents: read
+
+jobs:
+  admin-upload-resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: atelier
+          POSTGRES_PASSWORD: atelier
+          POSTGRES_DB: starter_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U atelier -d starter_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
+      BETTER_AUTH_URL: http://localhost:5174
+      ADMIN_URL: http://localhost:5174
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Sign in and resume an interrupted transfer in a new tab
+        run: |
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          export PAYLOAD_SECRET="$(openssl rand -hex 32)"
+          export TEST_ADMIN_PASSWORD="$(openssl rand -hex 20)"
+          pnpm --filter @acme/payload migrate
+          ADMIN_SEED_PASSWORD="$TEST_ADMIN_PASSWORD" pnpm --filter @acme/payload seed:admin --email upload-fixture@atelier.test
+          pnpm --filter admin-vite exec vite dev --host 127.0.0.1 > "$RUNNER_TEMP/admin-upload-resume.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node tooling/verify-admin-upload-resume.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-upload-resume-evidence
+          path: |
+            ${{ runner.temp }}/admin-upload-resume.log
+            ${{ runner.temp }}/admin-upload-resume.png
+          if-no-files-found: warn
