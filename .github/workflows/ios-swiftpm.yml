@@ -16,7 +16,8 @@ jobs:
       CI: "1"
       ATELIER_IOS_SPM: "1"
       EXPO_NO_TELEMETRY: "1"
-      EXPO_DEBUG: "1"
+      # The Release Xcode phase runs Metro to embed the production bundle.
+      NODE_OPTIONS: "--max-old-space-size=8192"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
