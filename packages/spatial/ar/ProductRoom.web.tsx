@@ -113,7 +113,7 @@ export function ProductRoom({ model, surface, readyUrl = model.url }: { model: P
           const canvas = canvasRef.current;
           if (canvas) room.current?.place(canvas.clientWidth / 2, canvas.clientHeight / 2, canvas.clientWidth, canvas.clientHeight);
         }} /> : null}
-        {phase === 'running' && aim === 'placed' && !message ? <Text className="rounded-card bg-surface-raised px-4 py-2 text-text">Tap another spot to move the piece.</Text> : null}
+        {phase === 'running' && aim === 'placed' && !message ? <Text className="rounded-card bg-surface-raised px-4 py-2 text-text">{surface === 'floor' ? 'Walk around to see the piece from different angles.' : 'Tap another spot to move the piece.'}</Text> : null}
         {phase === 'idle' ? <View><Button title="Start camera" onPress={() => launch.current?.()} /></View> : null}
       </View>
     </View>

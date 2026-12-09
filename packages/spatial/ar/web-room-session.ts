@@ -121,6 +121,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       showHint();
     },
     place(x: number, y: number, w: number, h: number) {
+      if (surface === 'floor' && placed) return;
       const candidate = target(x, y, w, h);
       if (!candidate) {
         if (measured) hint(`Aim at a detected patch of ${surface}, then tap it.`);
