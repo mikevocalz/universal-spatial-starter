@@ -36,6 +36,7 @@ pnpm --filter mobile test
 pnpm --filter mobile typecheck
 pnpm --filter @acme/app test:native
 pnpm --filter mobile exec expo export --platform web --output-dir dist-web-ci
+CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 pnpm --filter mobile exec expo export --platform ios --max-workers 2 --output-dir dist-ios-ci
 pnpm --filter mobile exec expo prebuild --platform android --no-install
 pnpm spatial:verify-android
 pnpm verify:routes
@@ -61,6 +62,15 @@ with test accounts and a non-production backend.
 | Native bundling and pod audit | The iOS JS export in the PICO dependency-graph test was killed with exit 137 before it produced an artifact. CocoaPods source audit needs Ruby, unavailable on this runner. |
 | Production web export | The default Metro export and one-worker attempt both terminated before writing a bundle. The direct retry exited 137. Use the existing Expo web CI job to validate the optimized bundle and Skia browser behavior. |
 | Source regressions | The 57 live routes, four Rive artboards, TypeGPU compiler resolution and strict semantic UI audit passed. Radius and colour checks found pre-existing styling issues outside the canary changes. |
+
+## iOS bundle retry on December 10, 2026
+
+The standalone iOS export above passed on `b8036b4` with Node 24.22.3, a
+frozen pnpm 12.25.1 install, and two Metro workers. It wrote an 11 MB Hermes
+bytecode bundle and export metadata. Metro warned about Expo Router and Babel
+package export resolution. This resolves the missing iOS export artifact from
+December 9, not the PICO dependency-graph audit, a signed iOS binary, or any
+native-device qualification. Production remains on Expo SDK 58.
 
 `pnpm peers check` still flags explicit Expo 58 / RN 0.88 qualification
 limits in XR and Nitro packages, explicit RN and Worklets caps in Kinetrell,
