@@ -28,6 +28,7 @@ jobs:
       github.event.action != 'closed' &&
       vars.NEON_PROJECT_ID != '' &&
       vars.NEON_PREVIEW_PARENT != '' &&
+      github.head_ref != 'test/expo-sdk-59' &&
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
@@ -69,6 +70,7 @@ jobs:
     if: >-
       github.event.action == 'closed' &&
       vars.NEON_PROJECT_ID != '' &&
+      github.head_ref != 'test/expo-sdk-59' &&
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
