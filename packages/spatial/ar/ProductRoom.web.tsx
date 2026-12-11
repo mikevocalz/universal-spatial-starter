@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ensureMotionAccess, recentEntryPermission } from './motion-access.web';
 import { acquireViroWebRenderer, releaseViroWebRenderer } from '@reactvision/react-viro/dist/components/Web/viroRendererHost';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { Canvas } from '@acme/ui/html/elements';
+import { Canvas, Textarea } from '@acme/ui/html/elements';
 import { Button } from '@acme/ui/Button';
 import { View, Text } from '@acme/ui/tw';
 import type { ProductModelSource } from '../ProductModelScene';
@@ -26,7 +26,7 @@ async function mayResume() {
   } catch { return remembered; }
 }
 
-export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }: { model: ProductModelSource; surface: ARSurface; readyUrl?: string | null; dimensions?: RoomDimensions | null }) {
+export function ProductRoom({ model, surface, readyUrl = model.url, dimensions, diagnostics = false }: { model: ProductModelSource; surface: ARSurface; readyUrl?: string | null; dimensions?: RoomDimensions | null; diagnostics?: boolean }) {
   // Equivalent catalog refreshes must keep the current camera session and anchor.
   const modelSpec = JSON.stringify([model.url, model.morph ?? null, model.scale, model.position, model.rotation, model.boundsMm ?? null, dimensions ?? null]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -37,15 +37,15 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
     assetUrl.current = readyUrl;
     if (readyUrl) room.current?.setModelUrl(readyUrl);
   }, [readyUrl]);
-  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim, point: defaultRoomAim(surface) }));
-  const { phase, message, aim, point } = useStore(ui, state => state);
+  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim, point: defaultRoomAim(surface), copied: false, reportText: '' }));
+  const { phase, message, aim, point, copied, reportText } = useStore(ui, state => state);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let closed = false;
     let pending: Promise<void> | undefined;
     let resize: ResizeObserver | undefined;
-    ui.setState({ phase: 'idle', message: '', aim: 'scanning', point: defaultRoomAim(surface) });
+    ui.setState({ phase: 'idle', message: '', aim: 'scanning', point: defaultRoomAim(surface), copied: false, reportText: '' });
     let acquired = false;
     const hint = (text: string) => {
       if (!closed && ui.getState().message !== text) ui.setState({ message: text });
@@ -77,7 +77,7 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
           },
           (value, point) => {
             if (!closed && (ui.getState().aim !== value || ui.getState().point !== point)) ui.setState({ aim: value, point });
-          }, declared);
+          }, declared, diagnostics);
         room.current = active;
         if (assetUrl.current) active.setModelUrl(assetUrl.current);
         hint('Opening camera…');
@@ -114,7 +114,18 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
       // A camera request may resolve after the shopper leaves. Keep WASM alive until the session has stopped.
       if (pending) void pending.finally(() => { if (acquired) releaseViroWebRenderer(canvas); });
     };
-  }, [modelSpec, surface, ui]);
+  }, [diagnostics, modelSpec, surface, ui]);
+  const copyReport = async () => {
+    const current = room.current;
+    const report = current?.trackingReport();
+    if (!current || !report) return;
+    try {
+      await navigator.clipboard.writeText(report);
+      if (room.current === current) ui.setState({ copied: true, reportText: '' });
+    } catch {
+      if (room.current === current) ui.setState({ copied: false, reportText: report });
+    }
+  };
   return (
     <View className="relative h-full w-full bg-surface-sunken">
       <Canvas ref={canvasRef} aria-label={`Place the piece on the ${surface}`} className="block h-full w-full touch-none" onClick={event => {
@@ -125,6 +136,13 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
         className="absolute -translate-x-1/2 -translate-y-1/2"
         style={{ top: `${point[1] * 100}%`, left: `${point[0] * 100}%` }}>
         <View className={`h-6 w-6 rounded-full border-2 ${aim === 'ready' ? 'border-white bg-accent' : 'border-white bg-black/30'}`} />
+      </View> : null}
+      {diagnostics && phase === 'running' ? <View
+        className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-10 items-end gap-2" pointerEvents="box-none">
+        <Button title={copied ? 'Report copied' : 'Copy tracking report'} size="md" variant="outline"
+          className="bg-surface-raised" onPress={() => void copyReport()} />
+        {reportText ? <Textarea readOnly value={reportText} aria-label="Tracking report"
+          className="h-28 w-full max-w-sm rounded-control bg-surface-raised px-3 py-2 text-sm text-text" /> : null}
       </View> : null}
       <View className="absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] items-center gap-2" pointerEvents="box-none">
         {message ? <Text accessibilityLiveRegion="polite" className="max-w-sm rounded-card bg-surface-raised px-4 py-2 text-center font-sans text-base text-text">{message}</Text> : null}

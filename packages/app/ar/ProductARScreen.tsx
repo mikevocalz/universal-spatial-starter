@@ -19,7 +19,7 @@ export function ProductARPreview({ handle, title, ...room }: Pick<ComponentProps
     <View className="relative h-dvh w-full overflow-hidden bg-surface-sunken">
       <H1 className="sr-only">XR View · {title}</H1>
       <Suspense fallback={<P role="status" className="m-auto font-sans text-text">Opening XR…</P>}>
-        <Room {...room} />
+        <Room {...room} diagnostics />
       </Suspense>
       <CloseRoom handle={handle} />
     </View>

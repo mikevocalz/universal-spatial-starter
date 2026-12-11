@@ -1,0 +1,76 @@
+type Frame = Readonly<{
+  state: string;
+  confidence: string;
+  reason: string;
+  metric: boolean;
+  quality: number;
+  position: readonly [number, number, number];
+  placement: 'scanning' | 'visible' | 'hidden';
+  originalPlanePresent: boolean;
+  planes: number;
+}>;
+
+const round = (value: number, digits = 0) => Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+const recordLimit = 24;
+
+/** Preview-only field diagnostics. Keep one pose in memory for step length.
+ * Export no images, coordinates, wall-clock times, identifiers or URLs. */
+export function createRoomTrackingReport(start: number) {
+  let last: { time: number; frame: Frame } | undefined;
+  let lastBackground: number | undefined;
+  let frameCount = 0;
+  let backgroundUploads = 0;
+  let longestPoseGap = 0;
+  let longestBackgroundGap = 0;
+  let placedWithoutPlane = 0;
+  let largestMetricStep = 0;
+  let intrinsics: { fx: number; fy: number; width: number; height: number; applied: boolean } | undefined;
+  const reasonCounts: Record<string, number> = {};
+  const confidenceCounts: Record<string, number> = {};
+  const transitions: unknown[] = [];
+  return {
+    cameraIntrinsics(fx: number, fy: number, width: number, height: number, applied: boolean) {
+      intrinsics = { fx, fy, width, height, applied };
+    },
+    background(time: number) {
+      backgroundUploads++;
+      if (lastBackground !== undefined) longestBackgroundGap = Math.max(longestBackgroundGap, time - lastBackground);
+      lastBackground = time;
+    },
+    sample(time: number, frame: Frame) {
+      frameCount++;
+      reasonCounts[frame.reason] = (reasonCounts[frame.reason] ?? 0) + 1;
+      confidenceCounts[frame.confidence] = (confidenceCounts[frame.confidence] ?? 0) + 1;
+      if (frame.placement !== 'scanning' && !frame.originalPlanePresent) placedWithoutPlane++;
+      if (last) {
+        const gap = time - last.time;
+        longestPoseGap = Math.max(longestPoseGap, gap);
+        if (frame.metric && last.frame.metric && gap > 0 && gap <= 200) {
+          const step = Math.hypot(...frame.position.map((v, i) => v - last!.frame.position[i]!));
+          if (Number.isFinite(step)) largestMetricStep = Math.max(largestMetricStep, step);
+        }
+      }
+      if (!last || frame.state !== last.frame.state || frame.confidence !== last.frame.confidence
+        || frame.reason !== last.frame.reason || frame.placement !== last.frame.placement
+        || (frame.placement !== 'scanning' && frame.originalPlanePresent !== last.frame.originalPlanePresent)) {
+        if (transitions.length === recordLimit) transitions.shift();
+        transitions.push({
+          ms: round(time - start), state: frame.state, confidence: frame.confidence, reason: frame.reason,
+          quality: round(frame.quality, 2), model: frame.placement, originalPlane: frame.originalPlanePresent, planes: frame.planes,
+        });
+      }
+      last = { time, frame };
+    },
+    export(time: number, rendererAborted: boolean) {
+      return JSON.stringify({
+        report: 'Atelier Viro Web XR v1',
+        durationMs: round(time - start), intrinsics, rendererAborted,
+        frameCount, backgroundUploads, placedWithoutPlane, reasonCounts, confidenceCounts,
+        largestMetricStepCm: round(largestMetricStep * 100, 1),
+        longestPoseGapMs: round(Math.max(longestPoseGap, last ? time - last.time : 0)),
+        longestBackgroundGapMs: round(Math.max(longestBackgroundGap, lastBackground !== undefined ? time - lastBackground : 0)),
+        transitions,
+      });
+    },
+  };
+}
