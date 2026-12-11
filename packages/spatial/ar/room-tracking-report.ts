@@ -1,4 +1,5 @@
 import type { RoomPoseAdjustment } from './room-pose-continuity';
+import type { createRoomLandmarkLock } from './room-landmark-lock';
 
 type Frame = Readonly<{
   state: string;
@@ -75,10 +76,10 @@ export function createRoomTrackingReport(start: number) {
       }
       last = { time, frame };
     },
-    export(time: number, rendererAborted: boolean) {
+    export(time: number, rendererAborted: boolean, landmarkLock?: ReturnType<ReturnType<typeof createRoomLandmarkLock>['stats']>) {
       return JSON.stringify({
         report: 'Atelier Viro Web XR v1',
-        durationMs: round(time - start), intrinsics, rendererAborted,
+        durationMs: round(time - start), intrinsics, rendererAborted, landmarkLock,
         frameCount, backgroundUploads, placedWithoutPlane, reasonCounts, confidenceCounts, poseAdjustments,
         largestMetricStepCm: round(largestMetricStep * 100, 1),
         largestPlacedMetricStep: placedMetricStep,
