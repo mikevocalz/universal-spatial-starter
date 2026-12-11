@@ -1,16 +1,19 @@
 import {
   PoseConfidence, TrackingReason, ViroArSession, ViroLightType, ViroModelFormat, ViroTrackingState,
-  type ArHitResult, type ArPlaneAnchor, type ViroWebRenderer,
+  type ArPlaneAnchor, type ViroWebRenderer,
 } from '@reactvision/viro-web-renderer';
 import { planeHitResult } from '@reactvision/react-viro/dist/components/Web/viroHitTest';
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { viroReadableGlb } from '../glbDequantize';
-import { hasMetricRoomPose, nearbyFloorHit, projectOntoPlane, roomAimPoint, roomModelScale, type RoomDimensions } from './room-placement';
+import {
+  createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, nearbyFloorHit, projectOntoPlane,
+  ROOM_POSE_MAX_AGE_MS, roomAimPixels, roomModelScale, type PlacedTracking, type RoomAimPoint, type RoomDimensions, type RoomPose,
+} from './room-placement';
 
-export type RoomAim = 'scanning' | 'ready' | 'placed';
+export type RoomAim = 'scanning' | 'ready' | 'placed' | 'paused';
 
-export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim) => void, dimensions?: RoomDimensions | null) {
+export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim, point: RoomAimPoint) => void, dimensions?: RoomDimensions | null) {
   const scene = renderer.scene;
   const anchor = scene.createNode();
   const piece = scene.createNode();
@@ -31,27 +34,41 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   scene.addLightToNode(scene.getRootNode(), key);
 
   const cancel = new AbortController();
-  let placed: ArHitResult | undefined;
+  let placed = false;
+  let visible = false;
+  let placedTracking: PlacedTracking = 'paused';
+  const tracking = createPlacedTracking();
   let measured = false;
-  let dim = false;
+  let lastMetricFrame = -Infinity;
+  const initialAim = defaultRoomAim(surface);
+  let aimPoint = initialAim;
   let hasTarget = false;
   let nextProbe = 0;
   let loaded = false;
   let failed = false;
   let planes: ArPlaneAnchor[] = [];
   const alignment = surface === 'floor' ? 'HorizontalUpward' : 'Vertical';
-  const tap = surface === 'floor' ? 'Floor found. Tap Place on floor or tap the spot you want.' : 'Wall found. Tap Place here or tap the spot you want.';
-  let trackingHint = 'Move slowly sideways while keeping the surface in view.';
+  const scan = `Point at the ${surface} and slide your phone slowly sideways.`;
+  let trackingHint = scan;
+  let pendingHint = scan;
+  let hintSince = 0;
+  function showPiece(next: boolean) {
+    if (visible === next) return;
+    visible = next;
+    scene.setNodeVisible(anchor, next);
+  }
   function showHint() {
     if (failed) return hint('The model could not load. Close XR and reopen it to try again.');
-    if (placed) return hint(measured ? '' : trackingHint);
+    if (placed) return hint(placedTracking === 'paused'
+      ? `Placement paused. Point back at the ${surface} where you placed it.`
+      : surface === 'floor' ? 'Walk slowly around the piece to see it from another angle.' : 'Tap another spot to move the piece.');
     if (!measured) return hint(trackingHint);
     if (!loaded) return hint('Loading your piece…');
-    hint(hasTarget ? tap : dim ? `Aim at a visible edge or pattern on the ${surface} and move slowly sideways.`
-      : `Point the dot at the ${surface} nearby and move slowly sideways.`);
+    hint(hasTarget ? `Tap Place ${surface === 'floor' ? 'on floor' : 'here'} to use the marked spot.` : trackingHint);
   }
   function target(x: number, y: number, w: number, h: number) {
-    if (!measured || !loaded || failed || ![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return;
+    if (!measured || performance.now() - lastMetricFrame > ROOM_POSE_MAX_AGE_MS || !loaded || failed
+      || ![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0 || x < 0 || y < 0 || x > w || y > h) return;
     for (const hit of session.hitTest(x, y, w, h)) {
       if (!Number.isFinite(hit.distance) || hit.distance < 0.15 || hit.distance > 12 || hit.kind === 'featurePoint') continue;
       const plane = planes.find(p => p.id === hit.anchorId &&
@@ -61,71 +78,83 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     }
   }
   function probe() {
-    if (placed) { aim('placed'); return; }
     const [w, h] = viewport();
-    hasTarget = !!target(...roomAimPoint(w, h, surface), w, h);
-    aim(hasTarget ? 'ready' : 'scanning');
+    const found = findRoomAim(surface, aimPoint, point => !!target(...roomAimPixels(w, h, point), w, h));
+    hasTarget = !!found;
+    aimPoint = found ?? initialAim;
+    aim(hasTarget ? 'ready' : 'scanning', aimPoint);
     showHint();
   }
   const session = new ViroArSession({
-    sceneApi: scene, slamBaseUrl: '/viro/slam/', detectPlanes: true, hideContentWhenLost: true,
+    // Viro's status arrives before it injects the matching pose and publishes
+    // planes. Own visibility here so the placement and HUD agree on dropouts.
+    sceneApi: scene, slamBaseUrl: '/viro/slam/', detectPlanes: true, hideContentWhenLost: false,
     onStatus(state, _quality, detail) {
       if (cancel.signal.aborted) return;
-      const reason = detail?.reason;
-      const next = hasMetricRoomPose(state === ViroTrackingState.Normal ? 'normal'
+      const pose: RoomPose = hasMetricRoomPose(state === ViroTrackingState.Normal ? 'normal'
         : state === ViroTrackingState.Limited ? 'limited' : 'unavailable',
-      !detail ? 'legacy' : detail.confidence === PoseConfidence.Full ? 'full' : 'partial');
-      const nextDim = reason === TrackingReason.InsufficientLight;
-      const message = nextDim ? `The camera needs more detail. Aim at a patterned ${surface} or switch on a nearby lamp.`
-        : reason === TrackingReason.NoGravity ? 'Hold the phone steady so the motion sensors can initialize.'
-        : reason === TrackingReason.InsufficientFeatures ? 'Aim at a textured area near the placement surface.'
-        : placed ? 'Bring the original surface back into view.' : 'Move slowly sideways while keeping the surface in view.';
-      const changed = measured !== next || dim !== nextDim || message !== trackingHint;
-      if (placed && measured !== next) scene.setNodeVisible(anchor, loaded && next);
-      if (dim !== nextDim) {
-        scene.setLightIntensity(ambient, nextDim ? 520 : 350);
-        scene.setLightIntensity(key, nextDim ? 650 : 800);
+        !detail ? 'unknown' : detail.confidence === PoseConfidence.Full ? 'full' : 'partial')
+        ? 'metric'
+        : detail?.confidence === PoseConfidence.PositionNoScale ? 'unscaled' : 'held';
+      const now = performance.now();
+      const changed = measured !== (pose === 'metric');
+      measured = pose === 'metric';
+      if (measured) lastMetricFrame = now;
+      if (placed) {
+        const next = tracking.update(pose, now);
+        if (placedTracking !== next) {
+          placedTracking = next;
+          showPiece(loaded && next !== 'paused');
+          aim(next === 'paused' ? 'paused' : 'placed', aimPoint);
+          showHint();
+        }
+        return;
       }
-      measured = next;
-      dim = nextDim;
-      trackingHint = message;
-      if (changed || (!placed && performance.now() >= nextProbe)) {
-        nextProbe = performance.now() + 100;
-        if (placed) showHint();
-        else probe();
-      }
+      const reason = detail?.reason;
+      const message = reason === TrackingReason.InsufficientLight ? 'Turn on a nearby light, then scan again.'
+        : reason === TrackingReason.NoGravity ? 'Hold your phone steady for a moment.'
+        : reason === TrackingReason.InsufficientFeatures ? `Scan the ${surface} near an edge or pattern.`
+        : reason === TrackingReason.ExcessiveMotion ? `Slow down and keep the ${surface} in view.` : scan;
+      if (pendingHint !== message) { pendingHint = message; hintSince = now; }
+      if (now - hintSince >= 400) trackingHint = pendingHint;
+      if (!changed && now < nextProbe) return;
+      nextProbe = now + 100;
+      queueMicrotask(() => {
+        if (!cancel.signal.aborted && !placed) probe();
+      });
     },
     onAnchorsUpdated(next) {
       if (cancel.signal.aborted) return;
+      if (!planes.length && next.length) nextProbe = 0;
       planes = next;
-      // Plane IDs and extents can change during refinement. A committed point
-      // is already in world space and moves only on another shopper tap.
-      probe();
     },
   });
 
   let cameraReady = false;
-  let sourceUrl: string | undefined;
+  let download: Promise<Uint8Array | undefined> | undefined;
   let loading = false;
   async function loadPiece() {
-    if (!cameraReady || !sourceUrl || loading || cancel.signal.aborted) return;
+    if (!cameraReady || !download || loading || cancel.signal.aborted) return;
     loading = true;
     try {
-      const response = await fetch(sourceUrl, { signal: cancel.signal });
-      if (!response.ok) throw new Error('Model unavailable');
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const bytes = await download;
       if (cancel.signal.aborted) return;
+      if (!bytes) throw new Error('Model unavailable');
       loaded = await renderer.loadModel(piece, viroReadableGlb(bytes), ViroModelFormat.GLB);
       if (cancel.signal.aborted) return;
       if (!loaded) throw new Error('Model unavailable');
       if (model.morph) scene.setMorphTargetWeight(piece, model.morph, 1);
-      scene.setNodeVisible(anchor, !!placed && measured);
     } catch { if (!cancel.signal.aborted) failed = true; }
     if (!cancel.signal.aborted) probe();
   }
   return {
     setModelUrl(url: string) {
-      sourceUrl = url;
+      if (download || cancel.signal.aborted) return;
+      // Fetch while camera permissions and tinyvio are starting. Upload to
+      // the renderer only once AR is initialized.
+      download = fetch(url, { signal: cancel.signal })
+        .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : undefined)
+        .catch(() => undefined);
       void loadPiece();
     },
     async start() {
@@ -136,24 +165,27 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       showHint();
     },
     place(x: number, y: number, w: number, h: number) {
-      if (surface === 'floor' && placed) return;
+      if (placed && (surface === 'floor' || placedTracking !== 'live')) return;
       const candidate = target(x, y, w, h);
       if (!candidate) {
         if (measured && loaded && !failed) hint(`Aim at a detected patch of ${surface}, then tap it.`);
         return;
       }
-      placed = candidate.hit;
-      scene.setNodePosition(anchor, ...projectOntoPlane(placed.position, candidate.plane.center, candidate.plane.normal));
+      placed = true;
+      placedTracking = 'live';
+      tracking.placed(lastMetricFrame);
+      scene.setNodePosition(anchor, ...projectOntoPlane(candidate.hit.position, candidate.plane.center, candidate.plane.normal));
       if (surface === 'floor') scene.setNodeRotation(anchor, 0, 0, 0);
       else scene.setNodeRotation(anchor, ...candidate.plane.rotation);
-      scene.setNodeVisible(anchor, loaded);
-      aim('placed');
+      showPiece(true);
+      aim('placed', aimPoint);
       showHint();
     },
     placeAgain() {
       if (!placed) return;
-      placed = undefined;
-      scene.setNodeVisible(anchor, false);
+      placed = false;
+      aimPoint = initialAim;
+      showPiece(false);
       probe();
     },
     stop() {

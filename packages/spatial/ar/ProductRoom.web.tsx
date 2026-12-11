@@ -9,7 +9,7 @@ import { View, Text } from '@acme/ui/tw';
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { createRoomSession, type RoomAim } from './web-room-session';
-import { FLOOR_AIM_FRACTION, roomAimPoint, type RoomDimensions } from './room-placement';
+import { defaultRoomAim, roomAimPixels, type RoomDimensions } from './room-placement';
 
 const rendererOptions = { assetBaseUrl: '/viro/orbit-1.4.0/wasm/' };
 const approvedKey = 'atelier.xr.started';
@@ -37,15 +37,15 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
     assetUrl.current = readyUrl;
     if (readyUrl) room.current?.setModelUrl(readyUrl);
   }, [readyUrl]);
-  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim }));
-  const { phase, message, aim } = useStore(ui, state => state);
+  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim, point: defaultRoomAim(surface) }));
+  const { phase, message, aim, point } = useStore(ui, state => state);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let closed = false;
     let pending: Promise<void> | undefined;
     let resize: ResizeObserver | undefined;
-    ui.setState({ phase: 'idle', message: '', aim: 'scanning' as RoomAim });
+    ui.setState({ phase: 'idle', message: '', aim: 'scanning', point: defaultRoomAim(surface) });
     let acquired = false;
     const hint = (text: string) => {
       if (!closed && ui.getState().message !== text) ui.setState({ message: text });
@@ -67,7 +67,9 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
             const { width, height } = canvas.getBoundingClientRect();
             return [width, height];
           },
-          value => { if (!closed && ui.getState().aim !== value) ui.setState({ aim: value }); }, declared);
+          (value, point) => {
+            if (!closed && (ui.getState().aim !== value || ui.getState().point !== point)) ui.setState({ aim: value, point });
+          }, declared);
         room.current = active;
         if (assetUrl.current) active.setModelUrl(assetUrl.current);
         hint('Opening camera…');
@@ -111,22 +113,21 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
         const box = event.currentTarget.getBoundingClientRect();
         room.current?.place(event.clientX - box.left, event.clientY - box.top, box.width, box.height);
       }} />
-      {phase === 'running' && aim !== 'placed' ? <View pointerEvents="none" aria-hidden
-        className="absolute inset-x-0 -translate-y-1/2 items-center"
-        style={{ top: surface === 'floor' ? `${FLOOR_AIM_FRACTION * 100}%` : '50%' }}>
+      {phase === 'running' && (aim === 'scanning' || aim === 'ready') ? <View pointerEvents="none" aria-hidden
+        className="absolute -translate-x-1/2 -translate-y-1/2"
+        style={{ top: `${point[1] * 100}%`, left: `${point[0] * 100}%` }}>
         <View className={`h-6 w-6 rounded-full border-2 ${aim === 'ready' ? 'border-white bg-accent' : 'border-white bg-black/30'}`} />
       </View> : null}
       <View className="absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] items-center gap-2" pointerEvents="box-none">
-        {message ? <Text accessibilityLiveRegion="polite" className="rounded-card bg-surface-raised px-4 py-2 text-center font-sans text-base text-text">{message}</Text> : null}
+        {message ? <Text accessibilityLiveRegion="polite" className="max-w-sm rounded-card bg-surface-raised px-4 py-2 text-center font-sans text-base text-text">{message}</Text> : null}
         {phase === 'running' && aim === 'ready' ? <Button title={surface === 'floor' ? 'Place on floor' : 'Place here'} onPress={() => {
           const canvas = canvasRef.current;
           if (canvas) {
             const { width, height } = canvas.getBoundingClientRect();
-            room.current?.place(...roomAimPoint(width, height, surface), width, height);
+            room.current?.place(...roomAimPixels(width, height, point), width, height);
           }
         }} /> : null}
-        {phase === 'running' && aim === 'placed' && !message ? <Text className="rounded-card bg-surface-raised px-4 py-2 text-text">{surface === 'floor' ? 'Walk around to see the piece from different angles.' : 'Tap another spot to move the piece.'}</Text> : null}
-        {phase === 'running' && aim === 'placed' && surface === 'floor' && !message ? <Button title="Place again" onPress={() => room.current?.placeAgain()} /> : null}
+        {phase === 'running' && (aim === 'placed' || aim === 'paused') ? <Button title="Place again" onPress={() => room.current?.placeAgain()} /> : null}
         {phase === 'idle' ? <View><Button title="Start camera" onPress={() => launch.current?.()} /></View> : null}
       </View>
     </View>

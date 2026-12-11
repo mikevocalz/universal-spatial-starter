@@ -3,16 +3,71 @@ type Point = [number, number, number];
 export type RoomDimensions = Readonly<{ width: number; height: number; depth: number }>;
 
 export const FLOOR_AIM_FRACTION = 0.68;
+export type RoomAimPoint = readonly [number, number];
+const FLOOR_AIMS: readonly RoomAimPoint[] = [
+  [0.5, FLOOR_AIM_FRACTION], [0.5, 0.78], [0.38, 0.73], [0.62, 0.73],
+  [0.5, 0.58], [0.38, 0.63], [0.62, 0.63],
+];
+const WALL_AIM: RoomAimPoint = [0.5, 0.5];
 
-/** In portrait, the centre ray often points at the wall or far side of the room. */
-export function roomAimPoint(width: number, height: number, surface: 'floor' | 'wall'): [number, number] {
-  return [width / 2, height * (surface === 'floor' ? FLOOR_AIM_FRACTION : 0.5)];
+export function defaultRoomAim(surface: 'floor' | 'wall'): RoomAimPoint {
+  return surface === 'floor' ? FLOOR_AIMS[0]! : WALL_AIM;
+}
+
+export function roomAimPixels(width: number, height: number, point: RoomAimPoint): [number, number] {
+  return [width * point[0], height * point[1]];
+}
+
+/** Try the shown target first, then look for a small visible patch around it.
+ * The caller draws exactly the selected point and validates it again on tap. */
+export function findRoomAim(surface: 'floor' | 'wall', current: RoomAimPoint, hasSurface: (point: RoomAimPoint) => boolean) {
+  if (hasSurface(current)) return current;
+  if (surface === 'floor') return FLOOR_AIMS.find(point => point !== current && hasSurface(point));
 }
 
 /** A light or low-feature warning can make Viro report Limited with full
  * metric confidence. Never place from a rotation-only or unscaled pose. */
-export function hasMetricRoomPose(state: 'normal' | 'limited' | 'unavailable', confidence: 'full' | 'partial' | 'legacy') {
-  return state !== 'unavailable' && (confidence === 'full' || (confidence === 'legacy' && state === 'normal'));
+export function hasMetricRoomPose(state: 'normal' | 'limited' | 'unavailable', confidence: 'full' | 'partial' | 'unknown') {
+  return state !== 'unavailable' && confidence === 'full';
+}
+
+export const ROOM_POSE_MAX_AGE_MS = 250;
+const ROOM_HOLD_MS = 300;
+const ROOM_RECOVERY_MS = 220;
+export type RoomPose = 'metric' | 'held' | 'unscaled';
+export type PlacedTracking = 'live' | 'holding' | 'paused';
+
+/** Viro holds position on rotation-only frames. Keep the anchor visible
+ * through a brief hold, but never display a pose in an unscaled world. */
+export function createPlacedTracking() {
+  let phase: PlacedTracking = 'paused';
+  let lastMetric = -Infinity;
+  let recoveryStart: number | undefined;
+  return {
+    placed(now: number) {
+      phase = 'live';
+      lastMetric = now;
+      recoveryStart = undefined;
+    },
+    update(pose: RoomPose, now: number): PlacedTracking {
+      if (pose === 'metric') {
+        // Silence (a suspended tab or camera) also breaks recovery continuity.
+        if (now - lastMetric > ROOM_HOLD_MS) {
+          phase = 'paused';
+          recoveryStart = undefined;
+        }
+        lastMetric = now;
+        if (phase !== 'paused') return phase = 'live';
+        recoveryStart ??= now;
+        if (now - recoveryStart >= ROOM_RECOVERY_MS) return phase = 'live';
+      } else {
+        recoveryStart = undefined;
+        phase = pose === 'unscaled' || phase === 'paused' || now - lastMetric >= ROOM_HOLD_MS
+          ? 'paused' : 'holding';
+      }
+      return phase;
+    },
+  };
 }
 
 /** Do not count a distant ray through the room, or a nearly eye-level surface,
