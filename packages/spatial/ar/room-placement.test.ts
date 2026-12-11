@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, nearbyFloorHit, projectOntoPlane, roomAimPixels, roomModelScale } from './room-placement.ts';
+import { createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, matchesPlacedSurface, nearbyFloorHit, projectOntoPlane, roomAimPixels, roomModelScale, roomRenderSize } from './room-placement.ts';
 
 test('expanding a detected floor does not move the chair sideways', () => {
   assert.deepEqual(projectOntoPlane([1, 0, -3], [4, 0.02, -7], [0, 1, 0]), [1, 0.02, -3]);
@@ -14,6 +14,12 @@ test('the guide aims below the horizon for floor placement but stays centered fo
   assert.deepEqual(roomAimPixels(390, 800, defaultRoomAim('floor')), [195, 544]);
   assert.deepEqual(roomAimPixels(390, 800, defaultRoomAim('wall')), [195, 400]);
   assert.deepEqual(roomAimPixels(1440, 900, defaultRoomAim('floor')), [720, 612]);
+});
+
+test('room XR caps the drawing buffer while keeping the same viewport proportions', () => {
+  assert.deepEqual(roomRenderSize(390, 800, 3), { width: 585, height: 1200 });
+  assert.deepEqual(roomRenderSize(1440, 900, 1), { width: 1440, height: 900 });
+  assert.deepEqual(roomRenderSize(0, 0, 2), { width: 1, height: 1 });
 });
 
 test('floor placement finds a nearby patch without waiting for the default ray', () => {
@@ -56,15 +62,33 @@ test('sustained loss pauses placement and isolated good frames do not show it', 
   assert.equal(tracking.update('metric', 1610), 'live');
 });
 
-test('unscaled positions hide immediately and camera silence resets recovery', () => {
+test('unsafe poses hide immediately and camera silence resets recovery', () => {
   const tracking = createPlacedTracking();
   tracking.placed(1000);
-  assert.equal(tracking.update('unscaled', 1010), 'paused');
+  assert.equal(tracking.update('unsafe', 1010), 'paused');
   assert.equal(tracking.update('metric', 1030), 'paused');
   assert.equal(tracking.update('metric', 1410), 'paused');
   assert.equal(tracking.update('metric', 1530), 'paused');
   assert.equal(tracking.update('metric', 1630), 'live');
   assert.equal(tracking.update('metric', 2000), 'paused');
+});
+
+test('recovery waits for a compatible original surface as well as metric camera poses', () => {
+  const tracking = createPlacedTracking();
+  tracking.placed(1000);
+  assert.equal(tracking.update('unsafe', 1050), 'paused');
+  assert.equal(tracking.update('metric', 1070, () => false), 'paused');
+  assert.equal(tracking.update('metric', 1310, () => false), 'paused');
+  assert.equal(tracking.update('metric', 1320, () => true), 'paused');
+  assert.equal(tracking.update('metric', 1480, () => false), 'paused');
+  assert.equal(tracking.update('metric', 1500, () => true), 'paused');
+  assert.equal(tracking.update('metric', 1720, () => true), 'live');
+});
+
+test('surface refinement can extend the floor but cannot recover against a shifted or tilted plane', () => {
+  assert.equal(matchesPlacedSurface([1, 0, -2], [0, 1, 0], [3, 0.04, -4], [0, 1, 0]), true);
+  assert.equal(matchesPlacedSurface([1, 0, -2], [0, 1, 0], [3, 0.2, -4], [0, 1, 0]), false);
+  assert.equal(matchesPlacedSurface([1, 0, -2], [0, 1, 0], [1, 0, -2], [0, 0, 1]), false);
 });
 
 test('the floor target excludes distant, upright, overhead and nearly eye-level surfaces', () => {
