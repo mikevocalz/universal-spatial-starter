@@ -1,0 +1,89 @@
+diff --git a/dist/arSession.d.ts b/dist/arSession.d.ts
+index 0156599220488c7213907ebbf0f8e43d34ce4c70..ce6083e10c3b0614cd2f110c0624f092d2f35c3b 100644
+--- a/dist/arSession.d.ts
++++ b/dist/arSession.d.ts
+@@ -306,6 +306,8 @@ export interface ViroArSessionOptions {
+     showCameraBackground?: boolean;
+     /** Detect planes and surface them via onAnchorsUpdated. Default false. */
+     detectPlanes?: boolean;
++    /** Track at decoded camera-frame cadence where supported. Default false. */
++    preferVideoFrameCallbacks?: boolean;
+     /**
+      * Render the scene even while tracking is Limited/Unavailable (forces Normal
+      * into the renderer). For desktop dev/preview where there's no IMU, so the
+diff --git a/dist/arSession.js b/dist/arSession.js
+index 2abce50d44879c44386cf25b88b63807bf60e8de..e4f42c680e9091aa34c367c73604e5c315a1d56a 100644
+--- a/dist/arSession.js
++++ b/dist/arSession.js
+@@ -348,6 +348,8 @@ export class ViroArSession {
+         // frame decides. A frame being read keeps the next one from starting.
+         this.lumaFrames = null;
+         this.frameBusy = false;
++        this.videoFrameId = undefined;
++        this.videoFrameWatchdog = undefined;
+         this.lumaCopy = null;
+         this.poseFilter = null;
+         // Debounced state handed to onStatus; see STATUS_DEBOUNCE_FRAMES.
+@@ -481,7 +483,7 @@ export class ViroArSession {
+             this.lostFrames = 0;
+             this.startImu();
+             this.running = true;
+-            this.loop();
++            this.startLiveFrameLoop(video);
+         }
+         catch (err) {
+             const error = err instanceof Error ? err : new Error(String(err));
+@@ -490,9 +492,53 @@ export class ViroArSession {
+             throw error;
+         }
+     }
++    /** Track decoded frames, not repeated copies of a camera frame at display
++     * cadence. The hidden capture video may not publish compositor callbacks
++     * on some builds, so fall back to the existing rAF path if they stall. */
++    startLiveFrameLoop(video) {
++        if (!this.opts.preferVideoFrameCallbacks || typeof video.requestVideoFrameCallback !== "function" ||
++            typeof video.cancelVideoFrameCallback !== "function") {
++            this.loop();
++            return;
++        }
++        const stallMs = 350;
++        let lastFrame = performance.now();
++        const onVideoFrame = () => {
++            this.videoFrameId = undefined;
++            if (!this.running || this.video !== video)
++                return;
++            lastFrame = performance.now();
++            this.videoFrameId = video.requestVideoFrameCallback(onVideoFrame);
++            this.processFrame();
++        };
++        const watch = () => {
++            this.videoFrameWatchdog = undefined;
++            if (!this.running || this.video !== video)
++                return;
++            if (document.visibilityState !== "hidden" && performance.now() - lastFrame >= stallMs) {
++                this.cancelVideoFrameLoop();
++                this.loop();
++                return;
++            }
++            this.videoFrameWatchdog = setTimeout(watch, stallMs);
++        };
++        this.videoFrameId = video.requestVideoFrameCallback(onVideoFrame);
++        this.videoFrameWatchdog = setTimeout(watch, stallMs);
++    }
++    cancelVideoFrameLoop() {
++        if (this.videoFrameId !== undefined) {
++            this.video?.cancelVideoFrameCallback(this.videoFrameId);
++            this.videoFrameId = undefined;
++        }
++        if (this.videoFrameWatchdog !== undefined) {
++            clearTimeout(this.videoFrameWatchdog);
++            this.videoFrameWatchdog = undefined;
++        }
++    }
+     /** Stops capture, releases the camera, and tears down the tracker. */
+     stop() {
+         this.running = false;
++        this.cancelVideoFrameLoop();
+         this.setContentHidden(false);
+         this.lostFrames = 0;
+         if (this.rafId) {

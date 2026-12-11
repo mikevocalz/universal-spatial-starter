@@ -18,6 +18,16 @@ export function roomAimPixels(width: number, height: number, point: RoomAimPoint
   return [width * point[0], height * point[1]];
 }
 
+/** The live camera and WASM tracker share the phone's frame budget. Keep the
+ * canvas sharp without shading nine pixels for every CSS pixel on a 3x phone. */
+export function roomRenderSize(width: number, height: number, devicePixelRatio: number) {
+  const dpr = Math.min(1.5, Math.max(1, devicePixelRatio || 1));
+  return {
+    width: Math.max(1, Math.round(width * dpr)),
+    height: Math.max(1, Math.round(height * dpr)),
+  };
+}
+
 /** Try the shown target first, then look for a small visible patch around it.
  * The caller draws exactly the selected point and validates it again on tap. */
 export function findRoomAim(surface: 'floor' | 'wall', current: RoomAimPoint, hasSurface: (point: RoomAimPoint) => boolean) {
@@ -34,7 +44,7 @@ export function hasMetricRoomPose(state: 'normal' | 'limited' | 'unavailable', c
 export const ROOM_POSE_MAX_AGE_MS = 250;
 const ROOM_HOLD_MS = 300;
 const ROOM_RECOVERY_MS = 220;
-export type RoomPose = 'metric' | 'held' | 'unscaled';
+export type RoomPose = 'metric' | 'held' | 'unsafe';
 export type PlacedTracking = 'live' | 'holding' | 'paused';
 
 /** Viro holds position on rotation-only frames. Keep the anchor visible
@@ -49,7 +59,7 @@ export function createPlacedTracking() {
       lastMetric = now;
       recoveryStart = undefined;
     },
-    update(pose: RoomPose, now: number): PlacedTracking {
+    update(pose: RoomPose, now: number, canRecover: () => boolean = () => true): PlacedTracking {
       if (pose === 'metric') {
         // Silence (a suspended tab or camera) also breaks recovery continuity.
         if (now - lastMetric > ROOM_HOLD_MS) {
@@ -58,16 +68,28 @@ export function createPlacedTracking() {
         }
         lastMetric = now;
         if (phase !== 'paused') return phase = 'live';
+        if (!canRecover()) {
+          recoveryStart = undefined;
+          return phase;
+        }
         recoveryStart ??= now;
         if (now - recoveryStart >= ROOM_RECOVERY_MS) return phase = 'live';
       } else {
         recoveryStart = undefined;
-        phase = pose === 'unscaled' || phase === 'paused' || now - lastMetric >= ROOM_HOLD_MS
+        phase = pose === 'unsafe' || phase === 'paused' || now - lastMetric >= ROOM_HOLD_MS
           ? 'paused' : 'holding';
       }
       return phase;
     },
   };
+}
+
+/** Proximity to the original plane is a recovery check, not a new placement.
+ * A plane may grow or move its center in-plane without moving the furniture. */
+export function matchesPlacedSurface(position: Point, oldNormal: Point, center: Point, normal: Point) {
+  const alignment = oldNormal[0] * normal[0] + oldNormal[1] * normal[1] + oldNormal[2] * normal[2];
+  const gap = Math.abs((position[0] - center[0]) * normal[0] + (position[1] - center[1]) * normal[1] + (position[2] - center[2]) * normal[2]);
+  return alignment >= 0.98 && gap <= 0.08;
 }
 
 /** Do not count a distant ray through the room, or a nearly eye-level surface,

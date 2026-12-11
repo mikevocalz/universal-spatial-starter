@@ -9,7 +9,7 @@ import { View, Text } from '@acme/ui/tw';
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { createRoomSession, type RoomAim } from './web-room-session';
-import { defaultRoomAim, roomAimPixels, type RoomDimensions } from './room-placement';
+import { defaultRoomAim, roomAimPixels, roomRenderSize, type RoomDimensions } from './room-placement';
 
 const rendererOptions = { assetBaseUrl: '/viro/orbit-1.4.0/wasm/' };
 const approvedKey = 'atelier.xr.started';
@@ -56,11 +56,19 @@ export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }
         if (!(await ensureMotionAccess())) throw new Error('Tap Start camera to enable motion tracking.');
         if (closed) return;
         acquired = true;
-        const renderer = await acquireViroWebRenderer(canvas, rendererOptions);
+        const backingSize = () => {
+          const { width, height } = canvas.getBoundingClientRect();
+          return roomRenderSize(width, height, window.devicePixelRatio);
+        };
+        const renderer = await acquireViroWebRenderer(canvas, { ...rendererOptions, ...backingSize() });
         if (closed) return;
-        resize = new ResizeObserver(() => renderer.resize());
+        const resizeRenderer = () => {
+          const { width, height } = backingSize();
+          if (canvas.width !== width || canvas.height !== height) renderer.resize(width, height);
+        };
+        resize = new ResizeObserver(resizeRenderer);
         resize.observe(canvas);
-        renderer.resize();
+        resizeRenderer();
         const [url, morph, scale, position, rotation, boundsMm, declared] = JSON.parse(modelSpec) as [string, string | null, number, ProductModelSource['position'], ProductModelSource['rotation'], RoomDimensions | null, RoomDimensions | null];
         const active = createRoomSession(renderer, { url, morph: morph ?? undefined, scale, position, rotation, boundsMm: boundsMm ?? undefined }, surface, hint,
           () => {
