@@ -7,6 +7,7 @@ import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { viroReadableGlb } from '../glbDequantize';
 import { createRoomTrackingReport } from './room-tracking-report';
+import { createRoomPoseContinuity, type RoomPoseAdjustment } from './room-pose-continuity';
 import {
   createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, matchesPlacedSurface, nearbyFloorHit, projectOntoPlane,
   ROOM_POSE_MAX_AGE_MS, roomAimPixels, roomModelScale, type PlacedTracking, type RoomAimPoint, type RoomDimensions, type RoomPose,
@@ -17,6 +18,7 @@ export type RoomAim = 'scanning' | 'ready' | 'placed' | 'paused';
 export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim, point: RoomAimPoint) => void, dimensions?: RoomDimensions | null, diagnostics = false) {
   const scene = renderer.scene;
   const report = diagnostics ? createRoomTrackingReport(performance.now()) : undefined;
+  const continuity = surface === 'floor' ? createRoomPoseContinuity() : undefined;
   const anchor = scene.createNode();
   const piece = scene.createNode();
   scene.setNodeVisible(anchor, false);
@@ -42,6 +44,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   const tracking = createPlacedTracking();
   let measured = false;
   let lastMetricFrame = -Infinity;
+  let adjustment: RoomPoseAdjustment = 'pass';
   const initialAim = defaultRoomAim(surface);
   let aimPoint = initialAim;
   let hasTarget = false;
@@ -91,19 +94,34 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     if (!placed) return false;
     const original = placed;
     const current = planes.find(plane => plane.id === original.plane.id);
-    return !!current && matchesPlacedSurface(original.position, original.plane.normal, current.center, current.normal)
-      && planeHitResult(current, original.position, 0).type === 'ExistingPlaneUsingExtent';
+    const trackerPoint = continuity?.toTracker(original.position) ?? original.position;
+    const position: [number, number, number] = [...trackerPoint];
+    return !!current && matchesPlacedSurface(position, original.plane.normal, current.center, current.normal)
+      && planeHitResult(current, position, 0).type === 'ExistingPlaneUsingExtent';
   }
-  // Only the test viewer observes these calls. Keep the original renderer
-  // and source texture unchanged, and never copy or record the camera image.
-  const sceneApi = report ? new Proxy(scene, {
+  // Correct only the camera translation supplied to the renderer. Viro's
+  // own hit tests and plane estimates stay in the tracker's coordinates.
+  const sceneApi = continuity || report ? new Proxy(scene, {
     get(target, prop) {
-      if (prop === 'arSetCameraIntrinsics') return (...args: Parameters<typeof scene.arSetCameraIntrinsics>) => {
+      if (prop === 'arSetPose' && continuity) return (...args: Parameters<typeof scene.arSetPose>) => {
+        const [qx, qy, qz, qw, x, y, z, state] = args;
+        if (!placed || state !== ViroTrackingState.Normal) return target.arSetPose(...args);
+        if (!measured) {
+          // The renderer's Normal can be a position with no metric scale.
+          // Keep the previous translation until the next measured pose.
+          return target.arSetPose(qx, qy, qz, qw, x, y, z, ViroTrackingState.Limited);
+        }
+        const next = continuity.sample([x, y, z], lastMetricFrame);
+        adjustment = next.adjustment;
+        report?.poseAdjustment(adjustment);
+        return target.arSetPose(qx, qy, qz, qw, ...next.point, state);
+      };
+      if (prop === 'arSetCameraIntrinsics' && report) return (...args: Parameters<typeof scene.arSetCameraIntrinsics>) => {
         const applied = target.arSetCameraIntrinsics(...args);
         report.cameraIntrinsics(args[0], args[1], args[4], args[5], applied);
         return applied;
       };
-      if (prop === 'updateTextureFromSource') return (...args: Parameters<typeof scene.updateTextureFromSource>) => {
+      if (prop === 'updateTextureFromSource' && report) return (...args: Parameters<typeof scene.updateTextureFromSource>) => {
         const uploaded = target.updateTextureFromSource(...args);
         if (uploaded) report.background(performance.now());
         return uploaded;
@@ -124,6 +142,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
         ? 'metric'
         : detail?.confidence === PoseConfidence.PositionNoScale || detail?.reason === TrackingReason.ExcessiveMotion ? 'unsafe' : 'held';
       const now = performance.now();
+      adjustment = 'pass';
       const changed = measured !== (pose === 'metric');
       measured = pose === 'metric';
       if (measured) lastMetricFrame = now;
@@ -137,7 +156,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
         const placement = placed;
         queueMicrotask(() => {
           if (cancel.signal.aborted || placed !== placement) return;
-          const next = tracking.update(pose, now, canRecoverPlacement);
+          const next = tracking.update(adjustment === 'uncertain' ? 'unsafe' : adjustment === 'hold' ? 'held' : pose, now, canRecoverPlacement);
           if (placedTracking !== next) {
             placedTracking = next;
             showPiece(loaded && next !== 'paused');
@@ -213,7 +232,10 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
         if (measured && loaded && !failed) hint(`Aim at a detected patch of ${surface}, then tap it.`);
         return;
       }
-      const position = projectOntoPlane(candidate.hit.position, candidate.plane.center, candidate.plane.normal);
+      const hitPosition = projectOntoPlane(candidate.hit.position, candidate.plane.center, candidate.plane.normal);
+      continuity?.reset();
+      continuity?.sample(session.cameraPose.position, lastMetricFrame);
+      const position: [number, number, number] = [...(continuity?.toRender(hitPosition) ?? hitPosition)];
       placed = { plane: candidate.plane, position };
       placedTracking = 'live';
       tracking.placed(lastMetricFrame);
@@ -229,6 +251,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       placed = undefined;
       aimPoint = initialAim;
       showPiece(false);
+      continuity?.reset();
       probe();
     },
     stop() {

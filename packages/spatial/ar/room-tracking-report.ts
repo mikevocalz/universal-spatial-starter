@@ -1,3 +1,5 @@
+import type { RoomPoseAdjustment } from './room-pose-continuity';
+
 type Frame = Readonly<{
   state: string;
   confidence: string;
@@ -24,11 +26,17 @@ export function createRoomTrackingReport(start: number) {
   let longestBackgroundGap = 0;
   let placedWithoutPlane = 0;
   let largestMetricStep = 0;
+  let placedMetricStep: { cm: number | null; atMs: number | null; intervalMs: number | null } | undefined;
+  let largestPlacedMetricStep = 0;
   let intrinsics: { fx: number; fy: number; width: number; height: number; applied: boolean } | undefined;
   const reasonCounts: Record<string, number> = {};
   const confidenceCounts: Record<string, number> = {};
+  const poseAdjustments = { hold: 0, rebase: 0, uncertain: 0 };
   const transitions: unknown[] = [];
   return {
+    poseAdjustment(adjustment: RoomPoseAdjustment) {
+      if (adjustment !== 'pass') poseAdjustments[adjustment]++;
+    },
     cameraIntrinsics(fx: number, fy: number, width: number, height: number, applied: boolean) {
       intrinsics = { fx, fy, width, height, applied };
     },
@@ -47,7 +55,13 @@ export function createRoomTrackingReport(start: number) {
         longestPoseGap = Math.max(longestPoseGap, gap);
         if (frame.metric && last.frame.metric && gap > 0 && gap <= 200) {
           const step = Math.hypot(...frame.position.map((v, i) => v - last!.frame.position[i]!));
-          if (Number.isFinite(step)) largestMetricStep = Math.max(largestMetricStep, step);
+          if (Number.isFinite(step)) {
+            largestMetricStep = Math.max(largestMetricStep, step);
+            if (frame.placement !== 'scanning' && last.frame.placement !== 'scanning' && step > largestPlacedMetricStep) {
+              largestPlacedMetricStep = step;
+              placedMetricStep = { cm: round(step * 100, 1), atMs: round(time - start), intervalMs: round(gap) };
+            }
+          }
         }
       }
       if (!last || frame.state !== last.frame.state || frame.confidence !== last.frame.confidence
@@ -65,8 +79,9 @@ export function createRoomTrackingReport(start: number) {
       return JSON.stringify({
         report: 'Atelier Viro Web XR v1',
         durationMs: round(time - start), intrinsics, rendererAborted,
-        frameCount, backgroundUploads, placedWithoutPlane, reasonCounts, confidenceCounts,
+        frameCount, backgroundUploads, placedWithoutPlane, reasonCounts, confidenceCounts, poseAdjustments,
         largestMetricStepCm: round(largestMetricStep * 100, 1),
+        largestPlacedMetricStep: placedMetricStep,
         longestPoseGapMs: round(Math.max(longestPoseGap, last ? time - last.time : 0)),
         longestBackgroundGapMs: round(Math.max(longestBackgroundGap, lastBackground !== undefined ? time - lastBackground : 0)),
         transitions,

@@ -24,6 +24,7 @@ test('report distinguishes metric pose motion, lost planes, app visibility and c
   assert.equal(report.frameCount, 3);
   assert.equal(report.backgroundUploads, 3);
   assert.equal(report.largestMetricStepCm, 25);
+  assert.deepEqual(report.largestPlacedMetricStep, { cm: 25, atMs: 45, intervalMs: 35 });
   assert.equal(report.longestPoseGapMs, 300);
   assert.equal(report.longestBackgroundGapMs, 300);
   assert.equal(report.placedWithoutPlane, 1);

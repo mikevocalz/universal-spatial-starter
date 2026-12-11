@@ -49,7 +49,7 @@
   },
   "scripts": {
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test ar/room-placement.test.ts ar/room-tracking-report.test.ts ar/web-camera-frames.test.ts glbDequantize.test.ts",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test ar/room-placement.test.ts ar/room-pose-continuity.test.ts ar/room-tracking-report.test.ts ar/web-camera-frames.test.ts glbDequantize.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
