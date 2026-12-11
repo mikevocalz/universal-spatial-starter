@@ -52,3 +52,7 @@ apps/*/public/canvaskit/
 apps/*/public/viro/
 
 /apps/admin-vite/public/viro/
+
+# Playwright failure evidence (reviewed visual baselines stay in tooling/).
+/test-results/
+/playwright-report/

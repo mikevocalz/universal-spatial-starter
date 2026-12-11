@@ -4,6 +4,9 @@ on:
     paths:
       - .github/workflows/admin-upload-resume.yml
       - tooling/verify-admin-upload-resume.mjs
+      - tooling/admin-visual/**
+      - packages/ui/**
+      - packages/payload/src/admin/**
       - packages/payload/src/admin/SpatialModelUploadManager.tsx
       - packages/payload/src/models/**
   push:
@@ -11,6 +14,9 @@ on:
     paths:
       - .github/workflows/admin-upload-resume.yml
       - tooling/verify-admin-upload-resume.mjs
+      - tooling/admin-visual/**
+      - packages/ui/**
+      - packages/payload/src/admin/**
       - packages/payload/src/admin/SpatialModelUploadManager.tsx
       - packages/payload/src/models/**
 
@@ -61,6 +67,7 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           node tooling/verify-admin-upload-resume.mjs
+          pnpm exec playwright test --config tooling/admin-visual/playwright.config.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,4 +75,6 @@ jobs:
           path: |
             ${{ runner.temp }}/admin-upload-resume.log
             ${{ runner.temp }}/admin-upload-resume.png
+            test-results/admin-visual/
+            playwright-report/admin-visual/
           if-no-files-found: warn
