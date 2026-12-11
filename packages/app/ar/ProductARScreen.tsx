@@ -1,6 +1,6 @@
 'use client';
 import { useRouteFinish } from '../storefront/route-finish';
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, type ComponentProps } from 'react';
 import { H1, P, View } from '@acme/ui/tw';
 import { CloseRoom } from '../screens/CloseRoom';
 import { useRoomModel } from './use-room-model';
@@ -13,6 +13,18 @@ import { variantFor } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
 
 const Room = lazy(() => import('@acme/spatial/product-room').then((m) => ({ default: m.ProductRoom })));
+
+export function ProductARPreview({ handle, title, ...room }: Pick<ComponentProps<typeof Room>, 'model' | 'surface' | 'dimensions'> & { handle: string; title: string }) {
+  return (
+    <View className="relative h-dvh w-full overflow-hidden bg-surface-sunken">
+      <H1 className="sr-only">XR View · {title}</H1>
+      <Suspense fallback={<P role="status" className="m-auto font-sans text-text">Opening XR…</P>}>
+        <Room {...room} />
+      </Suspense>
+      <CloseRoom handle={handle} />
+    </View>
+  );
+}
 
 export function ProductARScreen({ handle, material }: { handle: string; material?: string }) {
   const routeFinish = useRouteFinish(material);
