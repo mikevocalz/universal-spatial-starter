@@ -115,6 +115,7 @@
     "./screens/crm/CustomerScreen": "./screens/crm/CustomerScreen.tsx",
     "./copy/crm": "./copy/crm.ts",
     "./copy/consultations": "./copy/consultations.ts",
+    "./copy/consultations-localized": "./copy/consultations-localized.ts",
     "./storefront/bag": "./storefront/bag.ts",
     "./storefront/copy/checkout": "./storefront/copy/checkout.ts",
     "./storefront/copy/orders": "./storefront/copy/orders.ts",
