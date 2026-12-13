@@ -6,10 +6,10 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 
 ## What you get
 
-- **Two apps, one set of screens.** `apps/mobile` (Expo SDK 58, React Native 0.88, Expo Router) and `apps/web` (Next.js 16, Turbopack, React Compiler) render the same screens from `@acme/app`. Route files are thin.
+- **Two apps, one set of screens.** `apps/mobile` (Expo SDK 59, React Native 0.89, Expo Router) and `apps/web` (Next.js 16, Turbopack, React Compiler) render the same screens from `@acme/app`. Route files are thin.
 - **Native navigation that adapts.** Native tabs on compact phones, a native rail on tablets and unfolded foldables, a drawer for everything else. One [navigation registry](packages/app/navigation/registry.ts) drives every surface, and `pnpm verify:routes` keeps it honest.
 - **Headsets as build variants.** Quest and PICO are Android flavors of the same app (`pnpm android:quest`, `pnpm android:pico`). visionOS is designed for in [PLATFORMS.md](docs/PLATFORMS.md) but has no build target yet.
-- **Spatial and motion.** Rive panels and stages, a Viro 3D scene (vendored SDK 58 fork), Skia, WebGPU and three.js surfaces, and [Kinetrell](https://github.com/mikevocalz/Kinetrell) motion recipes that run on native and web.
+- **Spatial and motion.** Rive panels and stages, a Viro 3D scene (vendored native fork), Skia, WebGPU and three.js surfaces, and [Kinetrell](https://github.com/mikevocalz/Kinetrell) motion recipes that run on native and web.
 - **Camera Lab.** VisionCamera 5 with on-device EfficientDet-Lite0 detection on every native target. The web build has no camera.
 - **A design system.** Tokens in one file (`packages/theme/tokens.ts`), generated CSS for Uniwind and Tailwind 4, components with Storybook 10 stories, a11y checks and interaction tests.
 - **A backend.** Payload v4 and Better Auth on Postgres for content and accounts, with the Payload admin in `apps/admin-vite`, and Medusa 2 for prices, stock, carts and orders on its own database. Medusa accepts Better Auth sign-ins through `@acme/auth`, so a customer has one account for both. See [Backend](docs/BACKEND.md).

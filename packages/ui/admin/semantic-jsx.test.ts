@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import * as ts from 'typescript';
+import * as ts from 'typescript-api';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../..');
 

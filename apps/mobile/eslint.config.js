@@ -1,5 +1,6 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
+const { fixupConfigRules } = require('@acme/config/eslint/base.mjs');
 const expoConfig = require('eslint-config-expo/flat');
 const { dirname } = require('node:path');
 const { barrelRules } = require('@acme/config/eslint/barrels.mjs');
@@ -23,7 +24,7 @@ const reactNativeVisuals = {
 };
 
 module.exports = defineConfig([
-  expoConfig,
+  fixupConfigRules(expoConfig),
   barrelRules({ packageDir: here, allow: routeModules }),
   {
     ignores: ['dist/*', 'public/canvaskit/**', 'public/skia-wasm/**'],

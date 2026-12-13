@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import * as Viro from './viro-bindings';
+import * as Viro from '@reactvision/react-viro/dist/components/ViroRivePanel';
 import { ViroQuad, ViroText } from './viro';
 
 export type SpatialRiveBindingValue =

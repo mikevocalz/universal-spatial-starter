@@ -1,3 +1,4 @@
+import { fixupConfigRules } from '@acme/config/eslint/base.mjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import { barrelRules } from '@acme/config/eslint/barrels.mjs'
@@ -10,7 +11,7 @@ const rawSemanticTags = [
 ]
 
 const eslintConfig = defineConfig([
-  ...nextVitals,
+  ...fixupConfigRules(nextVitals),
   barrelRules({ packageDir: import.meta.dirname }),
   {
     files: ['**/*.ts', '**/*.tsx'],
