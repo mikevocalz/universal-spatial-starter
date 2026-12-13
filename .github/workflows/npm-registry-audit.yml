@@ -29,18 +29,16 @@ jobs:
       - name: Audit npm dist-tags and the resolved lockfile
         run: python3 internal/tooling/audit-npm-registry.py
       - name: Check Expo SDK dependency compatibility
+        # Read the matrix shipped in the installed Expo release. The remote SDK-wide list can lag patch releases.
+        env:
+          EXPO_OFFLINE: "1"
         if: always() && steps.install.outcome == 'success'
         run: pnpm --filter mobile exec expo install --check
-      - name: Verify exact Expo SwiftPM overrides
-        if: always() && steps.install.outcome == 'success'
+      - name: Verify Sentry Swift package override
         run: |
-          pnpm --filter mobile exec node -e '
-            for (const pin of process.argv.slice(1)) {
-              const [name, expected] = pin.split("=");
-              const actual = require(name + "/package.json").version;
-              if (actual !== expected) throw new Error(name + ": expected " + expected + ", found " + actual);
-            }
-          ' @sentry/react-native=8.38.0 react-native-gesture-handler=3.5.1 react-native-keyboard-controller=1.25.0 react-native-screens=4.31.0 react-native-svg=15.16.2
+          cd apps/mobile
+          test -f node_modules/@sentry/react-native/Package.swift
+          node -e "require('node:assert/strict').equal(require('./node_modules/@sentry/react-native/package.json').version, '8.39.0')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

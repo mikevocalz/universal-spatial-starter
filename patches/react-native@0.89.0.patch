@@ -1,11 +1,11 @@
 diff --git a/scripts/spm/generate-spm-autolinking.js b/scripts/spm/generate-spm-autolinking.js
-index e0f4c2e..22f5408 100644
+index 1c03fa7c1c767d6c21538fc5e745dae57472b15f..7e2005fefc77d22fa93eb8db33384ddb0ab45f6e 100644
 --- a/scripts/spm/generate-spm-autolinking.js
 +++ b/scripts/spm/generate-spm-autolinking.js
-@@ -778,6 +778,93 @@ function ensureSymlink(
+@@ -863,6 +863,93 @@ function ensureSymlink(
    return true;
  }
-
+ 
 +// Keep C++-interop module maps for these two packages on one physical
 +// generated path. The pnpm aliases let Xcode discover both the npm realpath
 +// and the app's alias while building Swift's explicit Clang inputs.
@@ -96,7 +96,7 @@ index e0f4c2e..22f5408 100644
  // Default sources allowlist when no explicit glob is provided — analog of
  // CocoaPods' `s.source_files` auto-discovery.
  function collectSpmSources(sourcePath /*: string */) /*: Array<string> */ {
-@@ -1590,7 +1677,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+@@ -1680,7 +1767,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
        // own `ios/` subdir would otherwise collide with identity "ios".
        const realPackageDir = selfManagedDirs.get(target.name) ?? absSource;
        const aliasPath = path.join(libsDir, target.name);
@@ -110,10 +110,10 @@ index e0f4c2e..22f5408 100644
        wantedLibAliases.add(target.name);
        aggregatorPackageDeps.push({
          swiftName: target.name,
-@@ -1709,23 +1801,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+@@ -1800,23 +1892,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
      });
    }
-
+ 
 -  // Prune stale wrappers, header dirs and lib aliases for entries no longer
 -  // autolinked. Preserve both wrapper-managed and self-managed names; only
 -  // entries that are no longer autolinked at all get removed. Note:
@@ -136,20 +136,20 @@ index e0f4c2e..22f5408 100644
      const dir = path.join(outputDir, subdir);
      try {
        const existing /*: Array<{name: string, isSymbolicLink(): boolean, isDirectory(): boolean}> */ =
-@@ -1746,6 +1827,9 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+@@ -1837,6 +1918,9 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
      }
    }
-
+ 
 +  pruneGeneratedEntries('packages', activeNames);
 +  pruneGeneratedEntries('headers', activeNames);
 +
    // Invoke discovered framework plugins now that the RN dep graph + autolinking
    // data are final. Their package/product contributions merge into the
    // aggregator below; this runs in add/update AND every build-time sync (both
-@@ -1794,6 +1878,18 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+@@ -1885,6 +1969,18 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
      );
    }
-
+ 
 +  // Plugins can own local package aliases in libs/ as well. Removing one
 +  // before its plugin runs unlinks a package that Xcode already resolved,
 +  // even if the plugin immediately recreates the link at the same path.
@@ -166,13 +166,13 @@ index e0f4c2e..22f5408 100644
    // plugin (or dropping its declaration) clears stale entries. Machine-local
    // absolute paths; gitignored + regenerated every sync.
 diff --git a/scripts/spm/spm-utils.js b/scripts/spm/spm-utils.js
-index fc53136..cbbb2a3 100644
+index 57973f717d5840af1ea22a43a8b483926d3884b3..ed3fda63df2900565dc475dddade495e2ca3b925 100644
 --- a/scripts/spm/spm-utils.js
 +++ b/scripts/spm/spm-utils.js
 @@ -587,6 +587,24 @@ function buildPerAppHeaderTree(
      path.join(appRoot, 'build', 'generated', 'ios', 'ReactCodegen'),
    );
-
+ 
 +  // This combined include tree includes private and platform-specific headers.
 +  // Never ask Clang to eagerly compile the whole farm when a consumer includes
 +  // one codegen header. Keep the paths available as textual includes instead.

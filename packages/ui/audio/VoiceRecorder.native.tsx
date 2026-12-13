@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { createStore, useStore } from 'zustand';
 import { AudioContext, AudioRecorder } from 'react-native-audio-api';
@@ -67,13 +67,12 @@ function createRecorderStore() {
 export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp, preset, className }: VoiceRecorderProps) {
   const neon = toneProp != null || preset != null;
   const tone = resolveControlTone(toneProp, preset);
-  const store = useRef<ReturnType<typeof createRecorderStore> | null>(null);
-  store.current ??= createRecorderStore();
-  const recording = useStore(store.current, (state) => state.recording);
-  const seconds = useStore(store.current, (state) => state.seconds);
-  const levels = useStore(store.current, (state) => state.levels);
-  const error = useStore(store.current, (state) => state.error);
-  const take = useStore(store.current, (state) => state.take);
+  const [store] = useState(createRecorderStore);
+  const recording = useStore(store, (state) => state.recording);
+  const seconds = useStore(store, (state) => state.seconds);
+  const levels = useStore(store, (state) => state.levels);
+  const error = useStore(store, (state) => state.error);
+  const take = useStore(store, (state) => state.take);
 
   const recorder = useRef<AudioRecorder | null>(null);
   const context = useRef<AudioContext | null>(null);
@@ -124,7 +123,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     captured.current = [];
 
     if (!(await ensurePermission())) {
-      store.current?.getState().set({
+      store.getState().set({
         error: 'Microphone access is needed to record a voice note.',
       });
       return;
@@ -136,7 +135,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     try {
       await instance.start();
     } catch {
-      store.current?.getState().set({
+      store.getState().set({
         error: 'Could not start recording. Check the microphone permission.',
       });
       return;
@@ -153,12 +152,12 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     recorder.current = instance;
     context.current = audioContext;
     analyser.current = node;
-    store.current?.getState().set({ recording: true, seconds: 0, levels: [], error: null });
+    store.getState().set({ recording: true, seconds: 0, levels: [], error: null });
 
     const buffer = new Uint8Array(node.frequencyBinCount);
     meter.current = setInterval(() => {
       const current = analyser.current;
-      const state = store.current?.getState();
+      const state = store.getState();
       if (current === null || state === undefined) return;
 
       current.getByteTimeDomainData(buffer);
@@ -168,7 +167,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     }, SAMPLE_MS);
 
     clock.current = setInterval(() => {
-      const state = store.current?.getState();
+      const state = store.getState();
       if (state === undefined) return;
       const next = state.seconds + 1;
       state.set({ seconds: next });
@@ -189,10 +188,10 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     analyser.current = null;
 
     const path = result?.paths[0];
-    store.current?.getState().set({ recording: false });
+    store.getState().set({ recording: false });
 
     if (path === undefined) {
-      store.current?.getState().set({ error: 'Nothing was recorded.' });
+      store.getState().set({ error: 'Nothing was recorded.' });
       return;
     }
 
@@ -201,7 +200,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     // later that the mic was covered. This is also why the review player uses
     // the captured levels: the shape you watched while recording is the shape
     // you scrub through.
-    store.current?.getState().set({
+    store.getState().set({
       take: {
         uri: path,
         duration: result?.duration ?? seconds,
@@ -233,7 +232,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
             variant="outline"
             className="flex-1"
             onPress={() => {
-              store.current?.getState().set({ take: null, levels: [], seconds: 0 });
+              store.getState().set({ take: null, levels: [], seconds: 0 });
             }}
           />
           <Button title="Use recording" className="flex-1" onPress={() => onComplete(take)} />

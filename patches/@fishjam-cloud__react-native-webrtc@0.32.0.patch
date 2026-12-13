@@ -1,13 +1,13 @@
 diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000..8150026
+index 0000000000000000000000000000000000000000..7f446ec2c2119b5948520f335e0a80cb7a3e785e
 --- /dev/null
 +++ b/Package.swift
 @@ -0,0 +1,103 @@
 +// swift-tools-version: 6.0
 +import PackageDescription
 +
-+// Use the same custom WebRTC build and miniaudio ABI as the 0.31.2 pod.
++// Use the same custom WebRTC build and miniaudio ABI as the 0.32.0 pod.
 +let miniaudioDefinitions = [
 +    "MA_NO_DEVICE_IO", "MA_NO_DECODING", "MA_NO_ENCODING",
 +    "MA_NO_GENERATION", "MA_NO_RESOURCE_MANAGER", "MA_NO_NODE_GRAPH",
@@ -107,20 +107,55 @@ index 0000000..8150026
 +    ],
 +    cxxLanguageStandard: .cxx20
 +)
+diff --git a/common/cpp/vendor/miniaudio.h b/common/cpp/vendor/miniaudio.h
+index c6d493ee81f553b8dd584e402453f130c20e0546..8bf397b7ad15b9db0d14d7a34615a27ac06fad00 100644
+--- a/common/cpp/vendor/miniaudio.h
++++ b/common/cpp/vendor/miniaudio.h
+@@ -14573,6 +14573,9 @@ static MA_INLINE void ma_atomic_spinlock_unlock(volatile ma_atomic_spinlock* pSp
+ {
+     ma_atomic_flag_clear_explicit(pSpinlock, ma_atomic_memory_order_release);
+ }
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++static
++#endif
+ ma_atomic_spinlock ma_atomic_global_lock;
+ #if defined(MA_ATOMIC_MODERN_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC_ASM) || defined(MA_ATOMIC_LEGACY_GCC) || defined(MA_ATOMIC_LEGACY_GCC_ASM)
+     #if defined(MA_X64) || (defined(MA_X86) && ((defined(__GNUC__) && defined(__i486__)) || (defined(_M_IX86) && _M_IX86 >= 400)))
+diff --git a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+index f5353d9519a17dc31a3c2aa3ee0aa3cf74e23ab1..00a75a292977a6bda7435bb6b46664d9052517d8 100644
+--- a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
++++ b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
+@@ -17,7 +17,16 @@
+ #include <mutex>
+ #include <vector>
+ 
++#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
++// Keep Fishjam's converter private: other packages link their own MiniAudio.
++#define MA_API static
++#define MA_IMPLEMENTATION
+ #include "miniaudio.h"
++#undef MA_IMPLEMENTATION
++#undef MA_API
++#else
++#include "miniaudio.h"
++#endif
+ 
+ #pragma mark - FJAudioSinkBox
+ 
 diff --git a/package.json b/package.json
-index a018ce9..ae3a34c 100644
+index 1b9b51a40409a036b64bdb55c3d9a72b2cd5486f..c77419b90a422fd375409c55b5cbb757c39ca635 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,5 +1,6 @@
  {
      "name": "@fishjam-cloud/react-native-webrtc",
 +    "swiftpmConfig": { "name": "FishjamReactNativeWebrtc" },
-     "version": "0.31.2",
+     "version": "0.32.0",
      "repository": {
          "type": "git",
 diff --git a/spm-headers/FishjamReactNativeWebrtc.h b/spm-headers/FishjamReactNativeWebrtc.h
 new file mode 100644
-index 0000000..f7e4607
+index 0000000000000000000000000000000000000000..f7e4607e4a2adc99975c58e66b68753172c05511
 --- /dev/null
 +++ b/spm-headers/FishjamReactNativeWebrtc.h
 @@ -0,0 +1,8 @@
@@ -132,36 +167,3 @@ index 0000000..f7e4607
 +#import "../ios/RCTWebRTC/CallKitManager.h"
 +#import "../ios/RCTWebRTC/VoIPManager.h"
 +#import "../ios/RCTWebRTC/RTCVideoViewManager.h"
-diff --git a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
---- a/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
-+++ b/ios/RCTWebRTC/WebRTCModule+AudioSink.mm
-@@ -17,7 +17,16 @@
- #include <mutex>
- #include <vector>
-
-+#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
-+// Keep Fishjam's converter private: other packages link their own MiniAudio.
-+#define MA_API static
-+#define MA_IMPLEMENTATION
- #include "miniaudio.h"
-+#undef MA_IMPLEMENTATION
-+#undef MA_API
-+#else
-+#include "miniaudio.h"
-+#endif
-
- #pragma mark - FJAudioSinkBox
-
-diff --git a/common/cpp/vendor/miniaudio.h b/common/cpp/vendor/miniaudio.h
---- a/common/cpp/vendor/miniaudio.h
-+++ b/common/cpp/vendor/miniaudio.h
-@@ -14573,6 +14573,9 @@
- {
-     ma_atomic_flag_clear_explicit(pSpinlock, ma_atomic_memory_order_release);
- }
-+#if defined(FJ_SWIFTPM_PRIVATE_MINIAUDIO)
-+static
-+#endif
- ma_atomic_spinlock ma_atomic_global_lock;
- #if defined(MA_ATOMIC_MODERN_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC) || defined(MA_ATOMIC_LEGACY_MSVC_ASM) || defined(MA_ATOMIC_LEGACY_GCC) || defined(MA_ATOMIC_LEGACY_GCC_ASM)
-     #if defined(MA_X64) || (defined(MA_X86) && ((defined(__GNUC__) && defined(__i486__)) || (defined(_M_IX86) && _M_IX86 >= 400)))

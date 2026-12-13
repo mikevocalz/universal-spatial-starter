@@ -26,18 +26,24 @@ const GiftCardsPage = () => {
   const [issued, setIssued] = useState<{ code: string; card: GiftCardRow } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const { gift_cards } = await sdk.client.fetch<{ gift_cards: GiftCardRow[] }>("/admin/gift-cards")
+      if (signal?.aborted) return
       setCards(gift_cards)
       setLoadError(null)
     } catch (error) {
-      setLoadError(errorText(error))
+      if (!signal?.aborted) setLoadError(errorText(error))
     }
   }, [])
 
   useEffect(() => {
-    void load()
+    const controller = new AbortController()
+    // Let Strict Mode clean up a discarded mount before starting the request.
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal)
+    })
+    return () => controller.abort()
   }, [load])
 
   const issue = async () => {

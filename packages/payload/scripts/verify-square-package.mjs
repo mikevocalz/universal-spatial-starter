@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '../src/auth/square');
 const packageName = '@acme/better-auth-square';
-const peers = { 'better-auth': '1.7.29', '@better-auth/core': '1.7.29', 'better-call': '1.4.6' };
-const tools = { typescript: '6.0.3', '@types/node': '26.6.11' };
+const peers = { 'better-auth': '1.7.30', '@better-auth/core': '1.7.30', 'better-call': '1.4.9' };
+const tools = { typescript: '7.0.2', '@types/node': '26.6.12' };
 const installArgs = ['install', '--ignore-scripts', '--strict-peer-deps', '--no-audit', '--no-fund'];
 const tsOptions = {
   target: 'ES2023', module: 'NodeNext', moduleResolution: 'NodeNext',

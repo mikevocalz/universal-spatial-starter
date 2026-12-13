@@ -199,6 +199,8 @@ const config: StorybookConfig = {
           'postcss-value-parser',
           'memoize-one',
           'nullthrows',
+          // RN Web 0.22 canary imports the CommonJS package directly.
+          'invariant',
           'fbjs/lib/invariant',
           'fbjs/lib/warning',
           'inline-style-prefixer/lib/createPrefixer',

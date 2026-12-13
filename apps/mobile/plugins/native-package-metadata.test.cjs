@@ -21,9 +21,9 @@ test('projects only the inspected Stripe identity on iOS', () => {
 });
 
 test('keeps Viro’s exact React Native capability version on iOS', () => {
-  const read = (p) => p === original.filePath ? { version: '0.88.2', scripts: {} } : { version: '3.3.0-moyo.3' };
+  const read = (p) => p === original.filePath ? { version: '0.89.0', scripts: {} } : { version: '3.3.0-moyo.3' };
   const out = projectIosPackageMetadata({ originModulePath: viro }, 'react-native/package.json', 'ios', () => original, read);
-  assert.deepEqual(require(out.filePath), { version: '0.88.2' });
+  assert.deepEqual(require(out.filePath), { version: '0.89.0' });
 });
 
 test('preserves full metadata for other importer paths, platforms and package versions', () => {
@@ -41,7 +41,7 @@ test('preserves full metadata for other importer paths, platforms and package ve
   assert.equal(projectIosPackageMetadata({ originModulePath: viro }, 'react-native/package.json', 'ios',
     fail, () => ({ version: '3.3.0-moyo.4' })), undefined);
   assert.equal(projectIosPackageMetadata({ originModulePath: viro }, 'react-native/package.json', 'ios',
-    () => original, (p) => ({ version: p === original.filePath ? '0.88.3' : '3.3.0-moyo.3' })), original);
+    () => original, (p) => ({ version: p === original.filePath ? '0.89.1' : '3.3.0-moyo.3' })), original);
 });
 
 test('leaves non-source resolutions unchanged', () => {

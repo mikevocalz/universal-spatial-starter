@@ -34,18 +34,24 @@ const PickupsPage = () => {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const { pickups } = await sdk.client.fetch<{ pickups: PickupRow[] }>("/admin/pickups")
+      if (signal?.aborted) return
       setRows(pickups)
       setLoadError(null)
     } catch (error) {
-      setLoadError(errorText(error))
+      if (!signal?.aborted) setLoadError(errorText(error))
     }
   }, [])
 
   useEffect(() => {
-    void load()
+    const controller = new AbortController()
+    // Let Strict Mode clean up a discarded mount before starting the request.
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal)
+    })
+    return () => controller.abort()
   }, [load])
 
   const act = async (row: PickupRow, action: Action) => {

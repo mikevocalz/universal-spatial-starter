@@ -11,7 +11,7 @@ RevenueCat behind one `BillingAdapter`, for the Studio+ membership (ADR 0014, se
 
 | Surface | When | Adapter | Capabilities |
 | --- | --- | --- | --- |
-| `app_store` | iOS, iPadOS | `react-native-purchases` 11.1.0 + `-ui` 11.1.0 | purchase, restore, native paywall (`presentPaywallIfNeeded`), Customer Center; manage falls back to `managementURL`, then the store's subscription page |
+| `app_store` | iOS, iPadOS | `react-native-purchases` 12.0.0 + `-ui` 12.0.0 | purchase, restore, native paywall (`presentPaywallIfNeeded`), Customer Center; manage falls back to `managementURL`, then the store's subscription page |
 | `play_store` | Android phones, tablets, foldables, Android XR | same | same |
 | `web_billing` | Browsers | `@revenuecat/purchases-js` 1.79.0, lazy-loaded | purchase, CustomerInfo, Web Billing portal link |
 | `xr_account_only` | Meta Horizon OS, PICO, native visionOS (from `@acme/spatial/xr-host`) | unavailable, status `ready` | none: status comes from the server, no purchase, no outbound link |

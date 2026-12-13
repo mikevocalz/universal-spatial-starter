@@ -26,18 +26,24 @@ const CustomerStoreCreditWidget = ({ data: customer }: DetailWidgetProps<AdminCu
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const { accounts } = await sdk.client.fetch<{ accounts: CreditAccountRow[] }>(`/admin/customers/${customer.id}/store-credit`)
+      if (signal?.aborted) return
       setAccount(accounts[0] ?? null)
       setLoadError(null)
     } catch (error) {
-      setLoadError(errorText(error))
+      if (!signal?.aborted) setLoadError(errorText(error))
     }
   }, [customer.id])
 
   useEffect(() => {
-    void load()
+    const controller = new AbortController()
+    // Let Strict Mode clean up a discarded mount before starting the request.
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal)
+    })
+    return () => controller.abort()
   }, [load])
 
   const submit = async () => {

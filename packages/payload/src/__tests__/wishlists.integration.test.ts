@@ -67,7 +67,10 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
     await execute(sql`DROP SCHEMA IF EXISTS "atelier_concierge" CASCADE`);
     await execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
-    await payload.db.migrate({ migrations: migrations as never });
+    // Exercise M5 against its historical schema before newer migrations change row IDs.
+    const index = migrations.findIndex(m => m.name === MIGRATION);
+    assert.ok(index >= 0);
+    await payload.db.migrate({ migrations: migrations.slice(0, index + 1) as never });
     migration = migrations.find((m) => m.name === MIGRATION)!;
     assert.ok(migration, `${MIGRATION} is not registered in src/migrations/index.ts`);
   });
@@ -105,6 +108,8 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
   });
 
   it('serves wishlists once the migration is back up', async () => {
+    const { migrations } = await import('../migrations/index.ts');
+    await payload.db.migrate({ migrations: migrations as never });
     const user = await payload.create({
       collection: 'users',
       data: { email: 'migration@example.com', name: 'Migration', role: 'customer', emailVerified: true } as never,

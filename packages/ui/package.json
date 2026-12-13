@@ -153,6 +153,7 @@
     "expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "typescript-api": "npm:typescript@6.0.3",
     "typescript": "catalog:",
     "unplugin-typegpu": "catalog:"
   },
