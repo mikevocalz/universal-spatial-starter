@@ -19,12 +19,6 @@ function sqlText(query: Chunk): string {
 }
 
 async function capture(run: (args: never) => Promise<void>): Promise<string> {
-  // The row conversion reads live column metadata. Audit its DDL directly here
-  // and exercise the full transaction in the Postgres tests.
-  if (run === rowIDs.up) {
-    for (const table of rowIDs.plan.tables) assert.equal(table.schema, 'payload');
-    return [...rowIDs.plan.createStatements, ...rowIDs.plan.indexStatements].join('\n');
-  }
   const statements: string[] = [];
   const db = {
     execute: async (query: Chunk) => {
