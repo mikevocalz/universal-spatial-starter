@@ -27,7 +27,7 @@ const appEnv =
       ? 'staging'
       : 'development');
 
-// SDK 58 always runs the New Architecture and dropped `newArchEnabled` from
+// SDK 59 always runs the New Architecture and dropped `newArchEnabled` from
 // ExpoConfig, but @expo-pico/core's plugin still reads the key (and warns
 // without it), so it stays, typed as an extension.
 // Passkeys on native need the web domain both platforms trust for this app:
@@ -102,7 +102,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     // Quest and PICO run Android 12+; Skia v3 (Graphite) needs 26+, and Meta's
     // layout library and react-native-webgpu's AHardwareBuffer use need 29.
-    // Expo SDK 58 core and the Swift navigation module require iOS 16.4.
+    // Expo SDK 59 core and the Swift navigation module require iOS 16.4.
     ['expo-build-properties', { android: { minSdkVersion: 29 }, ios: { deploymentTarget: '16.4' } }],
     [
       'expo-splash-screen',

@@ -1,7 +1,7 @@
 /**
- * App Store and Google Play through react-native-purchases 12.0.0, with the
+ * App Store and Google Play through react-native-purchases 12.2.0, with the
  * RevenueCat-designed paywall and Customer Center from react-native-purchases-ui
- * 12.0.0. Expo Go's browser mode for both is stubbed out of native bundles
+ * 12.2.0. Expo Go's browser mode for both is stubbed out of native bundles
  * (apps/mobile/metro.config.js).
  * Reached only through a dynamic import in create-adapter.native.ts, so a
  * build without a key never evaluates the SDK.
