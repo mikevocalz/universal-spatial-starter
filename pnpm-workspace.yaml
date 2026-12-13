@@ -454,6 +454,7 @@ catalog:
 # 74630fe49982, built from nitro-v1 bdd57f5 after #7) ship the podspecs and
 # nitro_v1_cocoapods.rb.
 patchedDependencies:
+  "@reactvision/viro-web-renderer@1.5.0": patches/@reactvision__viro-web-renderer@1.5.0.patch
   # Payload's APIError shares the name "APIError" with better-call's, and both
   # isAPIError checks match on the name alone, so a Payload error thrown while
   # Better Auth writes through the Payload adapter answers 200 with an empty

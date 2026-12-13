@@ -6,15 +6,21 @@ import { planeHitResult } from '@reactvision/react-viro/dist/components/Web/viro
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { viroReadableGlb } from '../glbDequantize';
+import { createRoomTrackingReport } from './room-tracking-report';
+import { createRoomPoseContinuity, type RoomPoseAdjustment } from './room-pose-continuity';
+import { createRoomLandmarkLock } from './room-landmark-lock';
 import {
-  createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, nearbyFloorHit, projectOntoPlane,
+  createPlacedTracking, defaultRoomAim, findRoomAim, hasMetricRoomPose, matchesPlacedSurface, nearbyFloorHit, projectOntoPlane,
   ROOM_POSE_MAX_AGE_MS, roomAimPixels, roomModelScale, type PlacedTracking, type RoomAimPoint, type RoomDimensions, type RoomPose,
 } from './room-placement';
 
 export type RoomAim = 'scanning' | 'ready' | 'placed' | 'paused';
 
-export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim, point: RoomAimPoint) => void, dimensions?: RoomDimensions | null) {
+export function createRoomSession(renderer: ViroWebRenderer, model: ProductModelSource, surface: ARSurface, hint: (text: string) => void, viewport: () => readonly [number, number], aim: (value: RoomAim, point: RoomAimPoint) => void, dimensions?: RoomDimensions | null, diagnostics = false) {
   const scene = renderer.scene;
+  const report = diagnostics ? createRoomTrackingReport(performance.now()) : undefined;
+  const continuity = surface === 'floor' ? createRoomPoseContinuity() : undefined;
+  const landmarks = continuity ? createRoomLandmarkLock() : undefined;
   const anchor = scene.createNode();
   const piece = scene.createNode();
   scene.setNodeVisible(anchor, false);
@@ -34,12 +40,14 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   scene.addLightToNode(scene.getRootNode(), key);
 
   const cancel = new AbortController();
-  let placed = false;
+  let placed: { plane: ArPlaneAnchor; position: [number, number, number] } | undefined;
   let visible = false;
   let placedTracking: PlacedTracking = 'paused';
   const tracking = createPlacedTracking();
   let measured = false;
   let lastMetricFrame = -Infinity;
+  let adjustment: RoomPoseAdjustment = 'pass';
+  let trackingReason: TrackingReason | undefined;
   const initialAim = defaultRoomAim(surface);
   let aimPoint = initialAim;
   let hasTarget = false;
@@ -60,7 +68,7 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
   function showHint() {
     if (failed) return hint('The model could not load. Close XR and reopen it to try again.');
     if (placed) return hint(placedTracking === 'paused'
-      ? `Placement paused. Point back at the ${surface} where you placed it.`
+      ? 'Tracking paused. Look back where you placed it, or tap Place again.'
       : surface === 'floor' ? 'Walk slowly around the piece to see it from another angle.' : 'Tap another spot to move the piece.');
     if (!measured) return hint(trackingHint);
     if (!loaded) return hint('Loading your piece…');
@@ -85,31 +93,93 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     aim(hasTarget ? 'ready' : 'scanning', aimPoint);
     showHint();
   }
+  function canRecoverPlacement() {
+    if (!placed) return false;
+    const original = placed;
+    const current = planes.find(plane => plane.id === original.plane.id);
+    const basePoint = landmarks?.toBase(original.position) ?? original.position;
+    const trackerPoint = continuity?.toTracker(basePoint) ?? basePoint;
+    const position: [number, number, number] = [...trackerPoint];
+    return !!current && matchesPlacedSurface(position, original.plane.normal, current.center, current.normal)
+      && planeHitResult(current, position, 0).type === 'ExistingPlaneUsingExtent';
+  }
+  // Correct only the camera translation supplied to the renderer. Viro's
+  // own hit tests and plane estimates stay in the tracker's coordinates.
+  const sceneApi = continuity || report ? new Proxy(scene, {
+    get(target, prop) {
+      // Viro still tracks/export points, but this viewer never renders the
+      // cloud. Do not copy the calibration points back into renderer WASM.
+      if (prop === 'arSetPointCloud' && landmarks) return undefined;
+      if (prop === 'arSetPose' && continuity) return (...args: Parameters<typeof scene.arSetPose>) => {
+        const [qx, qy, qz, qw, x, y, z, state] = args;
+        if (!placed || state !== ViroTrackingState.Normal) return target.arSetPose(...args);
+        if (!measured) {
+          // The renderer's Normal can be a position with no metric scale.
+          // Keep the previous translation until the next measured pose.
+          return target.arSetPose(qx, qy, qz, qw, x, y, z, ViroTrackingState.Limited);
+        }
+        const next = continuity.sample([x, y, z], lastMetricFrame);
+        adjustment = next.adjustment;
+        report?.poseAdjustment(adjustment);
+        if (adjustment === 'rebase' || adjustment === 'uncertain') landmarks?.reacquire();
+        const position = landmarks?.toRender(next.point) ?? next.point;
+        return target.arSetPose(qx, qy, qz, qw, ...position, state);
+      };
+      if (prop === 'arSetCameraIntrinsics' && report) return (...args: Parameters<typeof scene.arSetCameraIntrinsics>) => {
+        const applied = target.arSetCameraIntrinsics(...args);
+        report.cameraIntrinsics(args[0], args[1], args[4], args[5], applied);
+        return applied;
+      };
+      if (prop === 'updateTextureFromSource' && report) return (...args: Parameters<typeof scene.updateTextureFromSource>) => {
+        const uploaded = target.updateTextureFromSource(...args);
+        if (uploaded) report.background(performance.now());
+        return uploaded;
+      };
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  }) : scene;
   const session = new ViroArSession({
     // Viro's status arrives before it injects the matching pose and publishes
     // planes. Own visibility here so the placement and HUD agree on dropouts.
-    sceneApi: scene, slamBaseUrl: '/viro/slam/', detectPlanes: true, hideContentWhenLost: false,
-    onStatus(state, _quality, detail) {
+    sceneApi, slamBaseUrl: '/viro/slam/', detectPlanes: true, hideContentWhenLost: false, preferVideoFrameCallbacks: true,
+    maxPoints: 192,
+    onStatus(state, quality, detail) {
       if (cancel.signal.aborted) return;
+      trackingReason = detail?.reason;
       const pose: RoomPose = hasMetricRoomPose(state === ViroTrackingState.Normal ? 'normal'
         : state === ViroTrackingState.Limited ? 'limited' : 'unavailable',
         !detail ? 'unknown' : detail.confidence === PoseConfidence.Full ? 'full' : 'partial')
         ? 'metric'
-        : detail?.confidence === PoseConfidence.PositionNoScale ? 'unscaled' : 'held';
+        : detail?.confidence === PoseConfidence.PositionNoScale || detail?.reason === TrackingReason.ExcessiveMotion ? 'unsafe' : 'held';
       const now = performance.now();
+      adjustment = 'pass';
       const changed = measured !== (pose === 'metric');
       measured = pose === 'metric';
       if (measured) lastMetricFrame = now;
+      const record = report ? () => report.sample(now, {
+        state: ViroTrackingState[state] ?? 'Unknown', confidence: detail ? PoseConfidence[detail.confidence] ?? 'Unknown' : 'Unknown',
+        reason: detail ? TrackingReason[detail.reason] ?? 'Unknown' : 'Unknown', metric: pose === 'metric', quality,
+        position: session.cameraPose.position, placement: !placed ? 'scanning' : visible ? 'visible' : 'hidden',
+        originalPlanePresent: !!placed && planes.some(p => p.id === placed?.plane.id), planes: planes.length,
+      }) : undefined;
       if (placed) {
-        const next = tracking.update(pose, now);
-        if (placedTracking !== next) {
-          placedTracking = next;
-          showPiece(loaded && next !== 'paused');
-          aim(next === 'paused' ? 'paused' : 'placed', aimPoint);
-          showHint();
-        }
+        const placement = placed;
+        queueMicrotask(() => {
+          if (cancel.signal.aborted || placed !== placement) return;
+          const next = tracking.update(adjustment === 'uncertain' ? 'unsafe' : adjustment === 'hold' ? 'held' : pose, now, canRecoverPlacement);
+          if (placedTracking !== next) {
+            placedTracking = next;
+            if (next === 'paused') landmarks?.reacquire();
+            showPiece(loaded && next !== 'paused');
+            aim(next === 'paused' ? 'paused' : 'placed', aimPoint);
+            showHint();
+          }
+          record?.();
+        });
         return;
       }
+      if (record) queueMicrotask(() => { if (!cancel.signal.aborted) record(); });
       const reason = detail?.reason;
       const message = reason === TrackingReason.InsufficientLight ? 'Turn on a nearby light, then scan again.'
         : reason === TrackingReason.NoGravity ? 'Hold your phone steady for a moment.'
@@ -127,6 +197,12 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
       if (cancel.signal.aborted) return;
       if (!planes.length && next.length) nextProbe = 0;
       planes = next;
+    },
+    onPointCloudUpdated(cloud) {
+      if (cancel.signal.aborted || !continuity || !placed || !measured || adjustment !== 'pass'
+        || placedTracking !== 'live' || trackingReason === TrackingReason.ExcessiveMotion
+        || trackingReason === TrackingReason.PoseSolveFailed) return;
+      landmarks?.sample(lastMetricFrame, cloud, placed.position, continuity.toRender);
     },
   });
 
@@ -148,6 +224,9 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
     if (!cancel.signal.aborted) probe();
   }
   return {
+    trackingReport() {
+      return report?.export(performance.now(), !!renderer.abortedWith, landmarks?.stats());
+    },
     setModelUrl(url: string) {
       if (download || cancel.signal.aborted) return;
       // Fetch while camera permissions and tinyvio are starting. Upload to
@@ -171,21 +250,29 @@ export function createRoomSession(renderer: ViroWebRenderer, model: ProductModel
         if (measured && loaded && !failed) hint(`Aim at a detected patch of ${surface}, then tap it.`);
         return;
       }
-      placed = true;
+      const hitPosition = projectOntoPlane(candidate.hit.position, candidate.plane.center, candidate.plane.normal);
+      continuity?.reset();
+      landmarks?.reset();
+      continuity?.sample(session.cameraPose.position, lastMetricFrame);
+      const position: [number, number, number] = [...(continuity?.toRender(hitPosition) ?? hitPosition)];
+      placed = { plane: candidate.plane, position };
       placedTracking = 'live';
       tracking.placed(lastMetricFrame);
-      scene.setNodePosition(anchor, ...projectOntoPlane(candidate.hit.position, candidate.plane.center, candidate.plane.normal));
+      scene.setNodePosition(anchor, ...position);
       if (surface === 'floor') scene.setNodeRotation(anchor, 0, 0, 0);
       else scene.setNodeRotation(anchor, ...candidate.plane.rotation);
       showPiece(true);
+      if (landmarks) session.setPointCloudEnabled(true);
       aim('placed', aimPoint);
       showHint();
     },
     placeAgain() {
       if (!placed) return;
-      placed = false;
+      placed = undefined;
       aimPoint = initialAim;
       showPiece(false);
+      continuity?.reset();
+      if (landmarks) session.setPointCloudEnabled(false);
       probe();
     },
     stop() {
