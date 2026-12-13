@@ -62,6 +62,14 @@ export function useConversation(id: string, enabled = true) {
   const [state, setState] = useState<ConnectionState>('loading');
   const [error, setError] = useState<string | undefined>();
   const [hasMore, setHasMore] = useState(false);
+  const [scope, setScope] = useState({ id, enabled });
+  if (scope.id !== id || scope.enabled !== enabled) {
+    setScope({ id, enabled });
+    setMessages([]);
+    setHasMore(false);
+    setState('loading');
+    setError(undefined);
+  }
   const cursor = useRef<Message | undefined>(undefined);
 
   const add = useCallback((incoming: readonly Message[]) => {
@@ -73,9 +81,6 @@ export function useConversation(id: string, enabled = true) {
     const controller = new AbortController();
     let attempt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    setMessages([]);
-    setState('loading');
-    setError(undefined);
     cursor.current = undefined;
 
     // Advance only from the ordered server feed, not optimistic sends (a send

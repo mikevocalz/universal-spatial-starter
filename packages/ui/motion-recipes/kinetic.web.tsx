@@ -6,7 +6,7 @@
  * node. Both run on GSAP's ticker, the page's one animation loop.
  * Contract: ./kinetic.types.ts.
  */
-import { useLayoutEffect, useMemo, useRef, type ComponentProps, type Ref } from 'react';
+import { useLayoutEffect, useMemo, useState, type ComponentProps, type Ref } from 'react';
 import type { ViewStyle } from 'react-native';
 import {
   compileMotion,
@@ -48,6 +48,12 @@ function reducedNow(policy: Policy) {
 }
 
 class WebMotion {
+  update(compiled: CompiledMotion, options: KineticMotionOptions) {
+    this.compiled = compiled;
+    this.options = options;
+    this.sync();
+  }
+
   private nodes: Record<string, HTMLElement> = {};
   private timeline: Timeline | null = null;
   private readonly driverWait = new DriverWait();
@@ -126,15 +132,11 @@ export function useKineticMotion(definition: MotionDefinition, options: KineticM
   const compiled = useMemo(() => compileMotion(definition), [definition]);
   // Re-renders when the OS setting flips; sync() reads the setting itself.
   const reduced = useReducedMotion() && options.reducedMotion !== 'never';
-  const ref = useRef<WebMotion | null>(null);
-  ref.current ??= new WebMotion(compiled, options);
-  const motion = ref.current;
+  const [motion] = useState(() => new WebMotion(compiled, options));
 
   const { autoplay, playing, delayMs, reducedMotion, onComplete } = options;
   useLayoutEffect(() => {
-    motion.compiled = compiled;
-    motion.options = { autoplay, playing, delayMs, reducedMotion, onComplete };
-    motion.sync();
+    motion.update(compiled, { autoplay, playing, delayMs, reducedMotion, onComplete });
   }, [autoplay, compiled, delayMs, motion, onComplete, playing, reduced, reducedMotion]);
   useLayoutEffect(() => () => motion.kill(), [motion]);
 
@@ -142,6 +144,13 @@ export function useKineticMotion(definition: MotionDefinition, options: KineticM
 }
 
 class WebTransition {
+  update(compiled: CompiledTransition, state: MotionState, options: KineticTransitionOptions) {
+    this.compiled = compiled;
+    this.state = state;
+    this.options = options;
+    this.apply();
+  }
+
   /** The state as the first render had it: inline style, so server HTML is already in place. */
   readonly initialStyle: ViewStyle;
   private node: HTMLElement | null = null;
@@ -197,17 +206,12 @@ export function useKineticTransition(
   options: KineticTransitionOptions = {},
 ): KineticTransition {
   const compiled = useMemo(() => compileTransition(definition), [definition]);
-  const ref = useRef<WebTransition | null>(null);
-  ref.current ??= new WebTransition(compiled, state, options);
-  const transition = ref.current;
+  const [transition] = useState(() => new WebTransition(compiled, state, options));
 
   const key = JSON.stringify(state);
   const { reducedMotion, onComplete } = options;
   useLayoutEffect(() => {
-    transition.compiled = compiled;
-    transition.state = JSON.parse(key) as MotionState;
-    transition.options = { reducedMotion, onComplete };
-    transition.apply();
+    transition.update(compiled, JSON.parse(key) as MotionState, { reducedMotion, onComplete });
   }, [compiled, key, onComplete, reducedMotion, transition]);
   useLayoutEffect(() => () => transition.stop(), [transition]);
 

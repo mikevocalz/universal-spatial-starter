@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(join(root, 'packages/ui/package.json'));
-const ts = require('typescript');
+const ts = require('typescript-api');
 const args = process.argv.slice(2);
 const filePattern = /^(apps|packages)\/.*\.[jt]sx?$/;
 const generated = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|public|vendor|vendors)(?:\/|$)|(?:\.gen\.|\/importMap\.js$)/;

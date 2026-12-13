@@ -1,9 +1,9 @@
 diff --git a/dist/arSession.d.ts b/dist/arSession.d.ts
-index 0156599220488c7213907ebbf0f8e43d34ce4c70..ce6083e10c3b0614cd2f110c0624f092d2f35c3b 100644
+index 02bf566..a5a551d 100644
 --- a/dist/arSession.d.ts
 +++ b/dist/arSession.d.ts
-@@ -306,6 +306,8 @@ export interface ViroArSessionOptions {
-     showCameraBackground?: boolean;
+@@ -319,6 +319,8 @@ export interface ViroArSessionOptions {
+     maxFrameRate?: number;
      /** Detect planes and surface them via onAnchorsUpdated. Default false. */
      detectPlanes?: boolean;
 +    /** Track at decoded camera-frame cadence where supported. Default false. */
@@ -12,19 +12,19 @@ index 0156599220488c7213907ebbf0f8e43d34ce4c70..ce6083e10c3b0614cd2f110c0624f092
       * Render the scene even while tracking is Limited/Unavailable (forces Normal
       * into the renderer). For desktop dev/preview where there's no IMU, so the
 diff --git a/dist/arSession.js b/dist/arSession.js
-index 2abce50d44879c44386cf25b88b63807bf60e8de..e4f42c680e9091aa34c367c73604e5c315a1d56a 100644
+index 6cbdc6f..9b47e6f 100644
 --- a/dist/arSession.js
 +++ b/dist/arSession.js
-@@ -348,6 +348,8 @@ export class ViroArSession {
-         // frame decides. A frame being read keeps the next one from starting.
-         this.lumaFrames = null;
+@@ -430,6 +430,8 @@ export class ViroArSession {
+         this.turnsProbe = false;
+         this.turnCopy = null;
          this.frameBusy = false;
 +        this.videoFrameId = undefined;
 +        this.videoFrameWatchdog = undefined;
          this.lumaCopy = null;
-         this.poseFilter = null;
-         // Debounced state handed to onStatus; see STATUS_DEBOUNCE_FRAMES.
-@@ -481,7 +483,7 @@ export class ViroArSession {
+         // The planes of the frame in lumaCopy, when the background can be filled from them.
+         this.lumaPlanes = null;
+@@ -575,7 +577,7 @@ export class ViroArSession {
              this.lostFrames = 0;
              this.startImu();
              this.running = true;
@@ -33,7 +33,7 @@ index 2abce50d44879c44386cf25b88b63807bf60e8de..e4f42c680e9091aa34c367c73604e5c3
          }
          catch (err) {
              const error = err instanceof Error ? err : new Error(String(err));
-@@ -490,9 +492,53 @@ export class ViroArSession {
+@@ -584,9 +586,53 @@ export class ViroArSession {
              throw error;
          }
      }

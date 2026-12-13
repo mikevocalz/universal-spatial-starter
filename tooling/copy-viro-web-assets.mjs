@@ -18,39 +18,17 @@ try {
   process.exit(0);
 }
 
-/**
- * Viro Web Renderer 1.0.0 supports explicit assetBaseUrl/slamBaseUrl, but its
- * unused fallbacks are static new URL("../wasm|slam/", import.meta.url)
- * expressions. Turbopack eagerly resolves those directories as JavaScript
- * modules before runtime options exist.
- *
- * This starter always copies the sidecars into /public/viro, so make the
- * renderer's fallbacks match those public URLs. Exact-match guards make this a
- * no-op as soon as an upstream release changes the implementation.
- */
+// Turbopack folds the local dir constant in Viro 1.5.0 and tries to import
+// a directory. Only replace the fallback, preserving caller-provided URLs.
 async function patchRuntimeAssetFallbacks() {
-  const patches = [
-    {
-      file: join(rendererRoot, 'dist/loader.js'),
-      from: 'new URL("../wasm/", import.meta.url).href',
-      to: '"/viro/wasm/"',
-    },
-    {
-      file: join(rendererRoot, 'dist/slamLoader.js'),
-      from: 'new URL("../slam/", import.meta.url).href',
-      to: '"/viro/slam/"',
-    },
-  ];
-
-  for (const patch of patches) {
-    try {
-      const source = await readFile(patch.file, 'utf8');
-      if (!source.includes(patch.from)) continue;
-      await writeFile(patch.file, source.replaceAll(patch.from, patch.to));
-    } catch {
-      // A future renderer layout can move these files. CI will expose the
-      // unsupported package shape instead of silently rewriting unknown code.
-    }
+  for (const [loader, folder] of [['loader', 'wasm'], ['slamLoader', 'slam']]) {
+    const file = join(rendererRoot, 'dist', loader + '.js');
+    const source = await readFile(file, 'utf8');
+    const from = `const dir = "../${folder}/";\n    const href = new URL(dir, import.meta.url).href;`;
+    const to = `const href = "/viro/${folder}/";`;
+    if (source.includes(to)) continue;
+    if (!source.includes(from)) throw new Error(`Review Viro asset fallback in ${loader}.js`);
+    await writeFile(file, source.replace(from, to));
   }
 }
 
@@ -59,7 +37,7 @@ await patchRuntimeAssetFallbacks();
 // Orbit Lab relies on the selectability binding that only the coherent
 // published family provides. Keep the separate fork family for existing
 // consumers of its drag, scroll and reticle behavior.
-const orbitRendererVersion = '1.4.0';
+const orbitRendererVersion = '1.5.0';
 const orbitRenderer = JSON.parse(await readFile(join(rendererRoot, 'package.json'), 'utf8'));
 if (orbitRenderer.version !== orbitRendererVersion) {
   throw new Error('Retest Orbit Lab before changing its renderer asset version.');
