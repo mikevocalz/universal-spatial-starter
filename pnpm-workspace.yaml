@@ -4,6 +4,8 @@ packages:
 
 # Production uses Expo SDK 59 and React Native 0.89. Payload requires React 19.3.1.
 overrides:
+  # Better Auth pins 1.4.6 internally. Use the patched router for every auth endpoint.
+  better-call: "catalog:"
   # Enriched HTML 1.3.0 pins Tiptap core/pm to 3.31.3. Its React
   # binding allows newer menu extensions whose peers require a newer core.
   "@tiptap/react@3.31.3>@tiptap/extension-bubble-menu": 3.31.3
@@ -324,9 +326,8 @@ catalog:
   # (patches/better-call@1.4.9.patch). better-auth 1.7.30 uses better-call.
   better-call: 1.4.9
   # payload-better-auth's Postgres adapter imports drizzle-orm
-  # (dist/adapter/atomic-postgres.js:1). 0.45.2 is the exact version both it
-  # and @payloadcms/drizzle 4.0.0-beta.14 depend on, so one copy serves both;
-  # 0.45.4 is newer (docs/DEPENDENCIES-HELD.md).
+  # Keep direct queries on the latest release. Adapter internals
+  # resolve their own declared Drizzle versions.
   drizzle-orm: 0.45.4
   resend: 6.44.0
   # Stripe customer association only, never subscriptions

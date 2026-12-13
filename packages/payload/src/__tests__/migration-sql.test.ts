@@ -4,12 +4,14 @@
 // constraint an earlier CASCADE has already removed.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import * as rowIDs from '../migrations/20261213_165000_payload_row_ids.ts';
 import { migrations } from '../migrations/index.ts';
 
 type Chunk = { value?: unknown; queryChunks?: Chunk[] };
 
-/** Flattens a drizzle `sql` template (no bound params in generated migrations) back to text. */
+/** Flattens a drizzle `sql` template (bound values are placeholders) back to text. */
 function sqlText(query: Chunk): string {
+  if (typeof query === 'string') return '?';
   if (Array.isArray(query.queryChunks)) return query.queryChunks.map(sqlText).join('');
   if (Array.isArray(query.value)) return query.value.join('');
   if (typeof query.value === 'string') return query.value;
@@ -17,6 +19,12 @@ function sqlText(query: Chunk): string {
 }
 
 async function capture(run: (args: never) => Promise<void>): Promise<string> {
+  // The row conversion reads live column metadata. Audit its DDL directly here
+  // and exercise the full transaction in the Postgres tests.
+  if (run === rowIDs.up) {
+    for (const table of rowIDs.plan.tables) assert.equal(table.schema, 'payload');
+    return [...rowIDs.plan.createStatements, ...rowIDs.plan.indexStatements].join('\n');
+  }
   const statements: string[] = [];
   const db = {
     execute: async (query: Chunk) => {
@@ -61,6 +69,12 @@ describe('Payload migration SQL on a fresh database', () => {
   });
 
   for (const migration of migrations) {
+    if (migration.down === rowIDs.down) {
+      it('rejects a lossy row-ID rollback', async () => {
+        await assert.rejects(rowIDs.down(), /pre-upgrade backup/);
+      });
+      continue;
+    }
     it(`${migration.name} down() never drops a constraint that an earlier CASCADE already removed`, async () => {
       const statements = statementsOf(await capture(migration.down));
       const firstCascade = statements.findIndex((s) => /^DROP TABLE .* CASCADE$/i.test(s));

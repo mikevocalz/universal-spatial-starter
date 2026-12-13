@@ -1,8 +1,7 @@
 import type { MigrateUpArgs } from '@payloadcms/db-postgres';
 import { migrateSQLRowIDs } from '@payloadcms/db-postgres/migration-utils';
 
-export async function up({ db }: MigrateUpArgs): Promise<void> {
-  await migrateSQLRowIDs({ db, plan: {
+export const plan = {
     "createStatements": [
       "CREATE TABLE \"payload\".\"__payload_rows_1\" (\n\t\"_order\" integer NOT NULL,\n\t\"_parent_id\" integer NOT NULL,\n\t\"id\" serial PRIMARY KEY NOT NULL,\n\t\"product_id\" varchar NOT NULL,\n\t\"_uuid\" varchar\n);\n",
       "CREATE TABLE \"payload\".\"__payload_rows_3\" (\n\t\"_order\" integer NOT NULL,\n\t\"_parent_id\" integer NOT NULL,\n\t\"_path\" text NOT NULL,\n\t\"id\" serial PRIMARY KEY NOT NULL,\n\t\"register\" \"payload\".\"enum_pages_blocks_bento_register\" DEFAULT 'B1',\n\t\"heading\" varchar,\n\t\"block_name\" varchar,\n\t\"_uuid\" varchar\n);\n",
@@ -799,7 +798,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
         "temporary": "__payload_rows_43"
       }
     ]
-  } });
+  } satisfies Parameters<typeof migrateSQLRowIDs>[0]['plan'];
+
+export async function up({ db }: MigrateUpArgs): Promise<void> {
+  await migrateSQLRowIDs({ db, plan });
 }
 
 export async function down(): Promise<void> {
