@@ -59,7 +59,7 @@ await patchRuntimeAssetFallbacks();
 // Orbit Lab relies on the selectability binding that only the coherent
 // published family provides. Keep the separate fork family for existing
 // consumers of its drag, scroll and reticle behavior.
-const orbitRendererVersion = '1.4.0';
+const orbitRendererVersion = '1.5.0';
 const orbitRenderer = JSON.parse(await readFile(join(rendererRoot, 'package.json'), 'utf8'));
 if (orbitRenderer.version !== orbitRendererVersion) {
   throw new Error('Retest Orbit Lab before changing its renderer asset version.');

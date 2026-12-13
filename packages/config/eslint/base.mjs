@@ -1,5 +1,5 @@
 import { fixupConfigRules } from '@eslint/compat';
-export { fixupConfigRules };
+export { fixupConfigRules, expoConfig };
 // Shared flat config for workspace packages (TS/React libraries).
 // Apps layer their platform preset (expo / next) and add boundaries themselves.
 import { defineConfig } from 'eslint/config';

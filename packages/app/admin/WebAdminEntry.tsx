@@ -25,8 +25,13 @@ export default function WebAdminEntry({ href, mobile = false }: { href: string; 
     };
   }, [mobile]);
 
-  useEffect(() => {
+  const [principal, setPrincipal] = useState(id);
+  if (principal !== id) {
+    setPrincipal(id);
     setVerified(undefined);
+  }
+
+  useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);

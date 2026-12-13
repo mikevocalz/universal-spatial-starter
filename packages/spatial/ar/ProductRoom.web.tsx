@@ -11,7 +11,7 @@ import type { ARSurface } from './ProductARScene';
 import { createRoomSession, type RoomAim } from './web-room-session';
 import { defaultRoomAim, roomAimPixels, type RoomDimensions } from './room-placement';
 
-const rendererOptions = { assetBaseUrl: '/viro/orbit-1.4.0/wasm/' };
+const rendererOptions = { assetBaseUrl: '/viro/orbit-1.5.0/wasm/' };
 const approvedKey = 'atelier.xr.started';
 
 async function mayResume() {

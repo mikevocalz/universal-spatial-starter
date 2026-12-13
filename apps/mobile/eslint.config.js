@@ -1,7 +1,6 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
-const { fixupConfigRules } = require('@acme/config/eslint/base.mjs');
-const expoConfig = require('eslint-config-expo/flat');
+const { fixupConfigRules, expoConfig } = require('@acme/config/eslint/base.mjs');
 const { dirname } = require('node:path');
 const { barrelRules } = require('@acme/config/eslint/barrels.mjs');
 const { FORBID_APP_ROOT_BARREL } = require('@acme/config/eslint/boundaries.mjs');

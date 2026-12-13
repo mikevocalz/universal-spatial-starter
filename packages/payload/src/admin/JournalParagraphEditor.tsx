@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { EnrichedTextInput, type EnrichedTextInputInstance } from 'react-native-enriched-html';
 import { Button as FormButton } from '@acme/ui/admin/form-controls';
@@ -39,7 +39,7 @@ export default function JournalParagraphEditor({ initial, locked, onApply, onCan
   }, [toolbarStore]);
   const pending = useRef(false);
   const loadedLock = useRef(locked);
-  loadedLock.current = locked;
+  useLayoutEffect(() => { loadedLock.current = locked; }, [locked]);
   async function apply() {
     if (pending.current || loadedLock.current) return;
     const editor = ref.current;

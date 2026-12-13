@@ -51,7 +51,6 @@
     "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
     "eslint": "catalog:",
-    "eslint-config-next": "catalog:",
     "expo": "catalog:",
     "tailwindcss": "catalog:",
     "typescript-api": "npm:typescript@6.0.3",
