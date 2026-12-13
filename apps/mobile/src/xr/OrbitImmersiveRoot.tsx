@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { BackHandler } from 'react-native';
-import { ViroVRSceneNavigator } from '@reactvision/react-viro';
+import { ViroVRSceneNavigator } from '@reactvision/react-viro/dist/components/ViroVRSceneNavigator';
 import { exitImmersiveScene } from '@expo-pico/core';
 import { OrbitLabScene } from '@acme/spatial';
 

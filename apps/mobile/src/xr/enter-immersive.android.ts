@@ -1,5 +1,5 @@
 import { enterImmersiveScene, getXrMode } from '@expo-pico/core';
-import { isQuest } from '@reactvision/react-viro';
+import { isQuest } from '@reactvision/react-viro/dist/components/Utilities/ViroPlatform';
 import { captureDomainError } from '@acme/observability';
 
 /**

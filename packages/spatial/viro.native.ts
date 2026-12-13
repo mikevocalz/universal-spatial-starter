@@ -1,4 +1,4 @@
-import * as ViroRuntime from '@reactvision/react-viro';
+import * as ViroRuntime from './viro-bindings';
 
 export {
   Viro3DObject,
@@ -41,7 +41,7 @@ export {
   transformDirection,
   worldToLocation,
   isQuest,
-} from '@reactvision/react-viro';
+} from './viro-bindings';
 
 export type ViroOpenXRRuntimeCapabilities = {
   eyeGazeExtensionAvailable: boolean;

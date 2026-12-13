@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentType, ReactNode } from 'react';
-import * as Viro from '@reactvision/react-viro';
+import * as Viro from './viro-bindings';
 
 type ProviderProps = { children?: ReactNode; [key: string]: unknown };
 type WindowProps = {
