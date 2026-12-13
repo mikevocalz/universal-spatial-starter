@@ -9,6 +9,7 @@ import { View, Text } from '@acme/ui/tw';
 import type { ProductModelSource } from '../ProductModelScene';
 import type { ARSurface } from './ProductARScene';
 import { createRoomSession, type RoomAim } from './web-room-session';
+import { defaultRoomAim, roomAimPixels, type RoomDimensions } from './room-placement';
 
 const rendererOptions = { assetBaseUrl: '/viro/orbit-1.4.0/wasm/' };
 const approvedKey = 'atelier.xr.started';
@@ -25,9 +26,9 @@ async function mayResume() {
   } catch { return remembered; }
 }
 
-export function ProductRoom({ model, surface, readyUrl = model.url }: { model: ProductModelSource; surface: ARSurface; readyUrl?: string | null }) {
+export function ProductRoom({ model, surface, readyUrl = model.url, dimensions }: { model: ProductModelSource; surface: ARSurface; readyUrl?: string | null; dimensions?: RoomDimensions | null }) {
   // Equivalent catalog refreshes must keep the current camera session and anchor.
-  const modelSpec = JSON.stringify([model.url, model.morph ?? null, model.scale, model.position, model.rotation]);
+  const modelSpec = JSON.stringify([model.url, model.morph ?? null, model.scale, model.position, model.rotation, model.boundsMm ?? null, dimensions ?? null]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const launch = useRef<() => void>(undefined);
   const room = useRef<ReturnType<typeof createRoomSession> | null>(null);
@@ -36,15 +37,15 @@ export function ProductRoom({ model, surface, readyUrl = model.url }: { model: P
     assetUrl.current = readyUrl;
     if (readyUrl) room.current?.setModelUrl(readyUrl);
   }, [readyUrl]);
-  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim }));
-  const { phase, message, aim } = useStore(ui, state => state);
+  const ui = useInstanceStore(() => ({ phase: 'idle', message: '', aim: 'scanning' as RoomAim, point: defaultRoomAim(surface) }));
+  const { phase, message, aim, point } = useStore(ui, state => state);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let closed = false;
     let pending: Promise<void> | undefined;
     let resize: ResizeObserver | undefined;
-    ui.setState({ phase: 'idle', message: '', aim: 'scanning' as RoomAim });
+    ui.setState({ phase: 'idle', message: '', aim: 'scanning', point: defaultRoomAim(surface) });
     let acquired = false;
     const hint = (text: string) => {
       if (!closed && ui.getState().message !== text) ui.setState({ message: text });
@@ -60,10 +61,15 @@ export function ProductRoom({ model, surface, readyUrl = model.url }: { model: P
         resize = new ResizeObserver(() => renderer.resize());
         resize.observe(canvas);
         renderer.resize();
-        const [url, morph, scale, position, rotation] = JSON.parse(modelSpec) as [string, string | null, number, ProductModelSource['position'], ProductModelSource['rotation']];
-        const active = createRoomSession(renderer, { url, morph: morph ?? undefined, scale, position, rotation }, surface, hint,
-          () => [canvas.clientWidth, canvas.clientHeight],
-          value => { if (!closed && ui.getState().aim !== value) ui.setState({ aim: value }); });
+        const [url, morph, scale, position, rotation, boundsMm, declared] = JSON.parse(modelSpec) as [string, string | null, number, ProductModelSource['position'], ProductModelSource['rotation'], RoomDimensions | null, RoomDimensions | null];
+        const active = createRoomSession(renderer, { url, morph: morph ?? undefined, scale, position, rotation, boundsMm: boundsMm ?? undefined }, surface, hint,
+          () => {
+            const { width, height } = canvas.getBoundingClientRect();
+            return [width, height];
+          },
+          (value, point) => {
+            if (!closed && (ui.getState().aim !== value || ui.getState().point !== point)) ui.setState({ aim: value, point });
+          }, declared);
         room.current = active;
         if (assetUrl.current) active.setModelUrl(assetUrl.current);
         hint('Opening camera…');
@@ -78,9 +84,12 @@ export function ProductRoom({ model, surface, readyUrl = model.url }: { model: P
         resize?.disconnect();
         if (acquired) releaseViroWebRenderer(canvas);
         acquired = false;
-        ui.setState({ phase: 'idle', message: error instanceof Error && error.name === 'NotAllowedError'
+        const message = error instanceof Error && error.name === 'NotAllowedError'
           ? 'Camera access is off. Allow it in this site’s camera settings, then try again.'
-          : error instanceof Error ? error.message : 'Camera could not start. Try again.' });
+          : error instanceof Error && error.name === 'NotFoundError'
+            ? 'No camera found. Open this on a phone with a rear camera.'
+            : error instanceof Error ? error.message : 'Camera could not start. Try again.';
+        ui.setState({ phase: 'idle', message });
       }
     };
     const begin = () => {
@@ -104,16 +113,21 @@ export function ProductRoom({ model, surface, readyUrl = model.url }: { model: P
         const box = event.currentTarget.getBoundingClientRect();
         room.current?.place(event.clientX - box.left, event.clientY - box.top, box.width, box.height);
       }} />
-      {phase === 'running' && aim !== 'placed' ? <View pointerEvents="none" aria-hidden className="absolute inset-0 items-center justify-center">
+      {phase === 'running' && (aim === 'scanning' || aim === 'ready') ? <View pointerEvents="none" aria-hidden
+        className="absolute -translate-x-1/2 -translate-y-1/2"
+        style={{ top: `${point[1] * 100}%`, left: `${point[0] * 100}%` }}>
         <View className={`h-6 w-6 rounded-full border-2 ${aim === 'ready' ? 'border-white bg-accent' : 'border-white bg-black/30'}`} />
       </View> : null}
       <View className="absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] items-center gap-2" pointerEvents="box-none">
-        {message ? <Text accessibilityLiveRegion="polite" className="rounded-card bg-surface-raised px-4 py-2 text-center font-sans text-base text-text">{message}</Text> : null}
-        {phase === 'running' && aim === 'ready' ? <Button title="Place here" onPress={() => {
+        {message ? <Text accessibilityLiveRegion="polite" className="max-w-sm rounded-card bg-surface-raised px-4 py-2 text-center font-sans text-base text-text">{message}</Text> : null}
+        {phase === 'running' && aim === 'ready' ? <Button title={surface === 'floor' ? 'Place on floor' : 'Place here'} onPress={() => {
           const canvas = canvasRef.current;
-          if (canvas) room.current?.place(canvas.clientWidth / 2, canvas.clientHeight / 2, canvas.clientWidth, canvas.clientHeight);
+          if (canvas) {
+            const { width, height } = canvas.getBoundingClientRect();
+            room.current?.place(...roomAimPixels(width, height, point), width, height);
+          }
         }} /> : null}
-        {phase === 'running' && aim === 'placed' && !message ? <Text className="rounded-card bg-surface-raised px-4 py-2 text-text">{surface === 'floor' ? 'Walk around to see the piece from different angles.' : 'Tap another spot to move the piece.'}</Text> : null}
+        {phase === 'running' && (aim === 'placed' || aim === 'paused') ? <Button title="Place again" onPress={() => room.current?.placeAgain()} /> : null}
         {phase === 'idle' ? <View><Button title="Start camera" onPress={() => launch.current?.()} /></View> : null}
       </View>
     </View>
