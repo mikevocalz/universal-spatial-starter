@@ -148,8 +148,7 @@ catalog:
   "@fishjam-cloud/react-native-webrtc": 0.32.0
   # Browser client for the Synthesia-hosted avatar room (a LiveKit room).
   livekit-client: 2.26.3
-  # Held at 1.11.0, not npm latest 2.1.0: @fishjam-cloud/react-native-client
-  # 0.31.2 declares it as an exact peer.
+  # Fishjam 0.32.0 still advertises 1.11.0. Verify its native client against 2.1.0.
   react-native-get-random-values: 2.1.0
   expo-localization: 59.0.0
   "@expo/dom-webview": 59.0.0
@@ -177,7 +176,7 @@ catalog:
   # recorder API (start/stop now reject instead of returning a status).
   react-native-audio-api: 1.1.0-nightly-a592528-20261213
   react-native-keyboard-controller: 1.25.0
-  # Nitro Modules V1 (alpha). One runtime for every Nitro library: nitro-core,
+  # Nitro Modules V1 (nightly). One runtime for every Nitro library: nitro-core,
   # react-native-nitro-modules and the generated bindings must match exactly,
   # or the app fails with "Nitro was installed twice".
   react-native-nitro-modules: 1.0.0-nightly.141.gd8c0fd3b1c0d
@@ -315,7 +314,7 @@ catalog:
   pg: 8.23.1
   # Better Auth's endpoints import zod; the server bundle resolves it from the app.
   zod: 4.6.7
-  # The `next` line; `latest` (0.14.x) is the Payload 3 line.
+  # The `next` line; `latest` (0.15.x) is the Payload 3 line.
   "@delmaredigital/payload-better-auth": 0.40.0-next.7
   # The better-auth family moves together: passkey peers better-auth exactly.
   better-auth: 1.7.30
