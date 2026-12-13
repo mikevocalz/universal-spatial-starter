@@ -34,6 +34,11 @@ jobs:
           EXPO_OFFLINE: "1"
         if: always() && steps.install.outcome == 'success'
         run: pnpm --filter mobile exec expo install --check
+      - name: Verify Sentry Swift package override
+        run: |
+          cd apps/mobile
+          test -f node_modules/@sentry/react-native/Package.swift
+          node -e "require('node:assert/strict').equal(require('./node_modules/@sentry/react-native/package.json').version, '8.39.0')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

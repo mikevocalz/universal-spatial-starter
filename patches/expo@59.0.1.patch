@@ -1,0 +1,20 @@
+diff --git a/scripts/spm/plugin.js b/scripts/spm/plugin.js
+--- a/scripts/spm/plugin.js
++++ b/scripts/spm/plugin.js
+@@ -905,7 +905,15 @@
+       product: productName,
+       iosDeploymentTarget,
+       spmPackages: linkedSpmPackages,
+-      expoPackages: expoPackages ?? [],
++      // ExpoRouter imports RNScreens directly. Resolve the same physical
++      // package the RN 0.89 autolinker made available to the app.
++      expoPackages: productName === 'ExpoRouter'
++        ? [...(expoPackages ?? []), {
++            name: 'RNScreens',
++            productName: 'RNScreens',
++            path: path.join(emitContext.reactNativeLibsDir, 'RNScreens'),
++          }]
++        : expoPackages ?? [],
+       sources,
+     },
+     emitContext

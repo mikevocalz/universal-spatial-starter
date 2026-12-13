@@ -130,10 +130,8 @@ catalog:
   expo-constants: 59.0.0
   # Native build number for @acme/observability/runtime (Sentry release, PostHog).
   expo-application: 59.0.0
-  # Sentry (@acme/observability, docs/adr/0017). The React Native SDK is the
-  # newest 8.28.x: SDK 59 bundledNativeModules.json names ~8.28.1 and npm
-  # latest 8.39.0 falls outside `expo install --check` (docs/DEPENDENCIES-HELD.md).
-  "@sentry/react-native": 8.28.1
+  # Sentry ships its SwiftPM wrapper in this release. Verify the exact version in CI.
+  "@sentry/react-native": 8.39.0
   # posthog-react-native's optional Expo peers (device and locale super-properties).
   expo-device: 59.0.0
   # Inbox push (docs/adr/0006, W8): expo-notifications is SDK 59 bundled
@@ -246,10 +244,10 @@ catalog:
   # runs inference from a VisionCamera worklet through its synchronous runSync.
   # Nitro V1 ports of the npm releases named in each version field
   # (5.2.5, 0.15.2 and 3.0.1), pinned to their release-branch commits.
-  react-native-vision-camera: github:mikevocalz/react-native-vision-camera-nitro-v1#b49f9aafd42de2d27ff8aab9a929a6aa0ccf6cdb
+  react-native-vision-camera: file:vendor/react-native-vision-camera-5.2.5-nitro-v1.1-b49f9aa.tgz
   react-native-vision-camera-worklets: github:mikevocalz/react-native-vision-camera-nitro-v1#74630fe4998208f75511805c9f48d27841d7601b
   react-native-vision-camera-resizer: github:mikevocalz/react-native-vision-camera-nitro-v1#db7dc6f26557afbb37039230033b90b9d0dc6282
-  react-native-nitro-image: github:mikevocalz/react-native-nitro-image-nitro-v1#46eaee14a4ff079243a421d2002d9f6039acecc0
+  react-native-nitro-image: file:vendor/react-native-nitro-image-0.15.2-nitro-v1.1-46eaee1.tgz
   react-native-fast-tflite: github:mikevocalz/react-native-fast-tflite-nitro-v1#8de48fb3269bc667acb418f42e5e30eef166800b
 
   # web
@@ -454,6 +452,16 @@ catalog:
 # 74630fe49982, built from nitro-v1 bdd57f5 after #7) ship the podspecs and
 # nitro_v1_cocoapods.rb.
 patchedDependencies:
+  nitro-canvas-in-Vision: patches/nitro-canvas-in-Vision.patch
+  react-native-webgpu@0.28.0: patches/react-native-webgpu@0.28.0.patch
+  react-native@0.89.0: patches/react-native@0.89.0.patch
+  react-native-gesture-handler@3.5.1: patches/react-native-gesture-handler@3.5.1.patch
+  '@fishjam-cloud/react-native-webrtc@0.32.0': patches/@fishjam-cloud__react-native-webrtc@0.32.0.patch
+  react-native-pulsar@1.7.0: patches/react-native-pulsar@1.7.0.patch
+  react-native-safe-area-context@5.11.1: patches/react-native-safe-area-context@5.11.1.patch
+  react-native-reanimated@4.8.1: patches/react-native-reanimated@4.8.1.patch
+  '@stripe/stripe-react-native@0.81.0': patches/@stripe__stripe-react-native@0.81.0.patch
+  expo@59.0.1: patches/expo@59.0.1.patch
   # Payload's APIError shares the name "APIError" with better-call's, and both
   # isAPIError checks match on the name alone, so a Payload error thrown while
   # Better Auth writes through the Payload adapter answers 200 with an empty
