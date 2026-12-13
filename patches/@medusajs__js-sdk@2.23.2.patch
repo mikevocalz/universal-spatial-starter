@@ -5,7 +5,7 @@ index a678f3b7ae7082f43c903ef8e0e0a3a04e943515..72bb3ac600d5187fc2c852735725213a
 @@ -1,13 +1,17 @@
  {
    "name": "@medusajs/js-sdk",
-   "version": "2.23.1",
+   "version": "2.23.2",
    "description": "SDK for the Medusa API",
    "main": "dist/index.js",
    "module": "dist/esm/index.js",

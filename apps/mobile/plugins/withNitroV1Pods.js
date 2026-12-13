@@ -1,6 +1,5 @@
 /**
- * Adds the two pods that the Nitro V1 podspecs depend on but that CocoaPods
- * trunk does not serve:
+ * Supplies upstream sources for pods unavailable from the CocoaPods index:
  *
  * - SimdUTF: NitroModules imports margelo/simdutf-swift, which is SwiftPM-only.
  *   The patched react-native-nitro-modules ships a podspec for it
@@ -21,6 +20,13 @@ function podLines() {
     `  nitro_modules_dir = File.dirname(\`node --print "require.resolve('react-native-nitro-modules/package.json')"\`.strip)`,
     `  pod 'SimdUTF', :podspec => File.join(nitro_modules_dir, 'apple/cocoapods/SimdUTF.podspec')`,
     `  pod 'RiveRuntime', :podspec => 'https://raw.githubusercontent.com/rive-app/rive-ios/${rive}/RiveRuntime.podspec'`,
+    // react-native-purchases and its UI require hybrid 21.8.0, which pins iOS 5.108.0.
+    "  rc_hybrid = { :git => 'https://github.com/RevenueCat/purchases-hybrid-common.git', :commit => '1e24cc1b5acb284af63ec3539f93a10e4c02c0b6' }",
+    "  rc_ios = { :git => 'https://github.com/RevenueCat/purchases-ios.git', :commit => '9d6421b650561727808154ebe90082028690ec56' }",
+    "  pod 'RevenueCat', rc_ios.dup",
+    "  pod 'RevenueCatUI', rc_ios.dup",
+    "  pod 'PurchasesHybridCommon', rc_hybrid.dup",
+    "  pod 'PurchasesHybridCommonUI', rc_hybrid.dup",
   ].join('\n');
 }
 

@@ -6,6 +6,7 @@ on:
       - tooling/verify-admin-upload-resume.mjs
       - tooling/admin-visual/**
       - packages/ui/**
+      - packages/payload/src/blog/**
       - packages/payload/src/admin/**
       - packages/payload/src/admin/SpatialModelUploadManager.tsx
       - packages/payload/src/models/**
@@ -16,6 +17,7 @@ on:
       - tooling/verify-admin-upload-resume.mjs
       - tooling/admin-visual/**
       - packages/ui/**
+      - packages/payload/src/blog/**
       - packages/payload/src/admin/**
       - packages/payload/src/admin/SpatialModelUploadManager.tsx
       - packages/payload/src/models/**
@@ -41,6 +43,7 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     env:
+      PAYLOAD_TELEMETRY_DISABLED: 'true'
       APP_ENV: development
       DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
       BETTER_AUTH_URL: http://localhost:5174
@@ -62,6 +65,10 @@ jobs:
           export PAYLOAD_SECRET="$(openssl rand -hex 32)"
           export TEST_ADMIN_PASSWORD="$(openssl rand -hex 20)"
           pnpm --filter @acme/payload migrate
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction \
+            -f packages/payload/src/blog/migrations/001-journal.sql \
+            -f packages/payload/src/blog/migrations/002-cover-photo.sql
+          export ATELIER_JOURNAL_READ=1
           ADMIN_SEED_PASSWORD="$TEST_ADMIN_PASSWORD" pnpm --filter @acme/payload seed:admin --email upload-fixture@atelier.test
           pnpm --filter admin-vite exec vite dev --host 127.0.0.1 > "$RUNNER_TEMP/admin-upload-resume.log" 2>&1 &
           server=$!

@@ -7,13 +7,13 @@ link. Medusa and other commerce integrations remain separate consumers.
 
 ## Supported interface
 
-Test target: Better Auth 1.7.29, Node 24, Zod 4, Square API version 2026-11-18.
+Test target: Better Auth 1.7.30, Node 24, Zod 4, Square API version 2026-11-18.
 The code is inside the starter for now, with separate server and client exports.
 It has no dependency on Payload APIs, Medusa or Expo. The standalone package
 build stages the same canonical sources into a temporary directory, compiles
 ESM and declaration files, runs the provider-fixture tests against unpatched
 registry dependencies, packs a local npm tarball, and checks an independent
-consumer with exact Better Auth 1.7.29 peers. Run
+consumer with exact Better Auth 1.7.30 peers. Run
 `node packages/payload/scripts/verify-square-package.mjs` from the repository.
 The CI job publishes only a workflow artifact, never to npm. The provisional
 package name is `@acme/better-auth-square`; public naming, expanded peer

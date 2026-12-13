@@ -188,6 +188,23 @@ export function ThreeCanvas<P>({
 
   useImperativeHandle(ref, () => ({ invalidate }));
 
+  // Drawing buffer follows layout size and the capped device pixel ratio.
+  const applySize = () => {
+    const rt = runtime.current!;
+    const { renderer, built } = rt;
+    if (!renderer || !built || size.width <= 0 || size.height <= 0) return;
+    const pixelRatio = Math.min(PixelRatio.get(), maxPixelRatio);
+    if (rt.sized && rt.width === size.width && rt.height === size.height && rt.pixelRatio === pixelRatio) return;
+    rt.width = size.width;
+    rt.height = size.height;
+    rt.pixelRatio = pixelRatio;
+    renderer.setPixelRatio(pixelRatio);
+    // false: the canvas keeps its 100% CSS size; only the drawing buffer changes.
+    renderer.setSize(size.width, size.height, false);
+    built.resize?.(size.width, size.height);
+    rt.sized = true;
+  };
+
   useEffect(() => {
     if (!pending && backend === null) onBackendChange?.(null);
   }, [pending, backend, onBackendChange]);
@@ -243,22 +260,6 @@ export function ThreeCanvas<P>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, hasSize, backend, device, load]);
 
-  // Drawing buffer follows layout size and the capped device pixel ratio.
-  const applySize = () => {
-    const rt = runtime.current!;
-    const { renderer, built } = rt;
-    if (!renderer || !built || size.width <= 0 || size.height <= 0) return;
-    const pixelRatio = Math.min(PixelRatio.get(), maxPixelRatio);
-    if (rt.sized && rt.width === size.width && rt.height === size.height && rt.pixelRatio === pixelRatio) return;
-    rt.width = size.width;
-    rt.height = size.height;
-    rt.pixelRatio = pixelRatio;
-    renderer.setPixelRatio(pixelRatio);
-    // false: the canvas keeps its 100% CSS size; only the drawing buffer changes.
-    renderer.setSize(size.width, size.height, false);
-    built.resize?.(size.width, size.height);
-    rt.sized = true;
-  };
   useEffect(() => {
     applySize();
     invalidate();

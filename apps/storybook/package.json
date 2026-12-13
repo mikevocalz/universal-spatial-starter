@@ -22,7 +22,7 @@
   "devDependencies": {
     "@acme/config": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
-    "@storybook/addon-vitest": "10.6.9",
+    "@storybook/addon-vitest": "11.0.5",
     "@storybook/react-vite": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
@@ -32,11 +32,11 @@
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "expo": "catalog:",
-    "playwright": "^1.65.1",
+    "playwright": "1.66.0",
     "rollup-plugin-visualizer": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
-    "terser": "5.46.0",
+    "terser": "5.51.4",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "^5.1.2"

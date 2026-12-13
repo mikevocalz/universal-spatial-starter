@@ -1,7 +1,7 @@
 import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 import { PLAN_SEEDS } from '../entitlements/plans.ts'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "payload"."enum_membership_plans_entitlement_id" AS ENUM('studio_plus');
   CREATE TYPE "payload"."enum_membership_plans_billing_period" AS ENUM('annual');
@@ -213,29 +213,22 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_entitlements_id_idx" ON "payload"."payload_locked_documents_rels" USING btree ("entitlements_id");
   CREATE INDEX "payload_locked_documents_rels_analytics_consent_id_idx" ON "payload"."payload_locked_documents_rels" USING btree ("analytics_consent_id");`)
 
-  // Seed the plans (src/entitlements/plans.ts). Skips a plan already there,
-  // so re-running after a manual insert changes nothing.
+  // Seed the historical table shape. The current Payload API expects _uuid,
+  // which is added later by the row ID migration. Never replace an existing plan.
   for (const plan of PLAN_SEEDS) {
-    const existing = await payload.find({ collection: 'membership-plans', where: { slug: { equals: plan.slug } }, limit: 1, depth: 0, overrideAccess: true, req })
-    if (existing.docs.length > 0) continue
-    await payload.create({
-      collection: 'membership-plans',
-      data: {
-        slug: plan.slug,
-        name: plan.name,
-        entitlementId: plan.entitlementId,
-        offeringId: plan.offeringId,
-        packageId: plan.packageId,
-        appleProductId: plan.appleProductId,
-        googleProductId: plan.googleProductId,
-        billingPeriod: plan.billingPeriod,
-        features: plan.features.map((feature) => ({ feature })),
-        active: true,
-      },
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
+    await db.execute(sql`
+      WITH inserted AS (
+        INSERT INTO "payload"."membership_plans"
+          (slug, name, entitlement_id, offering_id, package_id, apple_product_id, google_product_id, billing_period)
+        VALUES (${plan.slug}, ${plan.name}, ${plan.entitlementId}, ${plan.offeringId}, ${plan.packageId},
+                ${plan.appleProductId}, ${plan.googleProductId}, ${plan.billingPeriod})
+        ON CONFLICT (slug) DO NOTHING RETURNING id
+      )
+      INSERT INTO "payload"."membership_plans_features" (_order, _parent_id, id, feature)
+      SELECT ordinal, inserted.id, left(replace(gen_random_uuid()::text, '-', ''), 24), feature
+      FROM inserted CROSS JOIN jsonb_array_elements_text(${JSON.stringify(plan.features)}::jsonb)
+        WITH ORDINALITY AS features(feature, ordinal)
+    `)
   }
 }
 

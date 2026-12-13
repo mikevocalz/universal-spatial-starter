@@ -179,8 +179,7 @@ export function GpuCanvas<P>({
     rt.pixelRatio = pixelRatio;
     const canvas = rt.context?.canvas as { width: number; height: number } | undefined;
     if (canvas) {
-      canvas.width = Math.max(1, Math.round(size.width * pixelRatio));
-      canvas.height = Math.max(1, Math.round(size.height * pixelRatio));
+      resizeCanvas(canvas, size.width, size.height, pixelRatio);
     }
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- invalidate reads state through the runtime ref
@@ -230,4 +229,9 @@ export function GpuCanvas<P>({
       <Canvas ref={canvasRef} />
     </View>
   );
+}
+
+function resizeCanvas(canvas: { width: number; height: number }, width: number, height: number, ratio: number) {
+  canvas.width = Math.max(1, Math.round(width * ratio));
+  canvas.height = Math.max(1, Math.round(height * ratio));
 }

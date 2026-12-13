@@ -1,6 +1,6 @@
 # apps/medusa
 
-ATELIER's commerce engine: Medusa 2.23.1 on Postgres, and nothing else. There is no Redis to install or configure, in development or production ([ADR 0013](../../docs/adr/0013-medusa-on-postgres-only.md)).
+ATELIER's commerce engine: Medusa 2.23.2 on Postgres, and nothing else. There is no Redis to install or configure, in development or production ([ADR 0013](../../docs/adr/0013-medusa-on-postgres-only.md)).
 
 ## First run
 

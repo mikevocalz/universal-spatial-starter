@@ -20,6 +20,20 @@ and difference images, with a trace for failed interactions.
 Use a disposable local database, apply all Payload migrations, and seed the
 test admin `upload-fixture@atelier.test` with `seed:admin`. The seed command reads
 `ADMIN_SEED_PASSWORD`; use the same value for `TEST_ADMIN_PASSWORD` when testing.
+For the Journal test, install the optional tables once on the fresh test database
+and enable the collections before starting the server and Playwright.
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction \
+  -f packages/payload/src/blog/migrations/001-journal.sql \
+  -f packages/payload/src/blog/migrations/002-cover-photo.sql
+export ATELIER_JOURNAL_READ=1
+```
+
+The Journal test signs in through the local Better Auth endpoint, opens a new
+story, checks cancellation and focus restoration, then applies and reopens bold
+text. Autosave can create draft stories in the disposable database.
+
 Start `admin-vite` at `http://localhost:5174` with its Better Auth URL and admin
 URL set to that origin. Keep provider credentials absent. The suite creates or
 resets the single material keyed `visual-regression-oak`; never run it against

@@ -34,7 +34,7 @@ function Preview({ url, label }: { url: string; label: string }) {
       const { ViroWebRenderer, ViroLightType, ViroModelFormat } = await import('@reactvision/viro-web-renderer');
       if (controller.signal.aborted) return;
       if (!engine.current) {
-        const active = await ViroWebRenderer.create({ canvas: surface, assetBaseUrl: '/viro/orbit-1.4.0/wasm/' });
+        const active = await ViroWebRenderer.create({ canvas: surface, assetBaseUrl: '/viro/orbit-1.5.0/wasm/' });
         const scene = active.scene;
         const root = scene.getRootNode();
         const pivot = scene.createNode();

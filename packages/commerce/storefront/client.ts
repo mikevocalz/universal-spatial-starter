@@ -1,5 +1,5 @@
 // The one Medusa client web and native share (Prompt 3, M5). It wraps
-// @medusajs/js-sdk 2.23.1 (`Client` and `Store`, dist/esm) and only ever sends
+// @medusajs/js-sdk 2.23.2 (`Client` and `Store`, dist/esm) and only ever sends
 // choices: a variant and a quantity, an address, an option id, a slot id, a
 // promotion code, a payment provider. Prices, totals, tax, discounts and stock
 // come back from Medusa (law 3); nothing here computes or sends one.
@@ -86,7 +86,7 @@ export function createCommerceClient(config: CommerceConfig) {
   // `Auth`, which a storefront never calls but which keep about 95 kB of code in
   // the app bundle: Metro cannot drop them from the class's constructor. The
   // package's exports map has no entry for these two files, so
-  // patches/@medusajs__js-sdk@2.23.1.patch adds them.
+  // patches/@medusajs__js-sdk@2.23.2.patch adds them.
   const client = new Client({
     baseUrl: config.baseUrl.replace(/\/$/, ''),
     publishableKey: config.publishableKey,

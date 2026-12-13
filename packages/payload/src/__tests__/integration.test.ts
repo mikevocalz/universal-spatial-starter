@@ -361,7 +361,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(response.status, 401);
   });
 
-  // patches/@better-auth__core@1.7.29.patch. Unpatched, sign-up answers 200
+  // patches/@better-auth__core@1.7.30.patch. Unpatched, sign-up answers 200
   // with no body and no account: the client believes it signed up.
   it('answers sign-up with an error, not "200" with an empty body, when a Payload APIError escapes the adapter', async () => {
     const { response } = await signUp(REFUSED_EMAIL);
@@ -370,7 +370,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(users.totalDocs, 0);
   });
 
-  // patches/better-call@1.4.6.patch. Better Auth's update-user does not catch
+  // patches/better-call@1.4.9.patch. Better Auth's update-user does not catch
   // adapter errors, so the error reaches better-call's router; unpatched it
   // answers 200 with no body although nothing was saved.
   it('answers update-user with 500, not "200" with an empty body, when a Payload APIError escapes the adapter', async () => {
@@ -1530,6 +1530,13 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(plan.packageId, '$rc_annual');
       assert.equal(plan.appleProductId, 'atelier_studio_plus_annual');
       assert.equal(plan.googleProductId, 'atelier_studio_plus');
+      // These features were inserted with varchar IDs before Payload's row ID migration.
+      const features = plan.features as { id: string; feature: string }[];
+      assert.deepEqual(features.map(row => row.feature), [
+        'Everything in Free', 'Unlimited room projects', 'Room project export',
+      ]);
+      assert.equal(new Set(features.map(row => row.id)).size, features.length);
+      for (const row of features) assert.match(row.id, /^[0-9a-f]{24}$/);
       // The paywall reads the price from the RevenueCat offering (ADR 0016).
       assert.ok(!Object.keys(plan).some((k) => /price|amount|currency/i.test(k)), 'no price field');
     });
