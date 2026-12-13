@@ -1,24 +1,14 @@
 import type { Endpoint, PayloadRequest } from 'payload';
 import { readRole, readUserId } from '../access/roles.ts';
 import { fail, json, readBody, text } from './http.ts';
-import { ConciergeTextError, createGeminiConciergeText } from './concierge-gemini-text.ts';
+import { ConciergeTextError } from './concierge-gemini-text.ts';
+import { conciergeDemoConfiguration, conciergeTextConfiguration } from './concierge-configuration.ts';
 import { createConciergeTextStore, type ConciergePool } from './concierge-text-store.ts';
-import { conciergeTextAudience } from './concierge-text-audience.ts';
 
 const KEY = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function setup(env: NodeJS.ProcessEnv) {
-  const dailyLimit = Number(env.ATELIER_CONCIERGE_TEXT_DAILY_LIMIT);
-  const customerIds = conciergeTextAudience(env);
-  // Only new code knows the demo switch, so older deployments cannot be activated by it.
-  const enabled = env.ATELIER_DEMO_STORE === 'true'
-    ? env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED
-    : env.ATELIER_CONCIERGE_TEXT_ENABLED;
-  if (enabled !== 'true' || !env.ATELIER_GEMINI_API_KEY ||
-      !env.ATELIER_GEMINI_TEXT_MODEL || customerIds === undefined ||
-      !Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 1000) return undefined;
-  try {
-    return { customerIds, dailyLimit, generate: createGeminiConciergeText({ apiKey: env.ATELIER_GEMINI_API_KEY, model: env.ATELIER_GEMINI_TEXT_MODEL }) };
-  } catch { return undefined; }
+  if (env.ATELIER_DEMO_STORE === 'true') return conciergeDemoConfiguration(env)?.text;
+  return env.ATELIER_CONCIERGE_TEXT_ENABLED === 'true' ? conciergeTextConfiguration(env) : undefined;
 }
 type Setup = NonNullable<ReturnType<typeof setup>>;
 
