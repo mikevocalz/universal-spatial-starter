@@ -1530,6 +1530,13 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(plan.packageId, '$rc_annual');
       assert.equal(plan.appleProductId, 'atelier_studio_plus_annual');
       assert.equal(plan.googleProductId, 'atelier_studio_plus');
+      // These features were inserted with varchar IDs before Payload's row ID migration.
+      const features = plan.features as { id: string; feature: string }[];
+      assert.deepEqual(features.map(row => row.feature), [
+        'Everything in Free', 'Unlimited room projects', 'Room project export',
+      ]);
+      assert.equal(new Set(features.map(row => row.id)).size, features.length);
+      for (const row of features) assert.match(row.id, /^[0-9a-f]{24}$/);
       // The paywall reads the price from the RevenueCat offering (ADR 0016).
       assert.ok(!Object.keys(plan).some((k) => /price|amount|currency/i.test(k)), 'no price field');
     });

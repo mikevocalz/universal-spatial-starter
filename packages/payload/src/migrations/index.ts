@@ -1,3 +1,4 @@
+import * as rowIDs from './20261213_165000_payload_row_ids.ts';
 import * as migration_20261129_154419_initial from './20261129_154419_initial.ts';
 import * as migration_20261129_175334_two_factor from './20261129_175334_two_factor.ts';
 import * as migration_20261129_191019_storefront_content from './20261129_191019_storefront_content.ts';
@@ -96,4 +97,5 @@ export const migrations = [
   { up: conciergeText.up, down: conciergeText.down, name: '20261204_040000_concierge_text' },
   { up: catalogTaxonomy.up, down: catalogTaxonomy.down, name: '20261205_120000_catalog_taxonomy' },
   { up: profilePhone.up, down: profilePhone.down, name: '20261207_040000_profile_phone' },
+  { up: rowIDs.up, down: rowIDs.down, name: '20261213_165000_payload_row_ids' },
 ];
