@@ -1,0 +1,17 @@
+appId: dev.spatialstarter.app
+---
+- scrollUntilVisible:
+    element: "Change time"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Change time"
+- scrollUntilVisible:
+    element: "${TIME}"
+    direction: DOWN
+    centerElement: true
+- tapOn: "${TIME}"
+- scrollUntilVisible:
+    element: "Confirm new time"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: 01-selected

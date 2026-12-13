@@ -1,0 +1,23 @@
+appId: dev.spatialstarter.app
+---
+- tapOn: "Confirm new time"
+- scrollUntilVisible:
+    element: "That time or your consultation changed.*"
+    direction: UP
+    centerElement: true
+- takeScreenshot: 02-conflict
+- scrollUntilVisible:
+    element: "${TIME}"
+    direction: DOWN
+    centerElement: true
+- tapOn: "${TIME}"
+- scrollUntilVisible:
+    element: "Confirm new time"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Confirm new time"
+- scrollUntilVisible:
+    element: "Consultation moved to .*"
+    direction: UP
+    centerElement: true
+- takeScreenshot: 03-moved

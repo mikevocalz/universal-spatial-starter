@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "fix/atelier-private-concierge-demo": false } },
+  "git": { "deploymentEnabled": { "fix/atelier-private-concierge-demo": false, "fix/atelier-web-floor-placement": false } },
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm --filter admin-vite... build",
   "framework": null

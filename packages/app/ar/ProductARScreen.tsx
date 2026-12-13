@@ -29,7 +29,7 @@ export function ProductARScreen({ handle, material }: { handle: string; material
       {load.state !== 'missing' && load.state !== 'error' && !room.failed ? <H1 className="sr-only">XR View · {product?.title ?? handle}</H1> : null}
       {load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} />
         : room.failed ? <LoadFailed onRetry={room.retry} />
-        : model && product ? <Suspense fallback={<P role="status" className="m-auto font-sans text-text">Opening XR…</P>}><Room model={model} readyUrl={room.url ?? null} surface={product.arPlacement} /></Suspense>
+        : model && product ? <Suspense fallback={<P role="status" className="m-auto font-sans text-text">Opening XR…</P>}><Room model={model} readyUrl={room.url ?? null} surface={product.arPlacement} dimensions={product.dimensionsMm} /></Suspense>
         : detail && !source ? <P className="m-auto font-sans text-text">{arCopy.noModelHeading}</P> : <P role="status" className="m-auto font-sans text-text">Loading the piece for XR…</P>}
       <CloseRoom handle={handle} finish={finish} />
     </View>
