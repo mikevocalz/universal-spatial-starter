@@ -47,11 +47,12 @@ diff --git a/ios/Haptics.mm b/ios/Haptics.mm
 index f0b5be2..187ca80 100644
 --- a/ios/Haptics.mm
 +++ b/ios/Haptics.mm
-@@ -1,3 +1,11 @@
+@@ -1,3 +1,12 @@
 +#if defined(RN_PULSAR_SWIFTPM)
 +// The generated TurboModule header uses these types. With Clang C++ modules
 +// enabled for Pulsar's Swift interface, React's transitive imports don't make
 +// them visible in this translation unit.
++#include <folly/json/dynamic.h>
 +#include <jsi/jsi.h>
 +#include <ReactCommon/SchedulerPriority.h>
 +#include <ReactCommon/CallInvoker.h>

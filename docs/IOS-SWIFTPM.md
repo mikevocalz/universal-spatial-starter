@@ -31,7 +31,7 @@ The first full Expo prebuild ([Actions run 46654231144](https://github.com/mikev
 | Passkey 3.7.1 | Use the upstream manifest and verify Release bridge registration. |
 | Stripe 0.81.0 | The local package splits the React Native Swift/Objective-C++ wrapper and links Stripe iOS 26.13.0. Release compiles its Fabric code with the same `NDEBUG` setting as prebuilt React Native. Objective-C runtime names and selectors stay unchanged. PaymentSheet and Apple Pay still need a sandbox/device run. |
 
-A manifest passing inspection is **not** a native compile. The SwiftPM build job stays strict; a successful resolution, compile, and functional smoke test are still required. Keep matched RevenueCat core/UI 11.1.0 while CocoaPods remains the supported default. RevenueCat 12.0.0 cannot replace the CocoaPods lane; switch both packages together only once the complete native app compiles via SwiftPM and its billing behavior can be verified.
+The CocoaPods Debug build passed on SDK 59 at 4a012caf. SwiftPM requires a separate build, simulator launch and device acceptance. The CocoaPods plugin pins the upstream sources for PurchasesHybridCommon 21.8.0 and RevenueCat 5.108.0.
 
 ## SDK 59 integration
 
