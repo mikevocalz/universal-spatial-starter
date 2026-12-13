@@ -6,6 +6,10 @@ manifest and a frozen lockfile. Build fresh development clients and release
 binaries before publishing any SDK 59 update. Existing SDK 58 clients have
 a different native runtime.
 
+Before deploying the web and admin applications, back up the database and apply
+the Payload row ID migration in a coordinated release window. The previous
+application expects the old row schema. Rollback requires restoring the backup.
+
 ## Verification
 
 Run these commands from the repository root.
