@@ -1,3 +1,5 @@
+import { fixupConfigRules } from '@eslint/compat';
+export { fixupConfigRules, expoConfig };
 // Shared flat config for workspace packages (TS/React libraries).
 // Apps layer their platform preset (expo / next) and add boundaries themselves.
 import { defineConfig } from 'eslint/config';
@@ -6,7 +8,7 @@ import { boundaries } from './boundaries.mjs';
 
 export function baseConfig(extraBoundaryPatterns = []) {
   return defineConfig([
-    expoConfig,
+    fixupConfigRules(expoConfig),
     boundaries(extraBoundaryPatterns),
     {
       // Query keys come from <domain>.keys.ts factories so a fetch and its invalidation use the same key.

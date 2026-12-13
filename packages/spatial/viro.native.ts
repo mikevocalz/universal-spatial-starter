@@ -1,47 +1,50 @@
-import * as ViroRuntime from '@reactvision/react-viro';
+// Import only the native components used by this app. The full entry also loads Studio and Specs.
+import { isVisionOS as nativeIsVisionOS } from '@reactvision/react-viro/dist/components/VisionOS/ViroVisionOSModule';
+import { metaHorizonFormFactor as nativeMetaHorizonFormFactor, isKnownQuest as nativeIsKnownQuest, isMetaHorizonXR as nativeIsMetaHorizonXR, isPico as nativeIsPico, isQuest as nativeIsQuest } from '@reactvision/react-viro/dist/components/Utilities/ViroPlatform';
+import { getOpenXRRuntimeCapabilities as nativeGetOpenXRRuntimeCapabilities, triggerHaptic as nativeTriggerHaptic, useVRViewTag as nativeUseVRViewTag } from '@reactvision/react-viro/dist/components/Utilities/VRModuleOpenXR';
 
-export {
-  Viro3DObject,
-  Viro3DSceneNavigator,
-  ViroAnimations,
-  ViroARScene,
-  ViroARPlaneSelector,
-  ViroARSceneNavigator,
-  ViroARTrackingReasonConstants,
-  ViroTrackingStateConstants,
-  isARSupportedOnDevice,
-  checkPermissions,
-  requestRequiredPermissions,
-  ViroSharedFrame,
-  ViroAmbientLight,
-  ViroBox,
-  ViroController,
-  ViroDirectionalLight,
-  ViroGameLoop,
-  ViroMaterials,
-  ViroNode,
-  ViroPolyline,
-  ViroQuad,
-  ViroScene,
-  ViroText,
-  ViroVirtualButton,
-  ViroVirtualJoystick,
-  ViroXRSceneNavigator,
-  useViroColocation,
-  useViroColocationRoom,
-  useViroReplicatedState,
-  metaSpatialAnchorFrameSource,
-  cloudAnchorFrameSource,
-  visionOSSharedSpaceFrameSource,
-  normaliseJoinCode,
-  formatJoinCode,
-  invertTransform,
-  parseLocationTransform,
-  poseCsv,
-  transformDirection,
-  worldToLocation,
-  isQuest,
-} from '@reactvision/react-viro';
+export { ViroAnimations } from '@reactvision/react-viro/dist/components/Animation/ViroAnimations';
+export { Viro3DObject } from '@reactvision/react-viro/dist/components/Viro3DObject';
+export { ViroAmbientLight } from '@reactvision/react-viro/dist/components/ViroAmbientLight';
+export { ViroSharedFrame } from '@reactvision/react-viro/dist/components/AR/ViroSharedFrame';
+export { useViroColocation } from '@reactvision/react-viro/dist/components/hooks/useViroColocation';
+export { useViroColocationRoom } from '@reactvision/react-viro/dist/components/hooks/useViroColocationRoom';
+export { formatJoinCode, normaliseJoinCode } from '@reactvision/react-viro/dist/components/AR/ViroColocationRooms';
+export { useViroReplicatedState } from '@reactvision/react-viro/dist/components/hooks/useViroReplicatedState';
+export { cloudAnchorFrameSource, metaSpatialAnchorFrameSource, visionOSSharedSpaceFrameSource } from '@reactvision/react-viro/dist/components/AR/ViroFrameSource';
+export { invertTransform, parseLocationTransform, poseCsv, transformDirection, worldToLocation } from '@reactvision/react-viro/dist/components/AR/ViroLocationFrame';
+export { ViroARPlaneSelector } from '@reactvision/react-viro/dist/components/AR/ViroARPlaneSelector';
+export { ViroARScene } from '@reactvision/react-viro/dist/components/AR/ViroARScene';
+export { ViroARSceneNavigator } from '@reactvision/react-viro/dist/components/AR/ViroARSceneNavigator';
+export { ViroBox } from '@reactvision/react-viro/dist/components/ViroBox';
+export { ViroARTrackingReasonConstants, ViroTrackingStateConstants } from '@reactvision/react-viro/dist/components/ViroConstants';
+export { ViroController } from '@reactvision/react-viro/dist/components/ViroController';
+export { ViroVirtualJoystick } from '@reactvision/react-viro/dist/components/ViroVirtualJoystick';
+export { ViroVirtualButton } from '@reactvision/react-viro/dist/components/ViroVirtualButton';
+export { ViroGameLoop } from '@reactvision/react-viro/dist/components/ViroGameLoop';
+export { ViroDirectionalLight } from '@reactvision/react-viro/dist/components/ViroDirectionalLight';
+export { ViroMaterials } from '@reactvision/react-viro/dist/components/Material/ViroMaterials';
+export { ViroNode } from '@reactvision/react-viro/dist/components/ViroNode';
+export { ViroPolyline } from '@reactvision/react-viro/dist/components/ViroPolyline';
+export { ViroQuad } from '@reactvision/react-viro/dist/components/ViroQuad';
+export { ViroScene } from '@reactvision/react-viro/dist/components/ViroScene';
+export { ViroText } from '@reactvision/react-viro/dist/components/ViroText';
+export { ViroXRSceneNavigator } from '@reactvision/react-viro/dist/components/ViroXRSceneNavigator';
+export { Viro3DSceneNavigator } from '@reactvision/react-viro/dist/components/Viro3DSceneNavigator';
+export { isQuest } from '@reactvision/react-viro/dist/components/Utilities/ViroPlatform';
+export { checkPermissions, isARSupportedOnDevice, requestRequiredPermissions } from '@reactvision/react-viro/dist/components/Utilities/ViroUtils';
+
+const ViroRuntime = {
+  getOpenXRRuntimeCapabilities: nativeGetOpenXRRuntimeCapabilities,
+  isKnownQuest: nativeIsKnownQuest,
+  isMetaHorizonXR: nativeIsMetaHorizonXR,
+  isPico: nativeIsPico,
+  isQuest: nativeIsQuest,
+  isVisionOS: nativeIsVisionOS,
+  metaHorizonFormFactor: nativeMetaHorizonFormFactor,
+  triggerHaptic: nativeTriggerHaptic,
+  useVRViewTag: nativeUseVRViewTag,
+};
 
 export type ViroOpenXRRuntimeCapabilities = {
   eyeGazeExtensionAvailable: boolean;

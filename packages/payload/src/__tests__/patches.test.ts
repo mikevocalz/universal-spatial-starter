@@ -8,7 +8,7 @@ import { isAPIError as coreIsAPIError } from '@better-auth/core/utils/is-api-err
 import { APIError as BetterCallAPIError, createEndpoint, createRouter } from 'better-call';
 import { APIError as PayloadAPIError } from 'payload';
 
-describe('patches/better-call@1.4.6.patch', () => {
+describe('patches/better-call@1.4.9.patch', () => {
   it('renders a Payload APIError thrown by an endpoint as a real 500, not "200 <status>" with no body', async () => {
     const boom = createEndpoint('/boom', { method: 'GET' }, async () => {
       throw new PayloadAPIError('Payload refused the write', 500);
@@ -29,7 +29,7 @@ describe('patches/better-call@1.4.6.patch', () => {
   });
 });
 
-describe('patches/@better-auth__core@1.7.29.patch', () => {
+describe('patches/@better-auth__core@1.7.30.patch', () => {
   it('does not take a Payload APIError for its own', () => {
     const error = new PayloadAPIError('Payload refused the write', 400);
     assert.equal(error.name, 'APIError');

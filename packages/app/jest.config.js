@@ -42,6 +42,8 @@ const NATIVE_ONLY = [
 module.exports = {
   ...preset,
   displayName: 'native',
+  // Each worker loads the full Expo transform graph. Bound memory on high-core runners.
+  maxWorkers: 2,
   resolver: join(__dirname, 'jest.resolver.js'),
   testMatch: ['<rootDir>/**/*.native.test.tsx'],
   moduleNameMapper: {

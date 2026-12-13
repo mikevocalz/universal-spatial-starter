@@ -25,19 +25,25 @@ const DigitalVariantWidget = ({ data: variant }: DetailWidgetProps<AdminProductV
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const { digital } = await sdk.client.fetch<{ digital: VariantDigital }>(`/admin/digital/variants/${variant.id}`)
+      if (signal?.aborted) return
       setCurrent(digital)
       setKind(digital.kind ?? "none")
       setLoadError(null)
     } catch (error) {
-      setLoadError(errorText(error))
+      if (!signal?.aborted) setLoadError(errorText(error))
     }
   }, [variant.id])
 
   useEffect(() => {
-    void load()
+    const controller = new AbortController()
+    // Let Strict Mode clean up a discarded mount before starting the request.
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal)
+    })
+    return () => controller.abort()
   }, [load])
 
   const save = async () => {

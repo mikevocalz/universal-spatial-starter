@@ -1,7 +1,8 @@
 'use client';
 
 import type { ComponentType, ReactNode } from 'react';
-import * as Viro from '@reactvision/react-viro';
+import * as Layout from '@reactvision/react-viro/dist/components/Spatial/ViroSpatialLayout';
+import { ViroRivePanel } from '@reactvision/react-viro/dist/components/ViroRivePanel';
 
 type ProviderProps = { children?: ReactNode; [key: string]: unknown };
 type WindowProps = {
@@ -25,7 +26,7 @@ type ForkExports = {
   ViroRivePanel?: ComponentType<Record<string, unknown>>;
 };
 
-const fork = Viro as unknown as typeof Viro & ForkExports;
+const fork = { ...Layout, ViroRivePanel } as unknown as ForkExports;
 
 export function getSpatialForkCapabilities() {
   const support = fork.getViroSpatialLayoutSupport?.();
