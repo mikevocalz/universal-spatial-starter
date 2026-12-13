@@ -109,7 +109,33 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
 
   it('serves wishlists once the migration is back up', async () => {
     const { migrations } = await import('../migrations/index.ts');
+    const upgrade = migrations.findIndex(m => m.name === '20261213_165000_payload_row_ids');
+    assert.ok(upgrade > 0);
+    await payload.db.migrate({ migrations: migrations.slice(0, upgrade) as never });
+    // Optional storefront extensions installed outside the baseline migrations.
+    await execute(sql`
+      ALTER TABLE payload.pages_blocks_bento_modules ADD COLUMN source_position numeric;
+      CREATE TABLE payload.products_blocks_bento (id varchar PRIMARY KEY, _parent_id integer NOT NULL, _path text);
+      CREATE TABLE payload.products_blocks_bento_modules (
+        id varchar PRIMARY KEY, _parent_id varchar NOT NULL REFERENCES payload.products_blocks_bento(id) ON DELETE CASCADE,
+        source_position numeric, action_href text
+      );
+      CREATE TABLE payload.blog_posts_sections (id varchar PRIMARY KEY, _parent_id integer NOT NULL, inline_format jsonb);
+      INSERT INTO payload.blog_posts_sections VALUES ('section', 1, '{"version":1}');
+      INSERT INTO payload.products_blocks_bento VALUES ('parent', 7, 'hero');
+      INSERT INTO payload.products_blocks_bento_modules VALUES ('child', 'parent', 4, '/shop');
+    `);
     await payload.db.migrate({ migrations: migrations as never });
+    const nested = await execute(sql`
+      SELECT p._uuid AS parent, m._uuid AS child, m.action_href, m.source_position::int AS position
+      FROM payload.products_blocks_bento p JOIN payload.products_blocks_bento_modules m ON m._parent_id = p.id
+    `);
+    assert.deepEqual(nested.rows, [{ parent: 'parent', child: 'child', action_href: '/shop', position: 4 }]);
+    assert.ok((await columns('pages_blocks_bento_modules')).includes('source_position numeric'));
+    const journal = await execute(sql`SELECT _uuid, inline_format FROM payload.blog_posts_sections`);
+    assert.deepEqual(journal.rows, [{ _uuid: 'section', inline_format: { version: 1 } }]);
+    await execute(sql`DELETE FROM payload.products_blocks_bento WHERE _uuid = 'parent'`);
+    assert.deepEqual((await execute(sql`SELECT id FROM payload.products_blocks_bento_modules`)).rows, []);
     const user = await payload.create({
       collection: 'users',
       data: { email: 'migration@example.com', name: 'Migration', role: 'customer', emailVerified: true } as never,

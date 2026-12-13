@@ -56,7 +56,8 @@ CREATE TABLE "payload"."_blog_authors_v_rels" (
 CREATE TABLE "payload"."blog_posts_sections" (
 	"_order" integer NOT NULL,
 	"_parent_id" integer NOT NULL,
-	"id" varchar PRIMARY KEY NOT NULL,
+	"id" serial PRIMARY KEY NOT NULL,
+	"_uuid" varchar,
 	"heading" varchar,
 	"paragraph" varchar,
 	"inline_format" jsonb
@@ -237,6 +238,7 @@ CREATE INDEX "_blog_authors_v_rels_parent_idx" ON "payload"."_blog_authors_v_rel
 CREATE INDEX "_blog_authors_v_rels_path_idx" ON "payload"."_blog_authors_v_rels" USING btree ("path");
 CREATE INDEX "_blog_authors_v_rels_users_id_idx" ON "payload"."_blog_authors_v_rels" USING btree ("users_id");
 CREATE INDEX "_blog_authors_v_rels_service_accounts_id_idx" ON "payload"."_blog_authors_v_rels" USING btree ("service_accounts_id");
+CREATE UNIQUE INDEX "blog_posts_sections_parent_uuid_idx" ON "payload"."blog_posts_sections" USING btree ("_parent_id","_uuid");
 CREATE INDEX "blog_posts_sections_order_idx" ON "payload"."blog_posts_sections" USING btree ("_order");
 CREATE INDEX "blog_posts_sections_parent_id_idx" ON "payload"."blog_posts_sections" USING btree ("_parent_id");
 CREATE UNIQUE INDEX "blog_posts_slug_idx" ON "payload"."blog_posts" USING btree ("slug");
