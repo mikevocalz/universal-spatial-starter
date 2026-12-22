@@ -719,6 +719,7 @@ overrides:
 patchedDependencies:
   '@better-auth/core@1.7.30': 4350fb7aa36cc99a1a44804a981400ce15f32e0de001fbb100674065afd4881a
   '@medusajs/js-sdk@2.23.2': 58d2d03446932692efa01658156ab6352d6fb046bbc9dbb54175040de2168b9d
+  '@reactvision/viro-web-renderer@1.5.0': 6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150
   '@rive-app/react-native@0.5.20-nitro-v1.0': f2deb5c70cb19d9f6870a32fc0506ba921e277ce357ec77b56e2013130158438
   better-call@1.4.9: 2150ebf44ee176b14ab041ceb022404f73bbedf6ee8960d86f8e845266102ee6
   expo-modules-autolinking@59.0.1: ffed12db13fcfc809d76fa6d7eb68b326b8dd5a85b0b7472f06d4c3d1b10317c
@@ -1017,7 +1018,7 @@ importers:
         version: 7.5.3(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(1b42f4e2d642ccc36ea51da9841835ef)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(6a82b04bd65654287cbaed23d11cbebc)
       '@rive-app/react-native':
         specifier: 'catalog:'
         version: https://codeload.github.com/mikevocalz/rive-react-native-nitro-v1/tar.gz/3edb33b456741d5984a5e66b281d0f96fb21c1d4(patch_hash=f2deb5c70cb19d9f6870a32fc0506ba921e277ce357ec77b56e2013130158438)(nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d)(react-native-nitro-modules@1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=d5b4681d80438fa601aea432b85bed190ec76bca5fa0a87dc7e25672bbf537fc)(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1352,10 +1353,10 @@ importers:
         version: 16.5.1
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(cfc18eb4c8c02127e43883bca38bcc6a)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(87c95ac6ef3081d17846caa8ddb81e7b)
       '@reactvision/viro-web-renderer':
         specifier: 'catalog:'
-        version: 1.5.0
+        version: 1.5.0(patch_hash=6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150)
       '@rive-app/react-webgl2':
         specifier: 'catalog:'
         version: 4.43.0(react@19.3.1)
@@ -2128,10 +2129,10 @@ importers:
         version: link:../ui
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(cfc18eb4c8c02127e43883bca38bcc6a)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(87c95ac6ef3081d17846caa8ddb81e7b)
       '@reactvision/viro-web-renderer':
         specifier: 'catalog:'
-        version: 1.5.0
+        version: 1.5.0(patch_hash=6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150)
       '@rive-app/react-native':
         specifier: 'catalog:'
         version: https://codeload.github.com/mikevocalz/rive-react-native-nitro-v1/tar.gz/3edb33b456741d5984a5e66b281d0f96fb21c1d4(patch_hash=f2deb5c70cb19d9f6870a32fc0506ba921e277ce357ec77b56e2013130158438)(nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d)(react-native-nitro-modules@1.0.0-nightly.141.gd8c0fd3b1c0d(patch_hash=d5b4681d80438fa601aea432b85bed190ec76bca5fa0a87dc7e25672bbf537fc)(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -23058,7 +23059,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(1b42f4e2d642ccc36ea51da9841835ef)':
+  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(6a82b04bd65654287cbaed23d11cbebc)':
     dependencies:
       '@babel/parser': 8.1.3
       react: 19.3.1
@@ -23067,7 +23068,7 @@ snapshots:
     optionalDependencies:
       '@metavr/layout-compat': 1.1.0(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@metavr/layout-window-compat': 1.1.0(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
-      '@reactvision/viro-web-renderer': 1.5.0
+      '@reactvision/viro-web-renderer': 1.5.0(patch_hash=6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150)
       expo: 59.0.1(bdf6d4d8a2c88e3035bf258d45d87e0b)
       react-native-web: 0.22.0-rc.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
     transitivePeerDependencies:
@@ -23086,7 +23087,7 @@ snapshots:
       - react-native-worklets
       - use-sync-external-store
 
-  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(cfc18eb4c8c02127e43883bca38bcc6a)':
+  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(87c95ac6ef3081d17846caa8ddb81e7b)':
     dependencies:
       '@babel/parser': 8.1.3
       react: 19.3.1
@@ -23095,7 +23096,7 @@ snapshots:
     optionalDependencies:
       '@metavr/layout-compat': 1.1.0(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@metavr/layout-window-compat': 1.1.0(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
-      '@reactvision/viro-web-renderer': 1.5.0
+      '@reactvision/viro-web-renderer': 1.5.0(patch_hash=6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150)
       expo: 59.0.1(a613251d303b2a8f7c5f70f1189c540b)
       react-native-web: 0.22.0-rc.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
     transitivePeerDependencies:
@@ -23107,7 +23108,7 @@ snapshots:
       - react-native-worklets
       - use-sync-external-store
 
-  '@reactvision/viro-web-renderer@1.5.0': {}
+  '@reactvision/viro-web-renderer@1.5.0(patch_hash=6defa2777f3ed34425ef8e68f3aa49470f36e0ba7feaa5637e02f5bde12bf150)': {}
 
   '@redis/bloom@6.4.0(@redis/client@6.4.0(@opentelemetry/api@1.10.0))':
     dependencies:
