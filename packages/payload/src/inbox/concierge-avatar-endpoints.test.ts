@@ -45,7 +45,12 @@ test('the demo storefront exposes only the same dedicated accounts as text and f
   const env: NodeJS.ProcessEnv = {
     NODE_ENV: 'test',
     ATELIER_DEMO_STORE: 'true',
-    ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED: 'true',
+    ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED: 'true',
+    ATELIER_GEMINI_API_KEY: 'test-key-not-a-credential',
+    ATELIER_GEMINI_TEXT_MODEL: 'gemini-test',
+    ATELIER_CONCIERGE_TEXT_DAILY_LIMIT: '8',
+    ATELIER_AVATAR_WORKER_URL: 'https://worker.example.test',
+    ATELIER_AVATAR_WORKER_SECRET: secret,
   };
   const { calls, get, post } = endpoints(() =>
     Response.json({ url: 'wss://room.example.test', token: 'participant' }, { status: 201 }), true, env);
@@ -59,15 +64,16 @@ test('the demo storefront exposes only the same dedicated accounts as text and f
   }
   delete env.ATELIER_CONCIERGE_TEXT_AUDIENCE;
   env.ATELIER_CONCIERGE_TEXT_DEMO_CUSTOMER_IDS = '42';
-  // Legacy avatar and the private text flag do not activate the video demo.
+  // Neither of the former private switches can activate the paired demo.
   env.ATELIER_CONCIERGE_PRIVATE_TEXT_DEMO_ENABLED = 'true';
-  delete env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED;
+  env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED = 'true';
+  delete env.ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED;
   assert.deepEqual(await (await get.handler(request('get', customer(42)))).json(), { available: false });
   assert.equal((await post.handler(request('post', customer(42)))).status, 503);
   env.ATELIER_CONCIERGE_AVATAR_ENABLED = 'false';
-  env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED = 'TRUE';
+  env.ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED = 'TRUE';
   assert.equal((await post.handler(request('post', customer(42)))).status, 503);
-  env.ATELIER_CONCIERGE_PRIVATE_AVATAR_DEMO_ENABLED = 'true';
+  env.ATELIER_CONCIERGE_PRIVATE_DEMO_ENABLED = 'true';
   const masked = await get.handler(request('get', customer(41)));
   assert.deepEqual(await masked.json(), { available: false });
   assert.equal(masked.headers.get('cache-control'), 'private, no-store');

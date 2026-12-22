@@ -462,6 +462,7 @@ patchedDependencies:
   react-native-reanimated@4.8.1: patches/react-native-reanimated@4.8.1.patch
   '@stripe/stripe-react-native@0.81.0': patches/@stripe__stripe-react-native@0.81.0.patch
   expo@59.0.1: patches/expo@59.0.1.patch
+  "@reactvision/viro-web-renderer@1.5.0": patches/@reactvision__viro-web-renderer@1.5.0.patch
   # Payload's APIError shares the name "APIError" with better-call's, and both
   # isAPIError checks match on the name alone, so a Payload error thrown while
   # Better Auth writes through the Payload adapter answers 200 with an empty
