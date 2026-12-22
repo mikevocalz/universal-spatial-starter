@@ -213,7 +213,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift --version
-      - run: swift test --package-path apps/mobile/modules/native-navigation
+      - run: swift test --package-path apps/mobile/modules/native-navigation/ios/Layout
 
   # The concierge avatar worker (apps/concierge-avatar) is Python. Its tests
   # import only worker.py, so aiohttp is the one install; no provider is called.

@@ -9,6 +9,7 @@ The starter's own code is MIT (see `LICENSE`). These files in the repository com
 | EfficientDet-Lite0 detection model (TensorFlow) | `packages/camera/assets/efficientdet_lite0.bin` | Apache License 2.0 | `packages/camera/assets/LICENSE-APACHE-2.0.txt`; source and checksum in `packages/camera/assets/MODEL.md` |
 | ReactVision Viro 3.3.0, mikevocalz fork build | `vendor/reactvision-react-viro-3.3.0-moyo.3.tgz` | MIT | `LICENSE` inside the tarball |
 | nitro-canvas-in-Vision 0.0.2-rive.5, Nitro V1 build | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz` | MIT (declared in its `package.json`) | none shipped in the tarball |
+| Nitro Image 0.15.2 and VisionCamera 5.2.5, Nitro V1 fork builds | `vendor/react-native-nitro-image-*.tgz`, `vendor/react-native-vision-camera-*.tgz` | MIT | `vendor/LICENSE-margelo-camera-image.txt` |
 | Viro Web Renderer wasm and its dependencies | `apps/{mobile,web}/public/viro/` | Several, listed per component | `apps/web/public/viro/wasm/THIRD-PARTY-LICENSES.md` |
 | NeonBlade-derived UI components and other ports | `packages/ui` | MIT and others, listed per component | `packages/ui/THIRD-PARTY-NOTICES.md` |
 | Material Symbols (Outlined, 24 dp), 54 Android vector drawables | `apps/mobile/modules/atelier-navigation/android/src/main/res/drawable/atelier_symbol_*.xml` | Apache License 2.0 | `apps/mobile/modules/atelier-navigation/MATERIAL-SYMBOLS.md` |

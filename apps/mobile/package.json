@@ -110,11 +110,15 @@
     "typescript": "catalog:"
   },
   "private": true,
+  "swiftpmConfig": {
+    "modules": [{ "name": "ViroAdapter", "path": "ios/starter-spm/ViroAdapter" }]
+  },
   "expo": {
     "install": {
       "exclude": [
         "react",
-        "react-dom"
+        "react-dom",
+        "@sentry/react-native"
       ]
     },
     "autolinking": {

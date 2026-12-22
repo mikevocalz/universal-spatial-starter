@@ -205,10 +205,27 @@ for selector, spec in workspace.get("overrides", {}).items():
     effective = catalogs["default"][name] if spec == "catalog:" else spec
     declaration(f"override:{selector}", name, effective, lock.get("overrides", {}).get(selector))
 
+patched_locations = set()
 for key, patch in workspace.get("patchedDependencies", {}).items():
-    name, version = split_key(key)
-    declaration(f"patch:{patch}", name, version, version, patched=True)
-    rows[-1]["patchHash"] = lock.get("patchedDependencies", {}).get(key)
+    patch_hash = lock.get("patchedDependencies", {}).get(key)
+    if PKG_KEY.fullmatch(key):
+        targets = {split_key(key)}
+    else:
+        # pnpm accepts name-only patches, including for vendored packages.
+        # Derive the source from the snapshots pinning this exact patch hash.
+        targets = set()
+        for snapshot in lock.get("snapshots", {}):
+            location, _, qualifiers = snapshot.partition("(")
+            if patch_hash and qualifiers.startswith(f"patch_hash={patch_hash})"):
+                name, version = split_key(location)
+                if name == key and location in lock.get("packages", {}):
+                    targets.add((name, version))
+                    patched_locations.add(location)
+        if not targets:
+            errors.append({"missingPatchedSnapshot": key})
+    for name, version in sorted(targets):
+        declaration(f"patch:{patch}", name, version, version, patched=True)
+        rows[-1]["patchHash"] = patch_hash
 
 manager = read_json(ROOT / "package.json")["packageManager"]
 name, version = split_key(manager)
@@ -228,7 +245,7 @@ for index, doc in enumerate(documents):
                       "resolved": version, "origin": source,
                       "integrity": resolution.get("integrity"),
                       "peerDependencies": metadata.get("peerDependencies", {}),
-                      "patched": key in lock.get("patchedDependencies", {})})
+                      "patched": key in lock.get("patchedDependencies", {}) or key in patched_locations})
 
 names = sorted({r["npmName"] for r in rows + graph if r["origin"] == "registry"})
 direct_names = sorted({r["npmName"] for r in rows if r["origin"] == "registry"})
