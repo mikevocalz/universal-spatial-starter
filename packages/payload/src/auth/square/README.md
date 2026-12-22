@@ -7,7 +7,7 @@ link. Medusa and other commerce integrations remain separate consumers.
 
 ## Supported interface
 
-Test target: Better Auth 1.7.30, Node 24, Zod 4, Square API version 2026-11-18.
+Standalone compatibility contract (pinned by `scripts/verify-square-package.mjs`): `better-auth` 1.7.30, `@better-auth/core` 1.7.30, `better-call` 1.4.9, Node.js `>=24`, direct runtime dependency `zod` 4.6.7, and Square API version 2026-11-18. The isolated package build installs these exact Better Auth peers from the public registry with strict peer-dependency checks; it does not inherit the monorepo workspace catalog or patches. Build-only tooling is TypeScript 7.0.2 and `@types/node` 26.6.12. The host application may use workspace/catalog declarations internally, but a published consumer must satisfy this exact peer contract unless a separately tested release changes it.
 The code is inside the starter for now, with separate server and client exports.
 It has no dependency on Payload APIs, Medusa or Expo. The standalone package
 build stages the same canonical sources into a temporary directory, compiles
@@ -271,6 +271,6 @@ The [dedicated CI run](https://github.com/mikevocalz/universal-spatial-starter/a
 passed 27 Square tests with no skips, including isolation, concurrency, rollback
 and revocation against a disposable PostgreSQL database. The provider fixtures
 are mocked. The merged base commit `d4876ef` later passed 32/32 dedicated PostgreSQL and host
-checks and 23/23 standalone checks ([CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084)). These are historical results, not evidence for subsequent commits. Real Square Sandbox validation remains outstanding (issue #110).
+checks and 23/23 standalone checks ([CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084)). These are historical results, not evidence for subsequent commits. Real Square Sandbox acceptance was subsequently completed on December 4, 2026: run `20261204021547-0c567f` recorded 15 passed, zero failed and zero skipped, including browser consent/callback, token and merchant discovery, renewal, scope changes, disconnect, external revocation and signed revocation webhook delivery. See [PR #148](https://github.com/mikevocalz/universal-spatial-starter/pull/148) and [closed issue #110](https://github.com/mikevocalz/universal-spatial-starter/issues/110). This is historical Sandbox evidence; it does not establish the state of a current production merchant connection or host deployment.
 
 A failed revoke request (including general 401, 403 or 404) does not confirm grant removal. Retain credentials for a retry; only confirmed successful revocation or a verified full-grant webhook clears them. Webhook revocation ordering uses the provider's `data.object.revocation.revoked_at`, not delivery creation time. See [Square RevokeToken](https://developer.squareup.com/reference/square/o-auth/revoke-token) and [revocation webhook](https://developer.squareup.com/reference/square/o-auth-api/webhooks/oauth.authorization.revoked).
