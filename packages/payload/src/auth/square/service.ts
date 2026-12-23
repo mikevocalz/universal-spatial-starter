@@ -4,7 +4,7 @@ import {
   squareAuthorizationURL, squareDeviceScopes, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
 import type { SquareOrganizationHealth } from './public-types.ts';
-import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareStoreHealth } from './store.ts';
+import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareMembershipQuery, SquareStoreHealth } from './store.ts';
 
 // Six-day target leaves a day of scheduling slack before Square's seven-day recommendation.
 export const REFRESH_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
