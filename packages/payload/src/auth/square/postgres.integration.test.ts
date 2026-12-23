@@ -371,7 +371,7 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
       store: singleStore,
       canManageMerchant: authorize,
       request: async (input) => {
-        assert.match(String(input), /oauth2\\/revoke$/);
+        assert.match(String(input), /oauth2\/revoke$/);
         return new Response(null, { status: 200 });
       },
     });
