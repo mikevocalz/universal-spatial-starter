@@ -1,6 +1,13 @@
 import type { SquareToken } from './oauth.ts';
 
 export type MerchantActor = { userId: string; sessionId: string; organizationId: string };
+/** Query executor bound to the current transaction; host authorization must use it
+ * when checking membership while a store lock is held. */
+export type SquareMembershipQuery = {
+  query<RowType extends Record<string, unknown> = Record<string, unknown>>(
+    sql: string, parameters?: unknown[],
+  ): Promise<{ rows: RowType[] }>;
+};
 export type PendingGrant = MerchantActor & {
   digest: string; startedAt: Date; expiresAt: Date; scopes: string[];
 };
@@ -39,7 +46,7 @@ export interface SquareConnectionStore {
   /** Calls update once under a lock; commit the returned record (or no change for null). */
   mutate(organizationId: string, update: (current: SquareConnection) => Promise<SquareConnection | null>): Promise<SquareConnection | null>;
   /** Optional locked full-grant revocation that does not decrypt historical credentials. The callback must authorize the actor and successfully revoke at the provider before returning. */
-  disconnect?(organizationId: string, revoke: (merchantId: string) => Promise<void>): Promise<void>;
+  disconnect?(organizationId: string, revoke: (merchantId: string, tx: SquareMembershipQuery) => Promise<void>): Promise<void>;
   listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number, afterOrganizationId?: string): Promise<string[]>;
   recordRevocation(event: RevocationEvent): Promise<boolean>;
   purgeExpiredGrants(now: Date): Promise<void>;
