@@ -170,7 +170,7 @@ export function createSquarePostgresStore(
         // secret. A missing historical AES key must never trap an active grant.
         const current = await load(tx, organizationId, true, false);
         if (!current || current.state !== 'active') return;
-        await revoke(current.merchantId);
+        await revoke(current.merchantId, tx);
         // Use the database clock after provider success. This also invalidates
         // callbacks that consumed their state before disconnect took the lock.
         await tx.query("UPDATE square_merchant_connection SET state='disconnected', encrypted_token=NULL, consent_intent_at=GREATEST(consent_intent_at,clock_timestamp()) WHERE namespace=$1 AND organization_id=$2",
