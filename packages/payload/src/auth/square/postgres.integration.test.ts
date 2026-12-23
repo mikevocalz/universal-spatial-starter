@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import pg from 'pg';
 import { createSquareTokenCipher } from './crypto.ts';
 import { createSquareMerchantService } from './service.ts';
+import { createSquareOrganizationAuthorizer } from './authorization.ts';
 import { createSquarePostgresStore, squarePostgresDatabase, type SquarePgPool, type SquareSql } from './postgres.ts';
 import type { PendingGrant, SquareConnection } from './store.ts';
 
@@ -336,5 +337,46 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.equal(failed.lastVerifiedDeliveryAt?.getTime(), now.getTime());
     await scoped.mutate('health-current', async (current) => ({ ...current, refreshedAt: new Date(now.getTime() + 1000) }));
     assert.equal((await scoped.signals!('health-current')).lastRefreshFailureAt, null);
+  });
+
+  await t.test('disconnect rechecks membership on its held transaction connection with a one-connection pool', async (t) => {
+    await pool.query('CREATE TABLE square_test_membership (organization_id text NOT NULL, user_id text NOT NULL, role text NOT NULL, PRIMARY KEY (organization_id,user_id))');
+    await pool.query("INSERT INTO square_test_membership VALUES ('single-pool-org','owner-user','owner')");
+    const singlePool = new pg.Pool({ connectionString: testURL, max: 1, options: '-c search_path=' + schema });
+    t.after(() => singlePool.end());
+    const singleAdapter: SquarePgPool = {
+      query: <R extends Record<string, unknown>>(sql: string, parameters?: unknown[]) => singlePool.query<R>(sql, parameters),
+      async connect() {
+        const client = await singlePool.connect();
+        const query: SquareSql['query'] = (sql, parameters) => client.query(sql, parameters);
+        return { query, release: () => client.release() };
+      },
+    };
+    const singleDb = squarePostgresDatabase(singleAdapter);
+    const singleStore = createSquarePostgresStore(singleDb, config, cipher);
+    const actor = { organizationId: 'single-pool-org', userId: 'owner-user', sessionId: 'owner-session' };
+    await singleStore.connect(connection(actor.organizationId, 'single-pool-merchant'));
+    const authorize = createSquareOrganizationAuthorizer({
+      lookupMembership: async (organizationId, userId, tx) => {
+        const executor = tx ?? singleDb;
+        const result = await executor.query<{ role: string }>(
+          'SELECT role FROM square_test_membership WHERE organization_id=$1 AND user_id=$2',
+          [organizationId, userId],
+        );
+        return result.rows[0] ?? null;
+      },
+    });
+    const service = createSquareMerchantService({
+      config: { ...config, clientSecret: 'fixture-only', redirectUri: 'http://localhost:3000/auth/square/callback' },
+      store: singleStore,
+      canManageMerchant: authorize,
+      request: async (input) => {
+        assert.match(String(input), /oauth2\/revoke$/);
+        return new Response(null, { status: 200 });
+      },
+    });
+    await service.disconnect(actor);
+    assert.equal((await singleStore.get(actor.organizationId))?.state, 'disconnected');
+    assert.equal((await singleStore.get(actor.organizationId))?.token, null);
   });
 });

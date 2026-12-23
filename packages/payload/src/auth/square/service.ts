@@ -4,7 +4,7 @@ import {
   squareAuthorizationURL, squareDeviceScopes, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
 import type { SquareOrganizationHealth } from './public-types.ts';
-import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareStoreHealth } from './store.ts';
+import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareMembershipQuery, SquareStoreHealth } from './store.ts';
 
 // Six-day target leaves a day of scheduling slack before Square's seven-day recommendation.
 export const REFRESH_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
@@ -14,7 +14,7 @@ export const RENEWAL_OVERDUE_MS = 8 * 24 * 60 * 60 * 1000;
 export type SquareServiceOptions = {
   config: SquareOAuthConfig;
   store: SquareConnectionStore;
-  canManageMerchant: (actor: MerchantActor) => Promise<boolean>;
+  canManageMerchant: (actor: MerchantActor, tx?: SquareMembershipQuery) => Promise<boolean>;
   request?: typeof fetch;
   clock?: () => Date;
   /** Sanitized reporting; the host should connect this to its alerting. */
@@ -51,8 +51,8 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
   if (store.namespace !== JSON.stringify([config.environment, config.clientId])) throw new Error('Square store application/environment mismatch');
   const clock = options.clock ?? (() => new Date());
   const request = options.request ?? fetch;
-  async function authorize(actor: MerchantActor) {
-    if (!(await options.canManageMerchant(actor))) throw new SquareAccessError();
+  async function authorize(actor: MerchantActor, tx?: SquareMembershipQuery) {
+    if (!(await options.canManageMerchant(actor, tx))) throw new SquareAccessError();
   }
   function due(connection: Pick<SquareConnection, 'refreshedAt' | 'expiresAt'>, now: Date) {
     return now.getTime() - connection.refreshedAt.getTime() >= REFRESH_INTERVAL_MS ||
@@ -234,8 +234,10 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async disconnect(actor: MerchantActor) {
       await authorize(actor);
-      const revoke = async (merchantId: string) => {
-        await authorize(actor);
+      const revoke = async (merchantId: string, tx?: SquareMembershipQuery) => {
+        // Recheck membership on the already-held transaction connection. A
+        // second pool checkout deadlocks when the host pool has max=1.
+        await authorize(actor, tx);
         // A general 401/403/404 does not prove the application grant is gone.
         // Preserve the connection on any unsuccessful revoke; a signed full
         // revocation webhook can also establish that the grant was removed.
