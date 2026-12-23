@@ -61,11 +61,12 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
   };
   const store = createSquarePostgresStore(db, config.oauth, createSquareTokenCipher(config.keyring));
   const canManageMerchant = createSquareOrganizationAuthorizer({
-    async lookupMembership(organizationId, actorId) {
+    async lookupMembership(organizationId, actorId, tx) {
       const id = userId(actorId);
       if (id === null) return null;
       await ready();
-      const result = await db.query<{ role: string }>(
+      const executor = tx ?? db;
+      const result = await executor.query<{ role: string }>(
         'SELECT role FROM square_private.square_host_membership WHERE organization_id=$1 AND user_id=$2',
         [organizationId, id],
       );
