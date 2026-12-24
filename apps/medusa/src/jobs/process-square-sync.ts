@@ -17,7 +17,6 @@ export async function runSquareSync(container: MedusaContainer) {
   const api = squareSyncApi(container)
   const pos = api ? { db, api, medusa: posMedusaPorts(container) } : null
   const ports = medusaPorts(container)
-  const inbox = await processInbox(db, ports, { limit: 200, pos })
   const catalog = api ?? squareCatalogApi(container)
   const imports = { completed: 0, failed: 0 }
   if (catalog) {
@@ -37,6 +36,10 @@ export async function runSquareSync(container: MedusaContainer) {
       }
     }
   }
+  // Catalog mappings must exist before dependent inventory-count events are
+  // consumed. This avoids a transient conflict and lets the same scheduler
+  // tick apply the first stock snapshot for a newly imported variation.
+  const inbox = await processInbox(db, ports, { limit: 200, pos })
   if (squareEnvironment() === "production" && catalog) return { inbox, catalog: imports }
   if (!api || !pos) return { inbox, outbox: { sent: 0, failed: 0 }, checkouts: { completed: 0, failed: 0 }, skipped: "square_api_unavailable" as const }
   const outbox = await dispatchOutbox(db, api, { limit: 100 })
