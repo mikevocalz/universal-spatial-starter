@@ -120,8 +120,16 @@ export async function syncSquareItem(container: MedusaContainer, binding: Bindin
   // resulting variant set in bounded pages so retained rows can never crowd
   // newly-created Square variations out of the registration result.
   const query = container.resolve("query")
-  const rows: { id: string; sku: string | null; metadata?: Record<string, unknown> | null; inventory_items?: { inventory_item_id: string }[] | null }[] = []
-  for (let skip = 0; ; skip += 100) {
+  const firstPage = await query.graph({
+    entity: "product_variant",
+    filters: { product_id: productId },
+    fields: ["id", "sku", "metadata", "inventory_items.inventory_item_id"],
+    pagination: { take: 100, skip: 0 },
+  })
+  // Infer the graph's actual ProductVariant result type (including optional
+  // fields) rather than narrowing it to a hand-written approximation.
+  const rows = [...firstPage.data]
+  for (let skip = 100; ; skip += 100) {
     const page = await query.graph({
       entity: "product_variant",
       filters: { product_id: productId },
