@@ -248,6 +248,43 @@ medusaIntegrationTestRunner({
       expect(updated).toMatchObject({ status: "draft", variants: [{ id: product.variants[0].id, prices: [expect.objectContaining({ amount: 22.5 })] }] })
     })
 
+    it("registers every current no-SKU variation when retained historical variants exceed one query page", async () => {
+      const binding = await connect()
+      await api.post(`/admin/square-sync/bindings/${binding}/locations`, { locations: [{
+        square_location_id: SQ_STORE, stock_location_id: seeded.stockLocationId, inventory_direction: "none", sales_channel_id: seeded.salesChannels.web,
+      }] }, admin)
+      const makeVariations = (prefix: string, version: number) => Array.from({ length: 101 }, (_, index) => ({
+        id: `${prefix}-${index}`,
+        version,
+        item_variation_data: { name: `${prefix} ${index}`, price_money: { amount: 1000, currency: "USD" } },
+      }))
+      const item = {
+        id: "ITEM_PAGED",
+        type: "ITEM" as const,
+        version: 1,
+        item_data: { name: "Paged Square catalog", variations: makeVariations("OLD", 1) },
+      }
+      square.catalogObjects = [item]
+      square.variations = makeVariations("OLD", 1)
+      container.register(SQUARE_SYNC_API, asValue(square))
+      await runSquareSync(container)
+      expect((await rows("SELECT count(*)::int AS count FROM square_variation_map WHERE binding_id = $1 AND square_item_id = 'ITEM_PAGED' AND deleted_at IS NULL", [binding]))[0].count).toBe(101)
+
+      // Square removes the old set and adds a new set. Medusa retains the
+      // removed variants for order history, so the resulting product exceeds
+      // one graph page even though only 101 variations are currently live.
+      item.version = 2
+      item.item_data.variations = makeVariations("NEW", 2)
+      square.variations = makeVariations("NEW", 2)
+      await deliver(event("catalog.version.updated", { catalog_version: { updated_at: new Date().toISOString() } }))
+      await runSquareSync(container)
+      const current = await rows<{ square_variation_id: string }>(
+        "SELECT square_variation_id FROM square_variation_map WHERE binding_id = $1 AND square_item_id = 'ITEM_PAGED' AND square_variation_id LIKE 'NEW-%' AND deleted_at IS NULL",
+        [binding],
+      )
+      expect(current).toHaveLength(101)
+    })
+
     it("reads only the live catalog of the connected merchant and auto-publishes into its sales channel", async () => {
       const environment = process.env.SQUARE_ENVIRONMENT
       const originalFetch = globalThis.fetch
