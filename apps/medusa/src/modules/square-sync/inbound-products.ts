@@ -128,7 +128,7 @@ export async function syncSquareItem(container: MedusaContainer, binding: Bindin
   })
   // Infer the graph's actual ProductVariant result type (including optional
   // fields) rather than narrowing it to a hand-written approximation.
-  const rows = [...firstPage.data]
+  const rows: typeof firstPage.data = [...firstPage.data]
   for (let skip = 100; ; skip += 100) {
     const page = await query.graph({
       entity: "product_variant",
