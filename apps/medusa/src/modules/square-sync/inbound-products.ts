@@ -53,9 +53,14 @@ export async function syncSquareItem(container: MedusaContainer, binding: Bindin
     return []
   }
   if (!incoming.length) return []
-  if (incoming.some(v => {
-    const linked = mapped.get(v.id)
-    return linked && !product?.variants.some(row => row.id === linked && row.metadata?.square_variation_id === v.id)
+  // A staff-created mapping is authoritative even when the target variant has no SKU
+  // (or belongs to a product whose external_id was not created by this importer).
+  // Never publish a second Square-owned product for an item that already contains
+  // a variation linked to a different Medusa product.
+  const linkedIncoming = incoming.filter(v => mapped.has(v.id))
+  if (linkedIncoming.some(v => {
+    const linkedVariantId = mapped.get(v.id)
+    return !product || !product.variants.some(row => row.id === linkedVariantId && row.metadata?.square_variation_id === v.id)
   })) return []
   const skus = incoming.flatMap(v => v.item_variation_data?.sku ? [v.item_variation_data.sku] : [])
   const collisions = skus.length ? await products.listProductVariants({ sku: skus }, { select: ["product_id", "sku", "metadata"], take: skus.length }) : []
@@ -111,10 +116,21 @@ export async function syncSquareItem(container: MedusaContainer, binding: Bindin
       }
     }
   }
-  const { data: rows } = await container.resolve("query").graph({
-    entity: "product_variant", filters: { product_id: productId }, fields: ["id", "sku", "metadata", "inventory_items.inventory_item_id"],
-    pagination: { take: incoming.length + (product?.variants.length ?? 0) },
-  })
+  // Medusa may retain removed variants for order history. Fetch the complete
+  // resulting variant set in bounded pages so retained rows can never crowd
+  // newly-created Square variations out of the registration result.
+  const query = container.resolve("query")
+  const rows: { id: string; sku: string | null; metadata?: Record<string, unknown> | null; inventory_items?: { inventory_item_id: string }[] | null }[] = []
+  for (let skip = 0; ; skip += 100) {
+    const page = await query.graph({
+      entity: "product_variant",
+      filters: { product_id: productId },
+      fields: ["id", "sku", "metadata", "inventory_items.inventory_item_id"],
+      pagination: { take: 100, skip },
+    })
+    rows.push(...page.data)
+    if (page.data.length < 100) break
+  }
   return rows.flatMap(row => {
     const v = incoming.find(v => v.id === row.metadata?.square_variation_id)
     return v ? [{ squareItemId: item.id, squareVariationId: v.id, squareVersion: String(v.version), sku: row.sku, variantId: row.id, inventoryItemId: row.inventory_items?.[0]?.inventory_item_id ?? null, source: "square_import" as const }] : []
