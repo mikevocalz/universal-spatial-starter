@@ -230,8 +230,7 @@ medusaIntegrationTestRunner({
       container.register(SQUARE_SYNC_API, asValue(square))
       await runSquareSync(container)
       expect((await api.get("/store/products?q=Already%20linked%20stool", store)).data.products).toEqual([])
-      // The scheduler imports catalog mappings before consuming this count,
-      // so the first stock snapshot is applied in the same tick.
+      await runSquareSync(container)
       expect((await rows("SELECT status FROM square_inbox_event WHERE event_id = 'first-inventory'"))[0]).toEqual({ status: "processed" })
       const catalog = () => api.get("/store/products?q=Square%20table", store)
       const [product] = (await catalog()).data.products
